@@ -27,7 +27,6 @@ public sealed class ProfileCommandValidator : AbstractValidator<ProfileCommand>
             RuleFor(x => x.SchoolId).NotNull().NotEqual(Guid.Empty));
         When(x => x.Kind is ProfileCommandKind.CreateTeacher or ProfileCommandKind.CreateAdministrator, () =>
             RuleFor(x => x.InvitationId).NotNull().NotEqual(Guid.Empty));
-        RuleFor(x => x.ConfirmationId).NotEqual(Guid.Empty).When(x => x.ConfirmationId.HasValue);
         RuleFor(x => x.Reason).MaximumLength(1000);
         When(x => x.Kind is not (ProfileCommandKind.Deactivate or ProfileCommandKind.BootstrapAdministrator), () =>
             RuleFor(x => x.TargetUserId).Null());

@@ -15,6 +15,5 @@ public sealed record ProfileCommand
     public long? ExpectedRevision { get; init; }
     public Guid? SchoolId { get; init; }
     public Guid? InvitationId { get; init; }
-    public Guid? ConfirmationId { get; init; }
     public string? Reason { get; init; }
 }

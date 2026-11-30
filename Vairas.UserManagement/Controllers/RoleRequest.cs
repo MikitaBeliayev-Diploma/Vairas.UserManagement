@@ -5,5 +5,4 @@ public sealed record RoleRequest
 {
     public Guid? SchoolId { get; init; }
     public Guid? InvitationId { get; init; }
-    public Guid? ConfirmationId { get; init; }
 }

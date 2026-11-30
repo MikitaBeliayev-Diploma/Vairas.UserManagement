@@ -17,13 +17,8 @@ public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer
         ["GET /api/v1/users/me"] = "getMyProfile",
         ["POST /api/v1/users/me"] = "createMyProfile",
         ["PUT /api/v1/users/me"] = "replaceMyProfile",
-        ["GET /internal/v1/delegated/users/me"] = "getMyProfileDelegated",
-        ["POST /internal/v1/delegated/users/me"] = "createMyProfileDelegated",
-        ["PUT /internal/v1/delegated/users/me"] = "replaceMyProfileDelegated",
         ["GET /api/v1/users/me/{role}-profile"] = "getMyRoleProfile",
         ["POST /api/v1/users/me/{role}-profile"] = "createMyRoleProfile",
-        ["GET /internal/v1/delegated/users/me/{role}-profile"] = "getMyRoleProfileDelegated",
-        ["POST /internal/v1/delegated/users/me/{role}-profile"] = "createMyRoleProfileDelegated",
     };
     /// <summary>Summaries of operations that have no XML documentation comment.</summary>
     private static readonly Dictionary<string, string> Summaries = new(StringComparer.Ordinal)
@@ -68,13 +63,12 @@ public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer
                 var requirement = new OpenApiSecurityRequirement();
                 var internalPath = path.StartsWith("/internal/", StringComparison.Ordinal);
                 requirement[new OpenApiSecuritySchemeReference(internalPath ? "WorkloadBearer" : "UserBearer", document)] = [];
-                if (internalPath && path != "/internal/v1/profiles/assistant-actor" && (path.Contains("/delegated/", StringComparison.Ordinal) || method == HttpMethod.Post))
+                if (internalPath && path != "/internal/v1/profiles/assistant-actor" && method == HttpMethod.Post)
                     requirement[new OpenApiSecuritySchemeReference("DelegatedUser", document)] = [];
                 operation.Security = [requirement];
                 if (internalPath)
                 {
-                    var scope = path.Contains("/delegated/", StringComparison.Ordinal) ? "profiles.mcp.write"
-                        : path.EndsWith("/status", StringComparison.Ordinal) ? "profiles.status.read"
+                    var scope = path.EndsWith("/status", StringComparison.Ordinal) ? "profiles.status.read"
                         : path.EndsWith("/contact", StringComparison.Ordinal) ? "profiles.contact.read"
                         : path.EndsWith("/deactivate", StringComparison.Ordinal) ? "profiles.deactivate"
                         : path.EndsWith("/bootstrap", StringComparison.Ordinal) ? "profiles.bootstrap" : "profiles.binding.read";
@@ -139,14 +133,13 @@ public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer
         yield return "400";
         yield return "409";
         yield return "415";
-        if (path.Contains("/delegated/", StringComparison.Ordinal) || path.EndsWith("/bootstrap", StringComparison.Ordinal))
+        if (path.EndsWith("/bootstrap", StringComparison.Ordinal))
             yield return "422";
     }
 
     private static string ErrorDescription(string status, string path, HttpMethod method)
     {
-        var workloadRead = method == HttpMethod.Get && path.StartsWith("/internal/", StringComparison.Ordinal) &&
-            !path.Contains("/delegated/", StringComparison.Ordinal);
+        var workloadRead = method == HttpMethod.Get && path.StartsWith("/internal/", StringComparison.Ordinal);
         return status switch
         {
             "400" => "Invalid JSON, required properties or command arguments (VALIDATION_FAILED).",
@@ -157,9 +150,7 @@ public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer
             "404" => "Profile, target user or role not found (NOT_FOUND).",
             "409" => "Command identity, resource uniqueness or expected revision conflict; applicable codes depend on the command.",
             "415" => "Unsupported request Content-Type (HTTP_ERROR); send a documented JSON media type.",
-            "422" => path.EndsWith("/bootstrap", StringComparison.Ordinal)
-                ? "The target user is inactive (USER_INACTIVE)."
-                : "Profile changes are not available on the delegated assistant channel (ASSISTANT_WRITE_NOT_SUPPORTED).",
+            "422" => "The target user is inactive (USER_INACTIVE).",
             "500" => "Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.",
             "503" => workloadRead ? "Owned database unavailable (DATABASE_UNAVAILABLE)."
                 : "Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).",

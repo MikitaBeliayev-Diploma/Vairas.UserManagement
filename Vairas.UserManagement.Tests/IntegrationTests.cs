@@ -316,28 +316,17 @@ public sealed class IntegrationTests
         Assert.That(await db.Administrators.CountAsync(x => x.UserId == target), Is.EqualTo(1));
     }
 
-    [TestCase(false)]
-    [TestCase(true)]
-    public async Task AssistantChannelCannotChangeAProfile(bool withConfirmation)
+    [TestCase("GET")]
+    [TestCase("PUT")]
+    public async Task DelegatedProfileRoutesDoNotExist(string method)
     {
         await CreateUser();
-        using var response = await env.SendAsync(HttpMethod.Put, "/internal/v1/delegated/users/me",
-            new { firstName = "Changed", lastName = "User", emailAddress = (string?)null, phoneNumber = (string?)null,
-                expectedRevision = 1, confirmationId = withConfirmation ? Guid.NewGuid() : (Guid?)null },
-            Guid.NewGuid(), env.Workload("mcp", "profiles.mcp.write"), env.Token);
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.UnprocessableEntity));
-        Assert.That(await response.Content.ReadAsStringAsync(), Does.Contain("ASSISTANT_WRITE_NOT_SUPPORTED"));
+        using var response = await env.SendAsync(new HttpMethod(method), "/internal/v1/delegated/users/me",
+            method == "GET" ? null : new { firstName = "Changed", lastName = "User", emailAddress = (string?)null, phoneNumber = (string?)null, expectedRevision = 1 },
+            Guid.NewGuid(), env.Workload("operators", "profiles.deactivate"), env.Token);
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
         await using var db = env.AdminDb();
         Assert.That((await db.Users.SingleAsync()).Revision, Is.EqualTo(1));
-        Assert.That(await db.Operations.AnyAsync(x => x.Channel == OperationChannel.MCP), Is.False);
-    }
-
-    [Test]
-    public async Task DelegatedRouteCannotUseWorkloadAsUser()
-    {
-        using var response = await env.SendAsync(HttpMethod.Get, "/internal/v1/delegated/users/me",
-            token: env.Workload("mcp", "profiles.mcp.write"));
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
     }
 
     [Test]

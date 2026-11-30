@@ -19,7 +19,8 @@ public sealed class EntryHandler(IOptions<JwtOptions> settings) : AuthorizationH
         var result = await http.AuthenticateAsync("Workload");
         if (!result.Succeeded || result.Principal is null) return;
         var client = result.Principal.FindFirstValue("sub");
-        var required = requirement.Scope ?? "profiles.mcp.write";
+        // An internal route must name its scope; a policy without one grants nothing to a workload.
+        if (requirement.Scope is not { } required) return;
         var scopes = result.Principal.FindAll("scope").SelectMany(x => x.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries));
         if (client is not null && settings.Value.WorkloadClients.TryGetValue(client, out var allowed) &&
             allowed.Contains(required, StringComparer.Ordinal) && scopes.Contains(required, StringComparer.Ordinal))

@@ -281,13 +281,11 @@ public sealed class ProfilesServiceUnitTests
         Assert.That(f.Store.Operations, Is.Empty);
     }
 
-    [TestCase(false)]
-    [TestCase(true)]
-    public void AssistantChannelCannotChangeAProfile(bool withConfirmation)
+    [Test]
+    public void AssistantChannelCannotChangeAProfile()
     {
         var f = new ProfileServiceFixture(); f.AddUser(); f.Actor = f.Actor with { Channel = OperationChannel.MCP };
-        var command = withConfirmation ? f.Command() with { ConfirmationId = Guid.NewGuid() } : f.Command();
-        Error(() => f.Execute(command), 422, "ASSISTANT_WRITE_NOT_SUPPORTED");
+        Error(() => f.Execute(f.Command()), 422, "ASSISTANT_WRITE_NOT_SUPPORTED");
         Assert.That(f.Store.Operations, Is.Empty);
     }
 

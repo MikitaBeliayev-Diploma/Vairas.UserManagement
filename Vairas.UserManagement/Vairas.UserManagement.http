@@ -94,20 +94,6 @@ Content-Type: application/json
 
 {"schoolId":"{{schoolId}}"}
 
-### MCP delegated read: workload profiles.mcp.write plus independently validated user
-GET {{baseUrl}}/internal/v1/delegated/users/me
-Authorization: Bearer {{workloadToken}}
-X-User-Authorization: Bearer {{userToken}}
-
-### MCP mutation: confirmation must bind EXACT command, operation ID and fingerprint
-PUT {{baseUrl}}/internal/v1/delegated/users/me
-Authorization: Bearer {{workloadToken}}
-X-User-Authorization: Bearer {{userToken}}
-Idempotency-Key: 60000000-0000-0000-0000-000000000008
-Content-Type: application/json
-
-{"firstName":"Synthetic","lastName":"User","emailAddress":null,"phoneNumber":null,"expectedRevision":2,"confirmationId":"{{confirmationId}}"}
-
 ### Error example: stale revision, new operation ID
 PUT {{baseUrl}}/api/v1/users/me
 Authorization: Bearer {{userToken}}

@@ -8,5 +8,4 @@ public sealed record ProfileRequest
     public required string? EmailAddress { get; init; }
     public required string? PhoneNumber { get; init; }
     public long? ExpectedRevision { get; init; }
-    public Guid? ConfirmationId { get; init; }
 }

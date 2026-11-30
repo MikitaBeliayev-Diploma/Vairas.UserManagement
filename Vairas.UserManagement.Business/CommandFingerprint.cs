@@ -20,6 +20,6 @@ public static class CommandFingerprint
             kind = c.Kind.ToString(), targetUserId = c.TargetUserId,
             firstName = c.FirstName, lastName = c.LastName, emailAddress = c.EmailAddress,
             phoneNumber = c.PhoneNumber, expectedRevision = c.ExpectedRevision,
-            schoolId = c.SchoolId, invitationId = c.InvitationId, confirmationId = c.ConfirmationId, reason = c.Reason
+            schoolId = c.SchoolId, invitationId = c.InvitationId, confirmationId = (Guid?)null, reason = c.Reason
         }, new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
 }

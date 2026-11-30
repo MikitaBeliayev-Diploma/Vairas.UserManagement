@@ -22,7 +22,7 @@ public sealed class ActorContextFactory : IActorContextFactory
             var service = await http.AuthenticateAsync("Workload");
             if (!service.Succeeded) throw ServiceErrors.Forbidden();
             workload = service.Principal!.FindFirstValue("sub") ?? throw ServiceErrors.Forbidden();
-            channel = http.Request.Path.StartsWithSegments("/internal/v1/delegated") ? OperationChannel.MCP : OperationChannel.Internal;
+            channel = OperationChannel.Internal;
         }
         return new(identityId, sessionId, workload, channel, CorrelationMiddleware.GetId(http), Activity.Current?.Id);
     }

@@ -1,15 +1,18 @@
-openapi: '3.1.1'
+openapi: 3.1.1
 info:
   title: Vairas User Management API
-  description: Global profiles and idempotent commands. Internal operations require a workload JWT. Delegated and platform mutations additionally require a user JWT in X-User-Authorization. Mutations return operation receipts; fetch current resource state separately.
+  description: Global profiles and idempotent commands. Internal operations require a workload JWT. Delegated and
+    platform mutations additionally require a user JWT in X-User-Authorization. Mutations return operation receipts;
+    fetch current resource state separately.
   version: 1.0.1
 servers:
-  - url: https://localhost:7001/
+- url: https://localhost:7001/
 paths:
   /internal/v1/profiles/assistant-actor:
     post:
       tags:
-        - AssistantActor
+      - AssistantActor
+      summary: Resolve the profile and role identifiers bound to an authenticated identity for the assistant.
       description: ' Required workload scope and local client allowlist: profiles.binding.read.'
       operationId: readAssistantActorBinding
       requestBody:
@@ -35,13 +38,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/AssistantActorResponse'
         '400':
-          description: 'Invalid JSON, required properties or command arguments (VALIDATION_FAILED).'
+          description: Invalid JSON, required properties or command arguments (VALIDATION_FAILED).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '401':
-          description: 'Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).'
+          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY,
+            SESSION_INVALID).
           content:
             application/problem+json:
               schema:
@@ -53,7 +57,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '409':
-          description: 'Command identity, resource uniqueness or expected revision conflict; applicable codes depend on the command.'
+          description: Command identity, resource uniqueness or expected revision conflict; applicable codes depend
+            on the command.
           content:
             application/problem+json:
               schema:
@@ -65,33 +70,34 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '500':
-          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
+          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before
+            retrying.
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '503':
-          description: 'Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).'
+          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
       security:
-        - WorkloadBearer: [ ]
-  '/internal/v1/users/{userId}/document-profile':
+      - WorkloadBearer: []
+  /internal/v1/users/{userId}/document-profile:
     get:
       tags:
-        - DocumentProfile
+      - DocumentProfile
       summary: Read current name and profile revision without contacts or credentials.
       description: ' Required workload scope and local client allowlist: profiles.binding.read.'
       operationId: getDocumentProfile
       parameters:
-        - name: userId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
       responses:
         '200':
           description: OK
@@ -115,13 +121,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '404':
-          description: 'Profile, target user or role not found (NOT_FOUND).'
+          description: Profile, target user or role not found (NOT_FOUND).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '500':
-          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
+          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before
+            retrying.
           content:
             application/problem+json:
               schema:
@@ -133,20 +140,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
       security:
-        - WorkloadBearer: [ ]
-  '/internal/v1/users/{userId}/status':
+      - WorkloadBearer: []
+  /internal/v1/users/{userId}/status:
     get:
       tags:
-        - InternalProfiles
+      - InternalProfiles
       summary: Read operational status using a permitted workload identity.
       description: ' Required workload scope and local client allowlist: profiles.status.read.'
+      operationId: getUserStatus
       parameters:
-        - name: userId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
       responses:
         '200':
           description: OK
@@ -170,13 +178,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '404':
-          description: 'Profile, target user or role not found (NOT_FOUND).'
+          description: Profile, target user or role not found (NOT_FOUND).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '500':
-          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
+          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before
+            retrying.
           content:
             application/problem+json:
               schema:
@@ -188,20 +197,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
       security:
-        - WorkloadBearer: [ ]
-  '/internal/v1/users/{userId}/contact':
+      - WorkloadBearer: []
+  /internal/v1/users/{userId}/contact:
     get:
       tags:
-        - InternalProfiles
+      - InternalProfiles
       summary: Read a minimal contact projection for a configured notification/document workload.
       description: ' Required workload scope and local client allowlist: profiles.contact.read.'
+      operationId: getUserContact
       parameters:
-        - name: userId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
       responses:
         '200':
           description: OK
@@ -225,13 +235,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '404':
-          description: 'Profile, target user or role not found (NOT_FOUND).'
+          description: Profile, target user or role not found (NOT_FOUND).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '500':
-          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
+          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before
+            retrying.
           content:
             application/problem+json:
               schema:
@@ -243,25 +254,83 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
       security:
-        - WorkloadBearer: [ ]
-  '/internal/v1/profiles/{kind}/{profileId}':
+      - WorkloadBearer: []
+  /internal/v1/users/{userId}/role-profiles:
     get:
       tags:
-        - InternalProfiles
+      - InternalProfiles
+      summary: Resolve a global user to its role identifiers and current status, for deactivation reconciliation.
+      description: ' Required workload scope and local client allowlist: profiles.binding.read.'
+      operationId: getUserRoleProfiles
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserRoleProfilesResult'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/UserRoleProfilesResult'
+        '401':
+          description: Workload authentication required (AUTHENTICATION_REQUIRED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '403':
+          description: Workload scope or local client allowlist rejected (ACCESS_DENIED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '404':
+          description: Profile, target user or role not found (NOT_FOUND).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '500':
+          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before
+            retrying.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '503':
+          description: Owned database unavailable (DATABASE_UNAVAILABLE).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+      security:
+      - WorkloadBearer: []
+  /internal/v1/profiles/{kind}/{profileId}:
+    get:
+      tags:
+      - InternalProfiles
       summary: Resolve a role identifier to its global user and active state.
       description: ' Required workload scope and local client allowlist: profiles.binding.read.'
+      operationId: getProfileBinding
       parameters:
-        - name: kind
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: profileId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+      - name: kind
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: profileId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
       responses:
         '200':
           description: OK
@@ -285,13 +354,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '404':
-          description: 'Profile, target user or role not found (NOT_FOUND).'
+          description: Profile, target user or role not found (NOT_FOUND).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '500':
-          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
+          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before
+            retrying.
           content:
             application/problem+json:
               schema:
@@ -303,25 +373,26 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
       security:
-        - WorkloadBearer: [ ]
-  '/internal/v1/users/{userId}/deactivate':
+      - WorkloadBearer: []
+  /internal/v1/users/{userId}/deactivate:
     post:
       tags:
-        - InternalProfiles
+      - InternalProfiles
       summary: Deactivate a global user using both platform-operator and workload authorization.
       description: ' Required workload scope and local client allowlist: profiles.deactivate.'
+      operationId: deactivateUser
       parameters:
-        - name: userId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: Idempotency-Key
-          in: header
-          schema:
-            type: string
-            format: uuid
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        schema:
+          type: string
+          format: uuid
       requestBody:
         content:
           application/json:
@@ -345,13 +416,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/OperationReceipt'
         '400':
-          description: 'Invalid JSON, required properties or command arguments (VALIDATION_FAILED).'
+          description: Invalid JSON, required properties or command arguments (VALIDATION_FAILED).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '401':
-          description: 'Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).'
+          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY,
+            SESSION_INVALID).
           content:
             application/problem+json:
               schema:
@@ -363,13 +435,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '404':
-          description: 'Profile, target user or role not found (NOT_FOUND).'
+          description: Profile, target user or role not found (NOT_FOUND).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '409':
-          description: 'Command identity, resource uniqueness or expected revision conflict; applicable codes depend on the command.'
+          description: Command identity, resource uniqueness or expected revision conflict; applicable codes depend
+            on the command.
           content:
             application/problem+json:
               schema:
@@ -381,38 +454,40 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '500':
-          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
+          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before
+            retrying.
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '503':
-          description: 'Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).'
+          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
       security:
-        - WorkloadBearer: [ ]
-          DelegatedUser: [ ]
-  '/internal/v1/users/{userId}/administrator-profile/bootstrap':
+      - WorkloadBearer: []
+        DelegatedUser: []
+  /internal/v1/users/{userId}/administrator-profile/bootstrap:
     post:
       tags:
-        - InternalProfiles
+      - InternalProfiles
       summary: Bootstrap an administrator after checking platform and school authority.
       description: ' Required workload scope and local client allowlist: profiles.bootstrap.'
+      operationId: bootstrapAdministratorProfile
       parameters:
-        - name: userId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: Idempotency-Key
-          in: header
-          schema:
-            type: string
-            format: uuid
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        schema:
+          type: string
+          format: uuid
       requestBody:
         content:
           application/json:
@@ -445,13 +520,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/OperationReceipt'
         '400':
-          description: 'Invalid JSON, required properties or command arguments (VALIDATION_FAILED).'
+          description: Invalid JSON, required properties or command arguments (VALIDATION_FAILED).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '401':
-          description: 'Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).'
+          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY,
+            SESSION_INVALID).
           content:
             application/problem+json:
               schema:
@@ -463,13 +539,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '404':
-          description: 'Profile, target user or role not found (NOT_FOUND).'
+          description: Profile, target user or role not found (NOT_FOUND).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '409':
-          description: 'Command identity, resource uniqueness or expected revision conflict; applicable codes depend on the command.'
+          description: Command identity, resource uniqueness or expected revision conflict; applicable codes depend
+            on the command.
           content:
             application/problem+json:
               schema:
@@ -487,34 +564,35 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '500':
-          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
+          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before
+            retrying.
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '503':
-          description: 'Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).'
+          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
       security:
-        - WorkloadBearer: [ ]
-          DelegatedUser: [ ]
-  '/internal/v1/users/{userId}/notification-binding':
+      - WorkloadBearer: []
+        DelegatedUser: []
+  /internal/v1/users/{userId}/notification-binding:
     get:
       tags:
-        - NotificationBinding
+      - NotificationBinding
       summary: Resolve the canonical user's immutable Authentication binding and current activity.
       description: ' Required workload scope and local client allowlist: profiles.binding.read.'
       operationId: getNotificationContactBinding
       parameters:
-        - name: userId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
       responses:
         '200':
           description: OK
@@ -525,785 +603,6 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/NotificationBindingResponse'
-        '401':
-          description: Workload authentication required (AUTHENTICATION_REQUIRED).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '403':
-          description: Workload scope or local client allowlist rejected (ACCESS_DENIED).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '404':
-          description: 'Profile, target user or role not found (NOT_FOUND).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '500':
-          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '503':
-          description: Owned database unavailable (DATABASE_UNAVAILABLE).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-      security:
-        - WorkloadBearer: [ ]
-  /api/v1/users/me:
-    get:
-      tags:
-        - Profiles
-      summary: Read the current user's global profile and role bindings.
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserProfileResult'
-            text/json:
-              schema:
-                $ref: '#/components/schemas/UserProfileResult'
-        '401':
-          description: 'Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '403':
-          description: Access policy or current business authority rejected (ACCESS_DENIED).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '404':
-          description: 'Profile, target user or role not found (NOT_FOUND).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '500':
-          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '503':
-          description: 'Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-      security:
-        - UserBearer: [ ]
-    post:
-      tags:
-        - Profiles
-      summary: Create a profile bound to the authenticated identity.
-      parameters:
-        - name: Idempotency-Key
-          in: header
-          schema:
-            type: string
-            format: uuid
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ProfileRequest'
-          text/json:
-            schema:
-              $ref: '#/components/schemas/ProfileRequest'
-          application/*+json:
-            schema:
-              $ref: '#/components/schemas/ProfileRequest'
-        required: true
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OperationReceipt'
-            text/json:
-              schema:
-                $ref: '#/components/schemas/OperationReceipt'
-        '400':
-          description: 'Invalid JSON, required properties or command arguments (VALIDATION_FAILED).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '401':
-          description: 'Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '403':
-          description: Access policy or current business authority rejected (ACCESS_DENIED).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '409':
-          description: 'Command identity, resource uniqueness or expected revision conflict; applicable codes depend on the command.'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '415':
-          description: Unsupported request Content-Type (HTTP_ERROR); send a documented JSON media type.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '500':
-          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '503':
-          description: 'Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-      security:
-        - UserBearer: [ ]
-    put:
-      tags:
-        - Profiles
-      summary: Replace personal information using the expected resource revision.
-      parameters:
-        - name: Idempotency-Key
-          in: header
-          schema:
-            type: string
-            format: uuid
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ProfileRequest'
-          text/json:
-            schema:
-              $ref: '#/components/schemas/ProfileRequest'
-          application/*+json:
-            schema:
-              $ref: '#/components/schemas/ProfileRequest'
-        required: true
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OperationReceipt'
-            text/json:
-              schema:
-                $ref: '#/components/schemas/OperationReceipt'
-        '400':
-          description: 'Invalid JSON, required properties or command arguments (VALIDATION_FAILED).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '401':
-          description: 'Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '403':
-          description: Access policy or current business authority rejected (ACCESS_DENIED).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '409':
-          description: 'Command identity, resource uniqueness or expected revision conflict; applicable codes depend on the command.'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '415':
-          description: Unsupported request Content-Type (HTTP_ERROR); send a documented JSON media type.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '500':
-          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '503':
-          description: 'Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-      security:
-        - UserBearer: [ ]
-  /internal/v1/delegated/users/me:
-    get:
-      tags:
-        - Profiles
-      summary: Read the current user's global profile and role bindings.
-      description: ' Required workload scope and local client allowlist: profiles.mcp.write.'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserProfileResult'
-            text/json:
-              schema:
-                $ref: '#/components/schemas/UserProfileResult'
-        '401':
-          description: 'Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '403':
-          description: Access policy or current business authority rejected (ACCESS_DENIED).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '404':
-          description: 'Profile, target user or role not found (NOT_FOUND).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '500':
-          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '503':
-          description: 'Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-      security:
-        - WorkloadBearer: [ ]
-          DelegatedUser: [ ]
-    post:
-      tags:
-        - Profiles
-      summary: Create a profile bound to the authenticated identity.
-      description: ' Required workload scope and local client allowlist: profiles.mcp.write.'
-      parameters:
-        - name: Idempotency-Key
-          in: header
-          schema:
-            type: string
-            format: uuid
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ProfileRequest'
-          text/json:
-            schema:
-              $ref: '#/components/schemas/ProfileRequest'
-          application/*+json:
-            schema:
-              $ref: '#/components/schemas/ProfileRequest'
-        required: true
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OperationReceipt'
-            text/json:
-              schema:
-                $ref: '#/components/schemas/OperationReceipt'
-        '400':
-          description: 'Invalid JSON, required properties or command arguments (VALIDATION_FAILED).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '401':
-          description: 'Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '403':
-          description: Access policy or current business authority rejected (ACCESS_DENIED).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '409':
-          description: 'Command identity, resource uniqueness or expected revision conflict; applicable codes depend on the command.'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '415':
-          description: Unsupported request Content-Type (HTTP_ERROR); send a documented JSON media type.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '422':
-          description: 'Profile changes are not available on the delegated assistant channel (ASSISTANT_WRITE_NOT_SUPPORTED).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '500':
-          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '503':
-          description: 'Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-      security:
-        - WorkloadBearer: [ ]
-          DelegatedUser: [ ]
-    put:
-      tags:
-        - Profiles
-      summary: Replace personal information using the expected resource revision.
-      description: ' Required workload scope and local client allowlist: profiles.mcp.write.'
-      parameters:
-        - name: Idempotency-Key
-          in: header
-          schema:
-            type: string
-            format: uuid
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ProfileRequest'
-          text/json:
-            schema:
-              $ref: '#/components/schemas/ProfileRequest'
-          application/*+json:
-            schema:
-              $ref: '#/components/schemas/ProfileRequest'
-        required: true
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OperationReceipt'
-            text/json:
-              schema:
-                $ref: '#/components/schemas/OperationReceipt'
-        '400':
-          description: 'Invalid JSON, required properties or command arguments (VALIDATION_FAILED).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '401':
-          description: 'Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '403':
-          description: Access policy or current business authority rejected (ACCESS_DENIED).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '409':
-          description: 'Command identity, resource uniqueness or expected revision conflict; applicable codes depend on the command.'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '415':
-          description: Unsupported request Content-Type (HTTP_ERROR); send a documented JSON media type.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '422':
-          description: 'Profile changes are not available on the delegated assistant channel (ASSISTANT_WRITE_NOT_SUPPORTED).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '500':
-          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '503':
-          description: 'Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-      security:
-        - WorkloadBearer: [ ]
-          DelegatedUser: [ ]
-  '/api/v1/users/me/{role}-profile':
-    get:
-      tags:
-        - Profiles
-      summary: Read a role profile; it does not establish school membership.
-      parameters:
-        - name: role
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RoleProfileResult'
-            text/json:
-              schema:
-                $ref: '#/components/schemas/RoleProfileResult'
-        '401':
-          description: 'Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '403':
-          description: Access policy or current business authority rejected (ACCESS_DENIED).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '404':
-          description: 'Profile, target user or role not found (NOT_FOUND).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '500':
-          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '503':
-          description: 'Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-      security:
-        - UserBearer: [ ]
-    post:
-      tags:
-        - Profiles
-      summary: Create or reuse a stable role profile after current authorization checks.
-      parameters:
-        - name: role
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: Idempotency-Key
-          in: header
-          schema:
-            type: string
-            format: uuid
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RoleRequest'
-          text/json:
-            schema:
-              $ref: '#/components/schemas/RoleRequest'
-          application/*+json:
-            schema:
-              $ref: '#/components/schemas/RoleRequest'
-        required: true
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OperationReceipt'
-            text/json:
-              schema:
-                $ref: '#/components/schemas/OperationReceipt'
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OperationReceipt'
-            text/json:
-              schema:
-                $ref: '#/components/schemas/OperationReceipt'
-        '400':
-          description: 'Invalid JSON, required properties or command arguments (VALIDATION_FAILED).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '401':
-          description: 'Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '403':
-          description: Access policy or current business authority rejected (ACCESS_DENIED).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '404':
-          description: 'Profile, target user or role not found (NOT_FOUND).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '409':
-          description: 'Command identity, resource uniqueness or expected revision conflict; applicable codes depend on the command.'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '415':
-          description: Unsupported request Content-Type (HTTP_ERROR); send a documented JSON media type.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '500':
-          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '503':
-          description: 'Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-      security:
-        - UserBearer: [ ]
-  '/internal/v1/delegated/users/me/{role}-profile':
-    get:
-      tags:
-        - Profiles
-      summary: Read a role profile; it does not establish school membership.
-      description: ' Required workload scope and local client allowlist: profiles.mcp.write.'
-      parameters:
-        - name: role
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RoleProfileResult'
-            text/json:
-              schema:
-                $ref: '#/components/schemas/RoleProfileResult'
-        '401':
-          description: 'Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '403':
-          description: Access policy or current business authority rejected (ACCESS_DENIED).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '404':
-          description: 'Profile, target user or role not found (NOT_FOUND).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '500':
-          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '503':
-          description: 'Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-      security:
-        - WorkloadBearer: [ ]
-          DelegatedUser: [ ]
-    post:
-      tags:
-        - Profiles
-      summary: Create or reuse a stable role profile after current authorization checks.
-      description: ' Required workload scope and local client allowlist: profiles.mcp.write.'
-      parameters:
-        - name: role
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: Idempotency-Key
-          in: header
-          schema:
-            type: string
-            format: uuid
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RoleRequest'
-          text/json:
-            schema:
-              $ref: '#/components/schemas/RoleRequest'
-          application/*+json:
-            schema:
-              $ref: '#/components/schemas/RoleRequest'
-        required: true
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OperationReceipt'
-            text/json:
-              schema:
-                $ref: '#/components/schemas/OperationReceipt'
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OperationReceipt'
-            text/json:
-              schema:
-                $ref: '#/components/schemas/OperationReceipt'
-        '400':
-          description: 'Invalid JSON, required properties or command arguments (VALIDATION_FAILED).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '401':
-          description: 'Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '403':
-          description: Access policy or current business authority rejected (ACCESS_DENIED).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '404':
-          description: 'Profile, target user or role not found (NOT_FOUND).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '409':
-          description: 'Command identity, resource uniqueness or expected revision conflict; applicable codes depend on the command.'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '415':
-          description: Unsupported request Content-Type (HTTP_ERROR); send a documented JSON media type.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '422':
-          description: 'Profile changes are not available on the delegated assistant channel (ASSISTANT_WRITE_NOT_SUPPORTED).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '500':
-          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-        '503':
-          description: 'Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ApiProblem'
-      security:
-        - WorkloadBearer: [ ]
-          DelegatedUser: [ ]
-  /internal/v1/users/{userId}/role-profiles:
-    get:
-      tags:
-        - InternalProfiles
-      summary: Resolve a global user to its role identifiers and current status, for deactivation reconciliation.
-      description: ' Required workload scope and local client allowlist: profiles.binding.read.'
-      parameters:
-        - name: userId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserRoleProfilesResult'
-            text/json:
-              schema:
-                $ref: '#/components/schemas/UserRoleProfilesResult'
         '401':
           description: Workload authentication required (AUTHENTICATION_REQUIRED).
           content:
@@ -1323,7 +622,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '500':
-          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
+          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before
+            retrying.
           content:
             application/problem+json:
               schema:
@@ -1335,15 +635,381 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
       security:
-        - WorkloadBearer: []
+      - WorkloadBearer: []
+  /api/v1/users/me:
+    get:
+      tags:
+      - Profiles
+      summary: Read the current user's global profile and role bindings.
+      operationId: getMyProfile
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileResult'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileResult'
+        '401':
+          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY,
+            SESSION_INVALID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '403':
+          description: Access policy or current business authority rejected (ACCESS_DENIED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '404':
+          description: Profile, target user or role not found (NOT_FOUND).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '500':
+          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before
+            retrying.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '503':
+          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+      security:
+      - UserBearer: []
+    post:
+      tags:
+      - Profiles
+      summary: Create a profile bound to the authenticated identity.
+      operationId: createMyProfile
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileRequest'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/ProfileRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/ProfileRequest'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationReceipt'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/OperationReceipt'
+        '400':
+          description: Invalid JSON, required properties or command arguments (VALIDATION_FAILED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '401':
+          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY,
+            SESSION_INVALID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '403':
+          description: Access policy or current business authority rejected (ACCESS_DENIED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '409':
+          description: Command identity, resource uniqueness or expected revision conflict; applicable codes depend
+            on the command.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '415':
+          description: Unsupported request Content-Type (HTTP_ERROR); send a documented JSON media type.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '500':
+          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before
+            retrying.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '503':
+          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+      security:
+      - UserBearer: []
+    put:
+      tags:
+      - Profiles
+      summary: Replace personal information using the expected resource revision.
+      operationId: replaceMyProfile
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileRequest'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/ProfileRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/ProfileRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationReceipt'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/OperationReceipt'
+        '400':
+          description: Invalid JSON, required properties or command arguments (VALIDATION_FAILED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '401':
+          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY,
+            SESSION_INVALID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '403':
+          description: Access policy or current business authority rejected (ACCESS_DENIED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '409':
+          description: Command identity, resource uniqueness or expected revision conflict; applicable codes depend
+            on the command.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '415':
+          description: Unsupported request Content-Type (HTTP_ERROR); send a documented JSON media type.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '500':
+          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before
+            retrying.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '503':
+          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+      security:
+      - UserBearer: []
+  /api/v1/users/me/{role}-profile:
+    get:
+      tags:
+      - Profiles
+      summary: Read a role profile; it does not establish school membership.
+      operationId: getMyRoleProfile
+      parameters:
+      - name: role
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleProfileResult'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/RoleProfileResult'
+        '401':
+          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY,
+            SESSION_INVALID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '403':
+          description: Access policy or current business authority rejected (ACCESS_DENIED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '404':
+          description: Profile, target user or role not found (NOT_FOUND).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '500':
+          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before
+            retrying.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '503':
+          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+      security:
+      - UserBearer: []
+    post:
+      tags:
+      - Profiles
+      summary: Create or reuse a stable role profile after current authorization checks.
+      operationId: createMyRoleProfile
+      parameters:
+      - name: role
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleRequest'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/RoleRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/RoleRequest'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationReceipt'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/OperationReceipt'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationReceipt'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/OperationReceipt'
+        '400':
+          description: Invalid JSON, required properties or command arguments (VALIDATION_FAILED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '401':
+          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY,
+            SESSION_INVALID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '403':
+          description: Access policy or current business authority rejected (ACCESS_DENIED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '404':
+          description: Profile, target user or role not found (NOT_FOUND).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '409':
+          description: Command identity, resource uniqueness or expected revision conflict; applicable codes depend
+            on the command.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '415':
+          description: Unsupported request Content-Type (HTTP_ERROR); send a documented JSON media type.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '500':
+          description: Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before
+            retrying.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+        '503':
+          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ApiProblem'
+      security:
+      - UserBearer: []
 components:
   schemas:
     ApiProblem:
       required:
-        - title
-        - status
-        - code
-        - correlationId
+      - title
+      - status
+      - code
+      - correlationId
       type: object
       properties:
         title:
@@ -1356,8 +1022,8 @@ components:
           type: string
     AssistantActorRequest:
       required:
-        - identityId
-        - sessionId
+      - identityId
+      - sessionId
       type: object
       properties:
         identityId:
@@ -1369,11 +1035,11 @@ components:
       description: Exact identity/session supplied by a locally authenticated owner workload.
     AssistantActorResponse:
       required:
-        - userId
-        - status
-        - studentId
-        - teacherId
-        - administratorId
+      - userId
+      - status
+      - studentId
+      - teacherId
+      - administratorId
       type: object
       properties:
         userId:
@@ -1383,23 +1049,23 @@ components:
           type: string
         studentId:
           type:
-            - 'null'
-            - string
+          - 'null'
+          - string
           format: uuid
         teacherId:
           type:
-            - 'null'
-            - string
+          - 'null'
+          - string
           format: uuid
         administratorId:
           type:
-            - 'null'
-            - string
+          - 'null'
+          - string
           format: uuid
       description: Minimal current active profile; no contacts or cross-school permissions.
     BootstrapRequest:
       required:
-        - schoolId
+      - schoolId
       type: object
       properties:
         schoolId:
@@ -1408,26 +1074,26 @@ components:
       description: School-authorized bootstrap of the first administrator.
     DeactivateRequest:
       required:
-        - expectedRevision
+      - expectedRevision
       type: object
       properties:
         expectedRevision:
-          pattern: '^-?(?:0|[1-9]\d*)$'
+          pattern: ^-?(?:0|[1-9]\d*)$
           type:
-            - integer
-            - string
+          - integer
+          - string
           format: int64
         reason:
           type:
-            - 'null'
-            - string
+          - 'null'
+          - string
       description: Global deactivation of a user at a specific revision.
     DocumentProfileResponse:
       required:
-        - userId
-        - firstName
-        - lastName
-        - revision
+      - userId
+      - firstName
+      - lastName
+      - revision
       type: object
       properties:
         userId:
@@ -1438,18 +1104,18 @@ components:
         lastName:
           type: string
         revision:
-          pattern: '^-?(?:0|[1-9]\d*)$'
+          pattern: ^-?(?:0|[1-9]\d*)$
           type:
-            - integer
-            - string
+          - integer
+          - string
           format: int64
       description: Minimal identity fields for a specifically allowlisted document workload.
     NotificationBindingResponse:
       required:
-        - userId
-        - identityId
-        - active
-        - revision
+      - userId
+      - identityId
+      - active
+      - revision
       type: object
       properties:
         userId:
@@ -1461,25 +1127,25 @@ components:
         active:
           type: boolean
         revision:
-          pattern: '^-?(?:0|[1-9]\d*)$'
+          pattern: ^-?(?:0|[1-9]\d*)$
           type:
-            - integer
-            - string
+          - integer
+          - string
           format: int64
       description: Minimal identity binding. Email ownership is validated separately with Authentication.
     OperationOutcome:
       enum:
-        - Applied
-        - Rejected
+      - Applied
+      - Rejected
     OperationReceipt:
       required:
-        - operationId
-        - outcome
-        - code
-        - targetKind
-        - targetId
-        - resultingRevision
-        - recordedAt
+      - operationId
+      - outcome
+      - code
+      - targetKind
+      - targetId
+      - resultingRevision
+      - recordedAt
       type: object
       properties:
         operationId:
@@ -1495,26 +1161,26 @@ components:
           type: string
           format: uuid
         resultingRevision:
-          pattern: '^-?(?:0|[1-9]\d*)$'
+          pattern: ^-?(?:0|[1-9]\d*)$
           type:
-            - 'null'
-            - integer
-            - string
+          - 'null'
+          - integer
+          - string
           format: int64
         recordedAt:
           type: string
           format: date-time
     ProfileKind:
       enum:
-        - Student
-        - Teacher
-        - Administrator
+      - Student
+      - Teacher
+      - Administrator
     ProfileRequest:
       required:
-        - firstName
-        - lastName
-        - emailAddress
-        - phoneNumber
+      - firstName
+      - lastName
+      - emailAddress
+      - phoneNumber
       type: object
       properties:
         firstName:
@@ -1523,31 +1189,26 @@ components:
           type: string
         emailAddress:
           type:
-            - 'null'
-            - string
+          - 'null'
+          - string
         phoneNumber:
           type:
-            - 'null'
-            - string
+          - 'null'
+          - string
         expectedRevision:
-          pattern: '^-?(?:0|[1-9]\d*)$'
+          pattern: ^-?(?:0|[1-9]\d*)$
           type:
-            - 'null'
-            - integer
-            - string
+          - 'null'
+          - integer
+          - string
           format: int64
-        confirmationId:
-          type:
-            - 'null'
-            - string
-          format: uuid
       description: Personal information for creating or replacing the authenticated profile.
     RoleProfileResult:
       required:
-        - kind
-        - profileId
-        - userId
-        - active
+      - kind
+      - profileId
+      - userId
+      - active
       type: object
       properties:
         kind:
@@ -1565,24 +1226,19 @@ components:
       properties:
         schoolId:
           type:
-            - 'null'
-            - string
+          - 'null'
+          - string
           format: uuid
         invitationId:
           type:
-            - 'null'
-            - string
-          format: uuid
-        confirmationId:
-          type:
-            - 'null'
-            - string
+          - 'null'
+          - string
           format: uuid
       description: Role provisioning arguments; school and invitation are mandatory for staff roles.
     UserContactResponse:
       required:
-        - userId
-        - email
+      - userId
+      - email
       type: object
       properties:
         userId:
@@ -1590,23 +1246,23 @@ components:
           format: uuid
         email:
           type:
-            - 'null'
-            - string
+          - 'null'
+          - string
       description: Minimal contact details; a contact address can be absent.
     UserProfileResult:
       required:
-        - userId
-        - firstName
-        - lastName
-        - emailAddress
-        - phoneNumber
-        - status
-        - revision
-        - createdAt
-        - updatedAt
-        - studentId
-        - teacherId
-        - administratorId
+      - userId
+      - firstName
+      - lastName
+      - emailAddress
+      - phoneNumber
+      - status
+      - revision
+      - createdAt
+      - updatedAt
+      - studentId
+      - teacherId
+      - administratorId
       type: object
       properties:
         userId:
@@ -1618,19 +1274,19 @@ components:
           type: string
         emailAddress:
           type:
-            - 'null'
-            - string
+          - 'null'
+          - string
         phoneNumber:
           type:
-            - 'null'
-            - string
+          - 'null'
+          - string
         status:
           $ref: '#/components/schemas/UserStatus'
         revision:
-          pattern: '^-?(?:0|[1-9]\d*)$'
+          pattern: ^-?(?:0|[1-9]\d*)$
           type:
-            - integer
-            - string
+          - integer
+          - string
           format: int64
         createdAt:
           type: string
@@ -1640,43 +1296,27 @@ components:
           format: date-time
         studentId:
           type:
-            - 'null'
-            - string
+          - 'null'
+          - string
           format: uuid
         teacherId:
           type:
-            - 'null'
-            - string
+          - 'null'
+          - string
           format: uuid
         administratorId:
           type:
-            - 'null'
-            - string
+          - 'null'
+          - string
           format: uuid
-    UserStatus:
-      enum:
-        - Active
-        - Inactive
-    UserStatusResponse:
-      required:
-        - userId
-        - active
-      type: object
-      properties:
-        userId:
-          type: string
-          format: uuid
-        active:
-          type: boolean
-      description: Authoritative global operational status.
     UserRoleProfilesResult:
       required:
-        - userId
-        - status
-        - revision
-        - studentId
-        - teacherId
-        - administratorId
+      - userId
+      - status
+      - revision
+      - studentId
+      - teacherId
+      - administratorId
       type: object
       properties:
         userId:
@@ -1687,24 +1327,40 @@ components:
         revision:
           pattern: ^-?(?:0|[1-9]\d*)$
           type:
-            - integer
-            - string
+          - integer
+          - string
           format: int64
         studentId:
           type:
-            - 'null'
-            - string
+          - 'null'
+          - string
           format: uuid
         teacherId:
           type:
-            - 'null'
-            - string
+          - 'null'
+          - string
           format: uuid
         administratorId:
           type:
-            - 'null'
-            - string
+          - 'null'
+          - string
           format: uuid
+    UserStatus:
+      enum:
+      - Active
+      - Inactive
+    UserStatusResponse:
+      required:
+      - userId
+      - active
+      type: object
+      properties:
+        userId:
+          type: string
+          format: uuid
+        active:
+          type: boolean
+      description: Authoritative global operational status.
   securitySchemes:
     UserBearer:
       type: http
@@ -1716,12 +1372,12 @@ components:
       bearerFormat: JWT
     DelegatedUser:
       type: apiKey
-      description: 'Bearer <user JWT>, validated independently of the workload token.'
+      description: Bearer <user JWT>, validated independently of the workload token.
       name: X-User-Authorization
       in: header
 tags:
-  - name: AssistantActor
-  - name: DocumentProfile
-  - name: InternalProfiles
-  - name: NotificationBinding
-  - name: Profiles
+- name: AssistantActor
+- name: DocumentProfile
+- name: InternalProfiles
+- name: NotificationBinding
+- name: Profiles

@@ -8,7 +8,6 @@ using Vairas.UserManagement.Middleware;
 namespace Vairas.UserManagement.Controllers;
 
 [Route("api/v1/users/me")]
-[Route("internal/v1/delegated/users/me")]
 [Authorize(Policy = "ProfileEntry")]
 public sealed class ProfilesController(IProfilesService profiles, IActorContextFactory actors) : BaseApiController
 {
@@ -24,8 +23,7 @@ public sealed class ProfilesController(IProfilesService profiles, IActorContextF
     public Task<IActionResult> Create(ProfileRequest request, [FromHeader(Name = "Idempotency-Key")] Guid operationId, CancellationToken ct) =>
         Execute(new() { OperationId = operationId, Kind = ProfileCommandKind.CreateUser,
             FirstName = request.FirstName, LastName = request.LastName, EmailAddress = request.EmailAddress,
-            PhoneNumber = request.PhoneNumber, ExpectedRevision = request.ExpectedRevision,
-            ConfirmationId = request.ConfirmationId }, true, Request.Path, ct);
+            PhoneNumber = request.PhoneNumber, ExpectedRevision = request.ExpectedRevision }, true, Request.Path, ct);
 
     /// <summary>Replace personal information using the expected resource revision.</summary>
     [HttpPut]
@@ -33,8 +31,7 @@ public sealed class ProfilesController(IProfilesService profiles, IActorContextF
     public Task<IActionResult> Update(ProfileRequest request, [FromHeader(Name = "Idempotency-Key")] Guid operationId, CancellationToken ct) =>
         Execute(new() { OperationId = operationId, Kind = ProfileCommandKind.UpdateUser,
             FirstName = request.FirstName, LastName = request.LastName, EmailAddress = request.EmailAddress,
-            PhoneNumber = request.PhoneNumber, ExpectedRevision = request.ExpectedRevision,
-            ConfirmationId = request.ConfirmationId }, false, Request.Path, ct);
+            PhoneNumber = request.PhoneNumber, ExpectedRevision = request.ExpectedRevision }, false, Request.Path, ct);
 
     /// <summary>Read a role profile; it does not establish school membership.</summary>
     [HttpGet("{role}-profile")]
@@ -52,7 +49,7 @@ public sealed class ProfilesController(IProfilesService profiles, IActorContextF
         var kind = ParseKind(role) switch { ProfileKind.Student => ProfileCommandKind.CreateStudent,
             ProfileKind.Teacher => ProfileCommandKind.CreateTeacher, _ => ProfileCommandKind.CreateAdministrator };
         return Execute(new() { OperationId = operationId, Kind = kind, SchoolId = request.SchoolId,
-            InvitationId = request.InvitationId, ConfirmationId = request.ConfirmationId }, true, Request.Path, ct);
+            InvitationId = request.InvitationId }, true, Request.Path, ct);
     }
 
     private async Task<IActionResult> Execute(ProfileCommand command, bool create, string location, CancellationToken ct)
