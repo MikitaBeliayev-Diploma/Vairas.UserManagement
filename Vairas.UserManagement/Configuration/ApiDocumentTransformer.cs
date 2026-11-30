@@ -5,6 +5,31 @@ namespace Vairas.UserManagement.Configuration;
 
 public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer
 {
+    /// <summary>Operations whose action serves more than one route cannot carry a route name; they are named here.</summary>
+    private static readonly Dictionary<string, string> OperationIds = new(StringComparer.Ordinal)
+    {
+        ["GET /internal/v1/users/{userId}/status"] = "getUserStatus",
+        ["GET /internal/v1/users/{userId}/contact"] = "getUserContact",
+        ["GET /internal/v1/users/{userId}/role-profiles"] = "getUserRoleProfiles",
+        ["GET /internal/v1/profiles/{kind}/{profileId}"] = "getProfileBinding",
+        ["POST /internal/v1/users/{userId}/deactivate"] = "deactivateUser",
+        ["POST /internal/v1/users/{userId}/administrator-profile/bootstrap"] = "bootstrapAdministratorProfile",
+        ["GET /api/v1/users/me"] = "getMyProfile",
+        ["POST /api/v1/users/me"] = "createMyProfile",
+        ["PUT /api/v1/users/me"] = "replaceMyProfile",
+        ["GET /internal/v1/delegated/users/me"] = "getMyProfileDelegated",
+        ["POST /internal/v1/delegated/users/me"] = "createMyProfileDelegated",
+        ["PUT /internal/v1/delegated/users/me"] = "replaceMyProfileDelegated",
+        ["GET /api/v1/users/me/{role}-profile"] = "getMyRoleProfile",
+        ["POST /api/v1/users/me/{role}-profile"] = "createMyRoleProfile",
+        ["GET /internal/v1/delegated/users/me/{role}-profile"] = "getMyRoleProfileDelegated",
+        ["POST /internal/v1/delegated/users/me/{role}-profile"] = "createMyRoleProfileDelegated",
+    };
+    /// <summary>Summaries of operations that have no XML documentation comment.</summary>
+    private static readonly Dictionary<string, string> Summaries = new(StringComparer.Ordinal)
+    {
+        ["readAssistantActorBinding"] = "Resolve the profile and role identifiers bound to an authenticated identity for the assistant.",
+    };
     public Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context, CancellationToken cancellationToken)
     {
         document.Info.Title = "Vairas User Management API";
@@ -81,6 +106,12 @@ public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer
                     };
             }
         }
+        foreach (var (namedPath, namedItem) in document.Paths)
+            foreach (var (namedMethod, named) in namedItem.Operations ?? [])
+            {
+                if (string.IsNullOrEmpty(named.OperationId) && OperationIds.TryGetValue(namedMethod.Method + " " + namedPath, out var operationId)) named.OperationId = operationId;
+                if (string.IsNullOrWhiteSpace(named.Summary) && named.OperationId is { } known && Summaries.TryGetValue(known, out var summary)) named.Summary = summary;
+            }
         return Task.CompletedTask;
     }
 
