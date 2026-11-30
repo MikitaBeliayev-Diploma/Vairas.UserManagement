@@ -2,6 +2,7 @@ using Vairas.UserManagement.Configuration;
 using Vairas.UserManagement.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Logging.AddJsonLogging();
 
 builder.Services
     .AddUserManagementOptions(builder.Configuration)
