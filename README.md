@@ -34,7 +34,7 @@ Options are bound and validated at startup (`Configuration/ConfigureOptions.cs`)
 ## Run locally
 
 ```powershell
-dotnet run --project Vairas.UserManagement --launch-profile http
+dotnet run --project Vairas.UserManagement --launch-profile https
 ```
 
 The complete local stack is started from `../local/Start.ps1`. Database roles and grants are in `database/*.sql`;
