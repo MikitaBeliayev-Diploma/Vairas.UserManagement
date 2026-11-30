@@ -159,7 +159,7 @@ public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer
             "415" => "Unsupported request Content-Type (HTTP_ERROR); send a documented JSON media type.",
             "422" => path.EndsWith("/bootstrap", StringComparison.Ordinal)
                 ? "The target user is inactive (USER_INACTIVE)."
-                : "Exact MCP confirmation is missing, invalid or expired (CONFIRMATION_REQUIRED, CONFIRMATION_INVALID, CONFIRMATION_EXPIRED).",
+                : "Profile changes are not available on the delegated assistant channel (ASSISTANT_WRITE_NOT_SUPPORTED).",
             "500" => "Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.",
             "503" => workloadRead ? "Owned database unavailable (DATABASE_UNAVAILABLE)."
                 : "Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).",

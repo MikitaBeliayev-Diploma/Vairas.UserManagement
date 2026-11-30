@@ -43,7 +43,7 @@ public sealed class TestApiFactory(string connection, DependencyServer server, G
             services.AddDbContext<VairasDbContext>(o => o.UseVairasPostgres(connection));
             services.Configure<DependencyOptions>(o =>
             {
-                o.AuthBaseUrl = o.SchoolBaseUrl = o.ConfirmationBaseUrl = server.Url + "/";
+                o.AuthBaseUrl = o.SchoolBaseUrl = server.Url + "/";
                 o.TokenEndpoint = server.Url + "/connect/token";
                 o.ClientId = "user-management";
                 o.ClientSecret = "test-only";

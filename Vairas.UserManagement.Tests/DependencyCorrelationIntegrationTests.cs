@@ -17,7 +17,7 @@ public sealed class DependencyCorrelationIntegrationTests
     [OneTimeTearDown] public async Task Stop() => await env.DisposeAsync();
 
     [Test]
-    public async Task ApiPropagatesNormalizedCorrelationThroughTokenAuthSchoolAndConfirmationClients()
+    public async Task ApiPropagatesNormalizedCorrelationThroughTokenAuthAndSchoolClients()
     {
         await env.ResetAsync();
         using (var create = await Send(HttpMethod.Post, "/api/v1/users/me", "create-request", new
@@ -37,17 +37,16 @@ public sealed class DependencyCorrelationIntegrationTests
         Assert.That(school.All(x => x.CorrelationId == "school-request"), Is.True);
 
         env.Dependencies.DependencyCorrelations.Clear();
-        using var update = await Send(HttpMethod.Put, "/internal/v1/delegated/users/me", "invalid id!", new
+        using var update = await Send(HttpMethod.Put, "/api/v1/users/me", "invalid id!", new
         {
-            firstName = "Updated", lastName = "User", emailAddress = (string?)null,
-            phoneNumber = (string?)null, expectedRevision = 1, confirmationId = Guid.NewGuid()
-        }, env.Workload("mcp", "profiles.mcp.write"), env.Token);
+            firstName = "Updated", lastName = "User", emailAddress = (string?)null, phoneNumber = (string?)null, expectedRevision = 1
+        });
         Assert.That(update.StatusCode, Is.EqualTo(HttpStatusCode.OK), await update.Content.ReadAsStringAsync());
         var normalized = update.Headers.GetValues("X-Correlation-ID").Single();
         Assert.That(Guid.TryParseExact(normalized, "N", out _), Is.True);
-        var consent = env.Dependencies.DependencyCorrelations.ToArray();
-        Assert.That(consent.Any(x => x.Path == "/internal/v1/confirmations/validate"), Is.True);
-        Assert.That(consent.All(x => x.CorrelationId == normalized), Is.True);
+        var calls = env.Dependencies.DependencyCorrelations.ToArray();
+        Assert.That(calls, Is.Not.Empty);
+        Assert.That(calls.All(x => x.CorrelationId == normalized), Is.True);
     }
 
     private async Task<HttpResponseMessage> Send(HttpMethod method, string path, string correlation, object body,

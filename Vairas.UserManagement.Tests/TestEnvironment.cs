@@ -68,8 +68,8 @@ public sealed class TestEnvironment : IAsyncDisposable
     {
         await using var db = AdminDb();
         await db.Database.ExecuteSqlRawAsync("TRUNCATE outbox_message,profile_operation,administrator_profile,teacher_profile,student_profile,user_profile");
-        Dependencies.SessionActive = Dependencies.SchoolAllowed = Dependencies.ConfirmationAllowed = true;
-        Dependencies.Unavailable = Dependencies.ExpiredAuthority = Dependencies.WrongAuthorityTarget = Dependencies.ExpiredConfirmation = Dependencies.WrongConfirmationFingerprint = false;
+        Dependencies.SessionActive = Dependencies.SchoolAllowed = true;
+        Dependencies.Unavailable = Dependencies.ExpiredAuthority = Dependencies.WrongAuthorityTarget = false;
         Identity = Guid.NewGuid();
         Token = Dependencies.Token(Identity.ToString());
     }

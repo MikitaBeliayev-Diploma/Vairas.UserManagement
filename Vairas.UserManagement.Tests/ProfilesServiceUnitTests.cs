@@ -281,40 +281,13 @@ public sealed class ProfilesServiceUnitTests
         Assert.That(f.Store.Operations, Is.Empty);
     }
 
-    [Test]
-    public async Task McpRequiresExactConfirmationAndReplayDoesNotConsumeItAgain()
+    [TestCase(false)]
+    [TestCase(true)]
+    public void AssistantChannelCannotChangeAProfile(bool withConfirmation)
     {
         var f = new ProfileServiceFixture(); f.AddUser(); f.Actor = f.Actor with { Channel = OperationChannel.MCP };
-        var command = f.Command();
-        Error(() => f.Execute(command), 422, "CONFIRMATION_REQUIRED");
-        command = command with { ConfirmationId = Guid.NewGuid() };
-        var first = await f.Execute(command);
-        Assert.That(await f.Execute(command), Is.EqualTo(first));
-        Assert.That(f.Confirmations.Calls, Is.EqualTo(1));
-        Assert.That(f.Store.Operations.Single().ConfirmationId, Is.EqualTo(command.ConfirmationId));
-    }
-
-    [TestCase("denied")]
-    [TestCase("fingerprint")]
-    [TestCase("future")]
-    [TestCase("interval")]
-    public void McpRejectsUnboundOrInvalidConfirmation(string mismatch)
-    {
-        var f = new ProfileServiceFixture(); f.AddUser(); f.Actor = f.Actor with { Channel = OperationChannel.MCP };
-        f.Confirmations.Reply = r => mismatch switch {
-            "denied" => r with { Allowed = false }, "fingerprint" => r with { RequestFingerprint = "other" },
-            "future" => r with { ConfirmedAt = f.Clock.Now.AddSeconds(5) }, _ => r with { ExpiresAt = r.ConfirmedAt }
-        };
-        Error(() => f.Execute(f.Command() with { ConfirmationId = Guid.NewGuid() }), 422, "CONFIRMATION_INVALID");
-        Assert.That(f.Store.Operations, Is.Empty);
-    }
-
-    [Test]
-    public void ConfirmationExpirationBetweenValidationAndTransactionIsRejected()
-    {
-        var f = new ProfileServiceFixture(); f.AddUser(); f.Actor = f.Actor with { Channel = OperationChannel.MCP };
-        f.Store.OnBegin = () => f.Clock.Now = f.Clock.Now.AddMinutes(2);
-        Error(() => f.Execute(f.Command() with { ConfirmationId = Guid.NewGuid() }), 422, "CONFIRMATION_EXPIRED");
+        var command = withConfirmation ? f.Command() with { ConfirmationId = Guid.NewGuid() } : f.Command();
+        Error(() => f.Execute(command), 422, "ASSISTANT_WRITE_NOT_SUPPORTED");
         Assert.That(f.Store.Operations, Is.Empty);
     }
 

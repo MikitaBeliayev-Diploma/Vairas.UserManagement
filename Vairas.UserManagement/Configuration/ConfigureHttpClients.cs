@@ -15,7 +15,6 @@ public static class ConfigureHttpClients
         services.AddScoped<DependencyTransport>();
         services.AddScoped<IAuthSessionValidator, AuthSessionClient>();
         services.AddScoped<ISchoolAuthorityClient, SchoolAuthorityClient>();
-        services.AddScoped<IConfirmationClient, ConfirmationClient>();
         return services;
     }
 }

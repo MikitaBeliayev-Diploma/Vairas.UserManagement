@@ -869,7 +869,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '422':
-          description: 'Exact MCP confirmation is missing, invalid or expired (CONFIRMATION_REQUIRED, CONFIRMATION_INVALID, CONFIRMATION_EXPIRED).'
+          description: 'Profile changes are not available on the delegated assistant channel (ASSISTANT_WRITE_NOT_SUPPORTED).'
           content:
             application/problem+json:
               schema:
@@ -953,7 +953,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '422':
-          description: 'Exact MCP confirmation is missing, invalid or expired (CONFIRMATION_REQUIRED, CONFIRMATION_INVALID, CONFIRMATION_EXPIRED).'
+          description: 'Profile changes are not available on the delegated assistant channel (ASSISTANT_WRITE_NOT_SUPPORTED).'
           content:
             application/problem+json:
               schema:
@@ -1261,7 +1261,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '422':
-          description: 'Exact MCP confirmation is missing, invalid or expired (CONFIRMATION_REQUIRED, CONFIRMATION_INVALID, CONFIRMATION_EXPIRED).'
+          description: 'Profile changes are not available on the delegated assistant channel (ASSISTANT_WRITE_NOT_SUPPORTED).'
           content:
             application/problem+json:
               schema:

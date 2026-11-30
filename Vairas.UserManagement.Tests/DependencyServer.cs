@@ -38,12 +38,9 @@ public sealed class DependencyServer : IAsyncDisposable
     public string Url { get; private set; } = "";
     public bool SessionActive { get; set; } = true;
     public bool SchoolAllowed { get; set; } = true;
-    public bool ConfirmationAllowed { get; set; } = true;
     public bool Unavailable { get; set; }
     public bool ExpiredAuthority { get; set; }
     public bool WrongAuthorityTarget { get; set; }
-    public bool ExpiredConfirmation { get; set; }
-    public bool WrongConfirmationFingerprint { get; set; }
     public int TokenCalls { get; private set; }
     public System.Collections.Concurrent.ConcurrentQueue<(string Path, string CorrelationId)> DependencyCorrelations { get; } = new();
 
@@ -86,10 +83,6 @@ public sealed class DependencyServer : IAsyncDisposable
                 WrongAuthorityTarget ? Guid.NewGuid() : request.TargetUserId, request.SchoolId, request.InvitationId,
                 request.Role, request.Bootstrap, "school:test-invitation:v1",
                 DateTimeOffset.UtcNow.AddMinutes(ExpiredAuthority ? -1 : 1), request.ActorUserId));
-        app.MapPost("/internal/v1/confirmations/validate", (ConfirmationRequest request) =>
-            new ConfirmationResult(ConfirmationAllowed, request.ConfirmationId, request.IdentityId, request.OperationId,
-                WrongConfirmationFingerprint ? new string('0', 64) : request.RequestFingerprint, request.SchoolId, request.CommandName,
-                DateTimeOffset.UtcNow.AddMinutes(-2), DateTimeOffset.UtcNow.AddMinutes(ExpiredConfirmation ? -1 : 1)));
         await app.StartAsync();
         Url = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single();
     }

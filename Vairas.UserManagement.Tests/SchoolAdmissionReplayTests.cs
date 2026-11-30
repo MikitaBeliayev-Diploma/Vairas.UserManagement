@@ -43,26 +43,6 @@ public sealed class SchoolAdmissionReplayTests
         Assert.That(f.Store.Commits, Is.EqualTo(1));
     }
 
-    [Test]
-    public async Task FreshSchoolAdmissionAllowsExactMcpReplayWithoutReconsumingConfirmation()
-    {
-        var (f, command) = Fixture(ProfileCommandKind.CreateTeacher);
-        f.Actor = f.Actor with { Channel = OperationChannel.MCP };
-        command = command with { ConfirmationId = Guid.NewGuid() };
-        var receipt = await f.Execute(command);
-        f.Clock.Now = f.Clock.Now.AddMinutes(2);
-        f.Sessions.ValidUntil = f.Clock.Now.AddMinutes(5);
-
-        var replay = await f.Execute(command);
-
-        Assert.Multiple(() => {
-            Assert.That(replay, Is.EqualTo(receipt));
-            Assert.That(f.Confirmations.Calls, Is.EqualTo(1));
-            Assert.That(f.Schools.Calls, Is.EqualTo(2));
-            Assert.That(f.Store.Operations, Has.Count.EqualTo(1));
-        });
-    }
-
     private static (ProfileServiceFixture Fixture, ProfileCommand Command) Fixture(ProfileCommandKind kind)
     {
         var f = new ProfileServiceFixture();

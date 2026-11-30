@@ -316,43 +316,20 @@ public sealed class IntegrationTests
         Assert.That(await db.Administrators.CountAsync(x => x.UserId == target), Is.EqualTo(1));
     }
 
-    [TestCase("absent")]
-    [TestCase("expired")]
-    [TestCase("denied")]
-    [TestCase("wrong-fingerprint")]
-    public async Task McpWritesRequireExactLiveConfirmation(string failure)
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task AssistantChannelCannotChangeAProfile(bool withConfirmation)
     {
         await CreateUser();
-        env.Dependencies.ExpiredConfirmation = failure == "expired";
-        env.Dependencies.ConfirmationAllowed = failure != "denied";
-        env.Dependencies.WrongConfirmationFingerprint = failure == "wrong-fingerprint";
         using var response = await env.SendAsync(HttpMethod.Put, "/internal/v1/delegated/users/me",
             new { firstName = "Changed", lastName = "User", emailAddress = (string?)null, phoneNumber = (string?)null,
-                expectedRevision = 1, confirmationId = failure == "absent" ? (Guid?)null : Guid.NewGuid() },
+                expectedRevision = 1, confirmationId = withConfirmation ? Guid.NewGuid() : (Guid?)null },
             Guid.NewGuid(), env.Workload("mcp", "profiles.mcp.write"), env.Token);
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.UnprocessableEntity));
+        Assert.That(await response.Content.ReadAsStringAsync(), Does.Contain("ASSISTANT_WRITE_NOT_SUPPORTED"));
         await using var db = env.AdminDb();
         Assert.That((await db.Users.SingleAsync()).Revision, Is.EqualTo(1));
-    }
-
-    [Test]
-    public async Task McpConfirmationIsAuditedAndCompletedRetryDoesNotNeedFreshConsent()
-    {
-        await CreateUser();
-        var workload = env.Workload("mcp", "profiles.mcp.write");
-        var operation = Guid.NewGuid();
-        var confirmationId = Guid.NewGuid();
-        var body = new { firstName = "Changed", lastName = "User", emailAddress = (string?)null,
-            phoneNumber = (string?)null, expectedRevision = 1, confirmationId };
-        using var result = await env.SendAsync(HttpMethod.Put, "/internal/v1/delegated/users/me", body, operation, workload, env.Token);
-        Assert.That(result.StatusCode, Is.EqualTo(HttpStatusCode.OK), await result.Content.ReadAsStringAsync());
-        env.Dependencies.ExpiredConfirmation = true;
-        using var retry = await env.SendAsync(HttpMethod.Put, "/internal/v1/delegated/users/me", body, operation, workload, env.Token);
-        Assert.That(retry.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-        await using var db = env.AdminDb();
-        var op = await db.Operations.SingleAsync(x => x.OperationId == operation);
-        Assert.That(op.Channel, Is.EqualTo(OperationChannel.MCP));
-        Assert.That(op.ConfirmationId, Is.EqualTo(confirmationId));
+        Assert.That(await db.Operations.AnyAsync(x => x.Channel == OperationChannel.MCP), Is.False);
     }
 
     [Test]

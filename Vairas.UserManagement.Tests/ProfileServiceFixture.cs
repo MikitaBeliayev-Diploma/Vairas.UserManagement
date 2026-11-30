@@ -10,7 +10,6 @@ internal sealed class ProfileServiceFixture
     public readonly MemoryProfileStore Store = new();
     public readonly SessionStub Sessions = new();
     public readonly SchoolStub Schools;
-    public readonly ConfirmationStub Confirmations;
     public readonly ProfileAccessOptions Access = new();
     public ActorContext Actor = new(Guid.NewGuid(), Guid.NewGuid(), null, OperationChannel.Web, "unit-correlation", null);
     public ProfilesService Service { get; }
@@ -18,9 +17,8 @@ internal sealed class ProfileServiceFixture
     public ProfileServiceFixture()
     {
         Schools = new(Clock);
-        Confirmations = new(Clock);
         Sessions.ValidUntil = Clock.Now.AddMinutes(5);
-        Service = new(Store, Sessions, Schools, Confirmations, Access, Clock, new ProfileCommandValidator());
+        Service = new(Store, Sessions, Schools, Access, Clock, new ProfileCommandValidator());
     }
 
     public UserProfile AddUser(bool actor = true, UserStatus status = UserStatus.Active)

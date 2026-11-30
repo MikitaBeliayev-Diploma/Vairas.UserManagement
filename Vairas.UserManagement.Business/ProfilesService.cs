@@ -5,7 +5,7 @@ using Vairas.UserManagement.Domain.Entities;
 namespace Vairas.UserManagement.Business;
 
 public sealed class ProfilesService(IProfileStore store, IAuthSessionValidator sessions,
-    ISchoolAuthorityClient schools, IConfirmationClient confirmations, ProfileAccessOptions access,
+    ISchoolAuthorityClient schools, ProfileAccessOptions access,
     TimeProvider clock, IValidator<ProfileCommand> validator) : IProfilesService
 {
     public async Task<UserProfileResult> GetMyAsync(ActorContext actor, CancellationToken ct)
@@ -74,20 +74,9 @@ public sealed class ProfilesService(IProfileStore store, IAuthSessionValidator s
         }
         else if (privileged) authorityBasis = $"platform-operator:{actor.IdentityId:D}";
 
-        ConfirmationResult? confirmation = null;
-        if (actor.Channel == OperationChannel.MCP && previous is null)
-        {
-            if (command.ConfirmationId is null) throw new UnprocessableEntityException("CONFIRMATION_REQUIRED", "Exact confirmation is required.");
-            var request = new ConfirmationRequest(command.ConfirmationId.Value, actor.IdentityId,
-                command.OperationId, fingerprint, command.SchoolId, command.Kind.ToString());
-            confirmation = await confirmations.ValidateAsync(request, ct);
-            if (!confirmation.Allowed || confirmation.ConfirmationId != request.ConfirmationId ||
-                confirmation.IdentityId != actor.IdentityId || confirmation.OperationId != command.OperationId ||
-                confirmation.RequestFingerprint != fingerprint || confirmation.SchoolId != command.SchoolId ||
-                confirmation.CommandName != request.CommandName || confirmation.ConfirmedAt > clock.GetUtcNow() ||
-                confirmation.ExpiresAt <= confirmation.ConfirmedAt)
-                throw new UnprocessableEntityException("CONFIRMATION_INVALID", "Confirmation does not match the command.");
-        }
+        // The assistant has no tool that changes a profile; a write on the delegated channel is refused before any effect.
+        if (actor.Channel == OperationChannel.MCP)
+            throw new UnprocessableEntityException("ASSISTANT_WRITE_NOT_SUPPORTED", "Profile changes are not available through the assistant.");
 
         await using var tx = await store.BeginAsync(ct);
         await store.LockAsync($"operation:{command.OperationId:D}", ct);
@@ -115,8 +104,6 @@ public sealed class ProfilesService(IProfileStore store, IAuthSessionValidator s
         }
         // PostgreSQL timestamptz stores microseconds. First response and replay must agree exactly.
         var now = instant.AddTicks(-(instant.Ticks % 10));
-        if (actor.Channel == OperationChannel.MCP && (confirmation is null || confirmation.ExpiresAt <= now))
-            throw new UnprocessableEntityException("CONFIRMATION_EXPIRED", "A fresh confirmation is required.");
 
         var user = command.TargetUserId.HasValue ? await store.FindUserAsync(command.TargetUserId.Value, ct) : currentActor;
         var userId = user?.UserId ?? (command.Kind == ProfileCommandKind.CreateUser ? Guid.NewGuid() : command.TargetUserId!.Value);
@@ -199,7 +186,7 @@ public sealed class ProfilesService(IProfileStore store, IAuthSessionValidator s
             CommandName = command.Kind.ToString(), TargetKind = targetKind, TargetId = targetId,
             ExpectedRevision = command.ExpectedRevision, ResultingRevision = resultingRevision,
             RequestFingerprint = fingerprint, Outcome = outcome, OutcomeCode = code, RecordedAt = now,
-            Reason = command.Reason, ConfirmationId = confirmation?.ConfirmationId, ConfirmedAt = confirmation?.ConfirmedAt };
+            Reason = command.Reason };
         store.Add(operation);
         await store.SaveAsync(ct);
         await tx.CommitAsync(ct);
