@@ -47,7 +47,7 @@ dotnet test Vairas.UserManagement.slnx          # Docker required for PostgreSQL
 ./scripts/verify.ps1 -SkipIntegration           # unit tests with the coverage gate
 ```
 
-API export: `api/`. Extended notes, validation reports and evidence: `../../Documentation/Backend/Vairas.UserManagement/`.
+API export: `api/`. Extended notes, validation reports and evidence: `../../Documentation/Communication/Api/user-management.openapi.yaml` (published contract) and `../../Documentation/Database/user-management/` (database).
 
 ## Tests and coverage
 
