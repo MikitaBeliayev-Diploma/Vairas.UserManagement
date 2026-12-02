@@ -28,6 +28,9 @@ internal sealed class MemoryProfileStore : IProfileStore
     private State? pending;
     private State Current => pending ?? committed;
     public IReadOnlyCollection<UserProfile> Users => committed.Users.Values;
+    public Task<IReadOnlyList<PersonName>> FindNamesAsync(IReadOnlyCollection<Guid> userIds, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<PersonName>>(Current.Users.Values.Where(x => userIds.Contains(x.UserId)).Select(x => new PersonName(x.UserId, x.FirstName, x.LastName,
+            Current.Roles.TryGetValue((ProfileKind.Student, x.UserId), out var s) ? s : null, Current.Roles.TryGetValue((ProfileKind.Teacher, x.UserId), out var t) ? t : null)).ToList());
     public IReadOnlyCollection<ProfileOperation> Operations => committed.Operations.Values;
     public IReadOnlyList<OutboxMessage> Outbox => committed.Outbox;
     public int Commits;

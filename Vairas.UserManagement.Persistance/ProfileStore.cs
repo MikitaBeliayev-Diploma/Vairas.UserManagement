@@ -28,6 +28,13 @@ public sealed class ProfileStore(VairasDbContext db) : IProfileStore
         ProfileKind.Administrator => db.Administrators.Where(x => x.UserId == userId).Select(x => (Guid?)x.AdministratorId).SingleOrDefaultAsync(ct),
         _ => throw ServiceErrors.Missing()
     };
+    public async Task<IReadOnlyList<PersonName>> FindNamesAsync(IReadOnlyCollection<Guid> userIds, CancellationToken ct) =>
+        await (from user in db.Users.AsNoTracking()
+               where userIds.Contains(user.UserId)
+               select new PersonName(user.UserId, user.FirstName, user.LastName,
+                   db.Students.Where(x => x.UserId == user.UserId).Select(x => (Guid?)x.StudentId).FirstOrDefault(),
+                   db.Teachers.Where(x => x.UserId == user.UserId).Select(x => (Guid?)x.TeacherId).FirstOrDefault()))
+            .ToListAsync(ct);
     public Task<RoleProfileResult?> FindRoleAsync(ProfileKind kind, Guid id, CancellationToken ct) => kind switch
     {
         ProfileKind.Student => (from role in db.Students join user in db.Users on role.UserId equals user.UserId

@@ -27,6 +27,12 @@ public sealed class InternalProfilesController(IProfilesService profiles, IActor
         return Ok(new UserContactResponse(user.UserId, user.EmailAddress));
     }
 
+    /// <summary>Read display names and role identifiers of up to 500 users for a configured School workload. No contacts or credentials; unknown users are left out.</summary>
+    [HttpPost("users/names", Name = "listUserNames")]
+    [Authorize(Policy = "profiles.names.read")]
+    public async Task<ActionResult<IReadOnlyList<PersonName>>> Names(UserNamesRequest request, CancellationToken ct) =>
+        Ok(await profiles.FindNamesAsync(request, ct));
+
     /// <summary>Resolve a global user to its role identifiers and current status, for deactivation reconciliation.</summary>
     [HttpGet("users/{userId:guid}/role-profiles")]
     [Authorize(Policy = "profiles.binding.read")]

@@ -63,13 +63,15 @@ public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer
                 var requirement = new OpenApiSecurityRequirement();
                 var internalPath = path.StartsWith("/internal/", StringComparison.Ordinal);
                 requirement[new OpenApiSecuritySchemeReference(internalPath ? "WorkloadBearer" : "UserBearer", document)] = [];
-                if (internalPath && path != "/internal/v1/profiles/assistant-actor" && method == HttpMethod.Post)
+                if (internalPath && path != "/internal/v1/profiles/assistant-actor" && path != "/internal/v1/users/names" && method == HttpMethod.Post)
                     requirement[new OpenApiSecuritySchemeReference("DelegatedUser", document)] = [];
                 operation.Security = [requirement];
                 if (internalPath)
                 {
                     var scope = path.EndsWith("/status", StringComparison.Ordinal) ? "profiles.status.read"
                         : path.EndsWith("/contact", StringComparison.Ordinal) ? "profiles.contact.read"
+                        : path.EndsWith("/users/names", StringComparison.Ordinal) ? "profiles.names.read"
+                        : path.EndsWith("/document-profile", StringComparison.Ordinal) ? "profiles.documents.read"
                         : path.EndsWith("/deactivate", StringComparison.Ordinal) ? "profiles.deactivate"
                         : path.EndsWith("/bootstrap", StringComparison.Ordinal) ? "profiles.bootstrap" : "profiles.binding.read";
                     operation.Description = (operation.Description ?? "") + " Required workload scope and local client allowlist: " + scope + ".";

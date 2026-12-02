@@ -51,7 +51,7 @@ public sealed class TestApiFactory(string connection, DependencyServer server, G
             services.Configure<OutboxOptions>(o => o.Enabled = false);
             services.Configure<JwtOptions>(o => o.WorkloadClients = new()
             {
-                ["school"] = ["profiles.status.read", "profiles.binding.read"],
+                ["school"] = ["profiles.status.read", "profiles.binding.read", "profiles.names.read"],
                 ["notifications"] = ["profiles.contact.read"],
                 ["operators"] = ["profiles.deactivate", "profiles.bootstrap"]
             });

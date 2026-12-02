@@ -6,6 +6,7 @@ namespace Vairas.UserManagement.Business;
 public static class ServiceErrors
 {
     public static ForbiddenException Forbidden() => new("ACCESS_DENIED", "Access denied.");
+    public static BadRequestException Invalid() => new("VALIDATION_FAILED", "The request is not valid.");
     public static NotFoundException Missing() => new("NOT_FOUND", "Resource not found or not visible.");
     public static ServiceUnavailableException Dependency() => new("DEPENDENCY_UNAVAILABLE", "A required dependency is unavailable.");
 

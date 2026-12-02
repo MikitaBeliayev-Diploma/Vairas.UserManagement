@@ -10,6 +10,7 @@ public interface IProfileStore
     Task<UserProfile?> FindIdentityAsync(Guid identityId, CancellationToken ct);
     Task<Guid?> FindRoleIdAsync(ProfileKind kind, Guid userId, CancellationToken ct);
     Task<RoleProfileResult?> FindRoleAsync(ProfileKind kind, Guid profileId, CancellationToken ct);
+    Task<IReadOnlyList<PersonName>> FindNamesAsync(IReadOnlyCollection<Guid> userIds, CancellationToken ct);
     Task<ProfileOperation?> FindOperationAsync(Guid id, CancellationToken ct);
     void Add(UserProfile profile);
     void Update(UserProfile profile);

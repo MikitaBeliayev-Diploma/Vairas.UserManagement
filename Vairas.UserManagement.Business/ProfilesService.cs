@@ -41,6 +41,14 @@ public sealed class ProfilesService(IProfileStore store, IAuthSessionValidator s
             await store.FindRoleIdAsync(ProfileKind.Teacher, userId, ct), await store.FindRoleIdAsync(ProfileKind.Administrator, userId, ct));
     }
 
+    public Task<IReadOnlyList<PersonName>> FindNamesAsync(UserNamesRequest request, CancellationToken ct)
+    {
+        var ids = request?.UserIds;
+        if (ids is null || ids.Length is 0 or > 500 || ids.Any(x => x == Guid.Empty) || ids.Distinct().Count() != ids.Length)
+            throw ServiceErrors.Invalid();
+        return store.FindNamesAsync(ids, ct);
+    }
+
     public async Task<OperationReceipt> ExecuteAsync(ProfileCommand command, ActorContext actor, CancellationToken ct)
     {
         await validator.ValidateAndThrowAsync(command, ct);

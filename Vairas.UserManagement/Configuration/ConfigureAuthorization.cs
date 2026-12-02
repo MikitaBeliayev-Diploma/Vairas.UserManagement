@@ -7,7 +7,7 @@ public static class ConfigureAuthorization
 {
     private static readonly string[] WorkloadScopes =
     [
-        "profiles.status.read", "profiles.contact.read", "profiles.documents.read",
+        "profiles.status.read", "profiles.contact.read", "profiles.documents.read", "profiles.names.read",
         "profiles.binding.read", "profiles.deactivate", "profiles.bootstrap"
     ];
 
