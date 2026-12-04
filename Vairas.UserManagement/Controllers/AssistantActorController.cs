@@ -9,7 +9,7 @@ public sealed class AssistantActorController(IProfilesService profiles) : BaseAp
     [HttpPost(Name = "readAssistantActorBinding")]
     public async Task<ActionResult<AssistantActorResponse>> Read(AssistantActorRequest request, CancellationToken ct)
     {
-        if (User.FindFirst("sub")?.Value is not ("school-management" or "scheduling" or "learning-tracking")) throw ServiceErrors.Forbidden();
+        if (User.FindFirst("sub")?.Value is not ("school-management" or "scheduling" or "learning-tracking" or "vehicle-management")) throw ServiceErrors.Forbidden();
         if (request.IdentityId == Guid.Empty || request.SessionId == Guid.Empty) throw ServiceErrors.Forbidden();
         var profile = await profiles.GetMyAsync(new(request.IdentityId, request.SessionId, null, OperationChannel.MCP, HttpContext.TraceIdentifier, null), ct);
         return Ok(new AssistantActorResponse(profile.UserId, profile.Status.ToString(), profile.StudentId, profile.TeacherId, profile.AdministratorId));

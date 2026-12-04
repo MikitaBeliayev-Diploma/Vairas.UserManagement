@@ -249,6 +249,21 @@ public sealed class IntegrationTests
     }
 
     [Test]
+    public async Task AssistantActorIsResolvedOnlyForTheOwnersThatAdmitDelegatedTokens()
+    {
+        var userId = await CreateUser();
+        var path = "/internal/v1/profiles/assistant-actor";
+        var body = new { identityId = env.Identity, sessionId = Guid.NewGuid() };
+        // Vehicle Management resolves the actor of a delegated vehicle-list read (get_school_resources).
+        using var vehicle = await env.SendAsync(HttpMethod.Post, path, body, token: env.Workload("vehicle-management", "profiles.binding.read"));
+        var text = await vehicle.Content.ReadAsStringAsync();
+        Assert.That(vehicle.StatusCode, Is.EqualTo(HttpStatusCode.OK), text);
+        using (var json = JsonDocument.Parse(text)) Assert.That(json.RootElement.GetProperty("userId").GetGuid(), Is.EqualTo(userId));
+        using var other = await env.SendAsync(HttpMethod.Post, path, body, token: env.Workload("chat-backend", "profiles.binding.read"));
+        Assert.That(other.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
+    }
+
+    [Test]
     public async Task InternalStatusAndRoleBindingExposeOnlyDocumentedProjection()
     {
         var userId = await CreateUser();

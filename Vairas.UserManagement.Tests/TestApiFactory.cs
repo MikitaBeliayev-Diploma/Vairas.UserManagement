@@ -53,6 +53,8 @@ public sealed class TestApiFactory(string connection, DependencyServer server, G
             {
                 ["school"] = ["profiles.status.read", "profiles.binding.read", "profiles.names.read"],
                 ["notifications"] = ["profiles.contact.read"],
+                ["vehicle-management"] = ["profiles.binding.read"],
+                ["chat-backend"] = ["profiles.binding.read"],
                 ["operators"] = ["profiles.deactivate", "profiles.bootstrap"]
             });
             services.PostConfigure<JwtBearerOptions>("User", o => ConfigureJwt(o, "vairas-user-management"));
