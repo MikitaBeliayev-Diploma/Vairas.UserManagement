@@ -1,4 +1,4 @@
-using Vairas.UserManagement.Business;
+using Vairas.UserManagement.Business.Interfaces;
 using Vairas.UserManagement.Integrations;
 
 namespace Vairas.UserManagement.Configuration;

@@ -2,6 +2,8 @@ using System.Diagnostics;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Vairas.UserManagement.Business;
+using Vairas.UserManagement.Business.Exceptions;
+using Vairas.UserManagement.Business.Models;
 using Vairas.UserManagement.Domain.Entities;
 using Vairas.UserManagement.Middleware;
 

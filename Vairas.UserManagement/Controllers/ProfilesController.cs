@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Vairas.UserManagement.Business;
+using Vairas.UserManagement.Business.Interfaces;
+using Vairas.UserManagement.Business.Models;
 using Vairas.UserManagement.Domain.Entities;
 using Vairas.UserManagement.Middleware;
 using Vairas.UserManagement.Security;

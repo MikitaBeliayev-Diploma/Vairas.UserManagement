@@ -1,6 +1,5 @@
 using NUnit.Framework;
-using Vairas.UserManagement.Business;
-using Vairas.UserManagement.Domain.Entities;
+using Vairas.UserManagement.Business.Models;
 
 namespace Vairas.UserManagement.Tests;
 

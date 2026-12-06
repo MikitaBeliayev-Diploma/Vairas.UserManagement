@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Options;
-using Vairas.UserManagement.Business;
+using Vairas.UserManagement.Business.Options;
 using Vairas.UserManagement.Configuration.Options;
 
 namespace Vairas.UserManagement.Configuration;

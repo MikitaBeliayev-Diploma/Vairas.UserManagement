@@ -1,33 +1,16 @@
-using System.IdentityModel.Tokens.Jwt;
-using System.Net;
-using System.Net.Http.Headers;
-using System.Net.Http.Json;
-using System.Reflection;
-using System.Security.Claims;
 using System.Security.Cryptography;
-using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Hosting.Server;
-using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
-using Microsoft.IdentityModel.Tokens;
-using Npgsql;
-using Testcontainers.PostgreSql;
-using Vairas.UserManagement.Business;
+using Vairas.UserManagement.Business.Options;
 using Vairas.UserManagement.Configuration.Options;
-using Vairas.UserManagement.Integrations;
 using Vairas.UserManagement.Persistance.DataAccess;
-using Vairas.UserManagement.Security;
-using Vairas.UserManagement.Workers;
 
 namespace Vairas.UserManagement.Tests;
 

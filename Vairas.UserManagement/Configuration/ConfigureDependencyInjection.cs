@@ -1,5 +1,7 @@
 using FluentValidation;
-using Vairas.UserManagement.Business;
+using Vairas.UserManagement.Business.Interfaces;
+using Vairas.UserManagement.Business.Models;
+using Vairas.UserManagement.Business.Services;
 
 namespace Vairas.UserManagement.Configuration;
 

@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using Vairas.UserManagement.Business;
+using Vairas.UserManagement.Business.Exceptions;
 
 namespace Vairas.UserManagement.Persistance;
 

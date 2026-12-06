@@ -1,5 +1,5 @@
-using Vairas.UserManagement.Business;
-using Vairas.UserManagement.Domain.Entities;
+using Vairas.UserManagement.Business.Interfaces;
+using Vairas.UserManagement.Business.Models;
 
 namespace Vairas.UserManagement.Tests;
 

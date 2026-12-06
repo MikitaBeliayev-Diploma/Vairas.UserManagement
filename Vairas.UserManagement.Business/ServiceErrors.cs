@@ -1,4 +1,4 @@
-using Vairas.UserManagement.Domain.Entities;
+using Vairas.UserManagement.Business.Exceptions;
 
 namespace Vairas.UserManagement.Business;
 

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Vairas.UserManagement.Business;
+using Vairas.UserManagement.Business.Interfaces;
 
 namespace Vairas.UserManagement.Controllers;
 

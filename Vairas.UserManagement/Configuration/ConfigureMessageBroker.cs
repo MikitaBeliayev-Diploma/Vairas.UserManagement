@@ -1,6 +1,6 @@
 using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.Options;
-using Vairas.UserManagement.Business;
+using Vairas.UserManagement.Business.Interfaces;
 using Vairas.UserManagement.Configuration.Options;
 using Vairas.UserManagement.Workers;
 

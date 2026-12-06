@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
 using NUnit.Framework;
-using Vairas.UserManagement.Business;
+using Vairas.UserManagement.Business.Interfaces;
 using Vairas.UserManagement.Configuration.Options;
 using Vairas.UserManagement.Domain.Entities;
 using Vairas.UserManagement.Workers;

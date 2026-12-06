@@ -1,7 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
-using Npgsql.NameTranslation;
-using Vairas.UserManagement.Domain.Entities;
 
 namespace Vairas.UserManagement.Persistance.DataAccess;
 

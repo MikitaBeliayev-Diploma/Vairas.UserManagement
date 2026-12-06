@@ -1,4 +1,6 @@
-using Vairas.UserManagement.Business;
+using Vairas.UserManagement.Business.Models;
+using Vairas.UserManagement.Business.Options;
+using Vairas.UserManagement.Business.Services;
 using Vairas.UserManagement.Domain.Entities;
 
 namespace Vairas.UserManagement.Tests;

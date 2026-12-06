@@ -18,4 +18,5 @@
 *.props
 *.targets
 *.config
+*.Config
 *.xml

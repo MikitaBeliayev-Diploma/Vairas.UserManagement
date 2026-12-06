@@ -1,11 +1,9 @@
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using NUnit.Framework;
-using Vairas.UserManagement.Business;
 using Vairas.UserManagement.Domain.Entities;
 using Vairas.UserManagement.Persistance;
 using Vairas.UserManagement.Persistance.DataAccess;

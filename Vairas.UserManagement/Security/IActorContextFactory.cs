@@ -1,4 +1,4 @@
-using Vairas.UserManagement.Business;
+using Vairas.UserManagement.Business.Models;
 
 namespace Vairas.UserManagement.Security;
 

@@ -1,4 +1,4 @@
-using Vairas.UserManagement.Business;
+using Vairas.UserManagement.Business.Exceptions;
 
 namespace Vairas.UserManagement.Tests;
 

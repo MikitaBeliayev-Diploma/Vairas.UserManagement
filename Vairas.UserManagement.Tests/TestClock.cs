@@ -1,6 +1,3 @@
-using Vairas.UserManagement.Business;
-using Vairas.UserManagement.Domain.Entities;
-
 namespace Vairas.UserManagement.Tests;
 
 internal sealed class TestClock : TimeProvider
