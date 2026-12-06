@@ -10,7 +10,7 @@ public sealed partial class ProfilesService
 {
     private const string UserTarget = "UserProfile";
 
-    private Task<CommandOutcome> CreateUser(ProfileCommandContext context, CancellationToken ct)
+    private Task<CommandOutcome> ApplyCreateUser(ProfileCommandContext context, CancellationToken ct)
     {
         if (context.User is not null)
         {
@@ -34,7 +34,7 @@ public sealed partial class ProfilesService
         return Task.FromResult(Applied(context, resultingRevision: 1));
     }
 
-    private Task<CommandOutcome> UpdateUser(ProfileCommandContext context, CancellationToken ct)
+    private Task<CommandOutcome> ApplyUpdateUser(ProfileCommandContext context, CancellationToken ct)
     {
         var command = context.Command;
         var user = context.User!;
@@ -48,7 +48,7 @@ public sealed partial class ProfilesService
         return Task.FromResult(Applied(context, user.Revision));
     }
 
-    private Task<CommandOutcome> DeactivateUser(ProfileCommandContext context, CancellationToken ct)
+    private Task<CommandOutcome> ApplyDeactivateUser(ProfileCommandContext context, CancellationToken ct)
     {
         var user = context.User!;
         if (user.Status != UserStatus.Active)
@@ -65,7 +65,7 @@ public sealed partial class ProfilesService
     }
 
     /// <summary>Creates the student, teacher or administrator profile of a user, or reuses the one that exists.</summary>
-    private async Task<CommandOutcome> CreateRoleProfileAsync(ProfileCommandContext context, CancellationToken ct)
+    private async Task<CommandOutcome> ApplyRoleProfileAsync(ProfileCommandContext context, CancellationToken ct)
     {
         if (context.User!.Status != UserStatus.Active)
         {

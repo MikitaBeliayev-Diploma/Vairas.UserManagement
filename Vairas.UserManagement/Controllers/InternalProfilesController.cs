@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Vairas.UserManagement.Business;
+using Vairas.UserManagement.Business.Commands;
 using Vairas.UserManagement.Business.Interfaces;
 using Vairas.UserManagement.Business.Models;
 using Vairas.UserManagement.Business.Requests;
@@ -59,18 +60,14 @@ public sealed class InternalProfilesController(IProfilesService profiles, IActor
         CancellationToken ct
     )
     {
-        var result = await profiles.ExecuteAsync(
-            new()
-            {
-                OperationId = operationId,
-                Kind = ProfileCommandKind.Deactivate,
-                TargetUserId = userId,
-                ExpectedRevision = request.ExpectedRevision,
-                Reason = request.Reason,
-            },
-            await actors.CreateAsync(HttpContext, ct),
-            ct
-        );
+        var command = new DeactivateUserCommand
+        {
+            OperationId = operationId,
+            TargetUserId = userId,
+            ExpectedRevision = request.ExpectedRevision,
+            Reason = request.Reason,
+        };
+        var result = await profiles.DeactivateUserAsync(command, await actors.CreateAsync(HttpContext, ct), ct);
         return ProfilesController.CommandResult(this, result, false, "");
     }
 
@@ -84,17 +81,13 @@ public sealed class InternalProfilesController(IProfilesService profiles, IActor
         CancellationToken ct
     )
     {
-        var result = await profiles.ExecuteAsync(
-            new()
-            {
-                OperationId = operationId,
-                Kind = ProfileCommandKind.BootstrapAdministrator,
-                TargetUserId = userId,
-                SchoolId = request.SchoolId,
-            },
-            await actors.CreateAsync(HttpContext, ct),
-            ct
-        );
+        var command = new BootstrapAdministratorCommand
+        {
+            OperationId = operationId,
+            TargetUserId = userId,
+            SchoolId = request.SchoolId,
+        };
+        var result = await profiles.BootstrapAdministratorAsync(command, await actors.CreateAsync(HttpContext, ct), ct);
         return ProfilesController.CommandResult(
             this,
             result,

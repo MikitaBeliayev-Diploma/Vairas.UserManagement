@@ -14,4 +14,7 @@
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.1.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Vairas.UserManagement.Tests" />
+  </ItemGroup>
 </Project>

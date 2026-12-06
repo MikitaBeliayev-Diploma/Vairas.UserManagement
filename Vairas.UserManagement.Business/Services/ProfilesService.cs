@@ -1,4 +1,5 @@
 using FluentValidation;
+using Vairas.UserManagement.Business.Commands;
 using Vairas.UserManagement.Business.Interfaces;
 using Vairas.UserManagement.Business.Models;
 using Vairas.UserManagement.Business.Options;
@@ -90,19 +91,35 @@ public sealed partial class ProfilesService(
         return store.FindNamesAsync(ids, ct);
     }
 
-    public Task<OperationReceipt> ExecuteAsync(ProfileCommand command, ActorContext actor, CancellationToken ct) =>
-        RunAsync(
-            command,
-            actor,
-            command.Kind switch
-            {
-                ProfileCommandKind.CreateUser => CreateUser,
-                ProfileCommandKind.UpdateUser => UpdateUser,
-                ProfileCommandKind.Deactivate => DeactivateUser,
-                _ => CreateRoleProfileAsync,
-            },
-            ct
-        );
+    public Task<OperationReceipt> CreateUserAsync(
+        CreateUserCommand command,
+        ActorContext actor,
+        CancellationToken ct
+    ) => RunAsync(command.ToProfileCommand(), actor, ApplyCreateUser, ct);
+
+    public Task<OperationReceipt> UpdateUserAsync(
+        UpdateUserCommand command,
+        ActorContext actor,
+        CancellationToken ct
+    ) => RunAsync(command.ToProfileCommand(), actor, ApplyUpdateUser, ct);
+
+    public Task<OperationReceipt> DeactivateUserAsync(
+        DeactivateUserCommand command,
+        ActorContext actor,
+        CancellationToken ct
+    ) => RunAsync(command.ToProfileCommand(), actor, ApplyDeactivateUser, ct);
+
+    public Task<OperationReceipt> CreateRoleProfileAsync(
+        CreateRoleProfileCommand command,
+        ActorContext actor,
+        CancellationToken ct
+    ) => RunAsync(command.ToProfileCommand(), actor, ApplyRoleProfileAsync, ct);
+
+    public Task<OperationReceipt> BootstrapAdministratorAsync(
+        BootstrapAdministratorCommand command,
+        ActorContext actor,
+        CancellationToken ct
+    ) => RunAsync(command.ToProfileCommand(), actor, ApplyRoleProfileAsync, ct);
 
     private static void EnsureActive(UserProfile user)
     {

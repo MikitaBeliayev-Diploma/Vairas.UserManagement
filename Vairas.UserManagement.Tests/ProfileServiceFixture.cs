@@ -67,5 +67,72 @@ internal sealed class ProfileServiceFixture
                 : null,
         };
 
-    public Task<OperationReceipt> Execute(ProfileCommand command) => Service.ExecuteAsync(command, Actor, default);
+    /// <summary>Runs the command through the public service method that owns its kind.</summary>
+    public Task<OperationReceipt> Execute(ProfileCommand command) =>
+        command.Kind switch
+        {
+            ProfileCommandKind.CreateUser => Service.CreateUserAsync(
+                new()
+                {
+                    OperationId = command.OperationId,
+                    FirstName = command.FirstName,
+                    LastName = command.LastName,
+                    EmailAddress = command.EmailAddress,
+                    PhoneNumber = command.PhoneNumber,
+                    ExpectedRevision = command.ExpectedRevision,
+                },
+                Actor,
+                default
+            ),
+            ProfileCommandKind.UpdateUser => Service.UpdateUserAsync(
+                new()
+                {
+                    OperationId = command.OperationId,
+                    FirstName = command.FirstName,
+                    LastName = command.LastName,
+                    EmailAddress = command.EmailAddress,
+                    PhoneNumber = command.PhoneNumber,
+                    ExpectedRevision = command.ExpectedRevision,
+                },
+                Actor,
+                default
+            ),
+            ProfileCommandKind.Deactivate => Service.DeactivateUserAsync(
+                new()
+                {
+                    OperationId = command.OperationId,
+                    TargetUserId = command.TargetUserId!.Value,
+                    ExpectedRevision = command.ExpectedRevision,
+                    Reason = command.Reason,
+                },
+                Actor,
+                default
+            ),
+            ProfileCommandKind.BootstrapAdministrator => Service.BootstrapAdministratorAsync(
+                new()
+                {
+                    OperationId = command.OperationId,
+                    TargetUserId = command.TargetUserId!.Value,
+                    SchoolId = command.SchoolId!.Value,
+                },
+                Actor,
+                default
+            ),
+            _ => Service.CreateRoleProfileAsync(
+                new()
+                {
+                    OperationId = command.OperationId,
+                    Role = command.Kind switch
+                    {
+                        ProfileCommandKind.CreateStudent => ProfileKind.Student,
+                        ProfileCommandKind.CreateTeacher => ProfileKind.Teacher,
+                        _ => ProfileKind.Administrator,
+                    },
+                    SchoolId = command.SchoolId,
+                    InvitationId = command.InvitationId,
+                },
+                Actor,
+                default
+            ),
+        };
 }

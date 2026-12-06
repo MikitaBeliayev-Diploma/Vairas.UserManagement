@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Vairas.UserManagement.Business;
+using Vairas.UserManagement.Business.Commands;
 using Vairas.UserManagement.Business.Interfaces;
 using Vairas.UserManagement.Business.Models;
 using Vairas.UserManagement.Domain.Entities;
@@ -22,50 +23,46 @@ public sealed class ProfilesController(IProfilesService profiles, IActorContextF
     /// <summary>Create a profile bound to the authenticated identity.</summary>
     [HttpPost]
     [ProducesResponseType<OperationReceipt>(201)]
-    public Task<IActionResult> Create(
+    public async Task<IActionResult> Create(
         ProfileRequest request,
         [FromHeader(Name = "Idempotency-Key")] Guid operationId,
         CancellationToken ct
-    ) =>
-        Execute(
-            new()
-            {
-                OperationId = operationId,
-                Kind = ProfileCommandKind.CreateUser,
-                FirstName = request.FirstName,
-                LastName = request.LastName,
-                EmailAddress = request.EmailAddress,
-                PhoneNumber = request.PhoneNumber,
-                ExpectedRevision = request.ExpectedRevision,
-            },
-            true,
-            Request.Path,
-            ct
-        );
+    )
+    {
+        var command = new CreateUserCommand
+        {
+            OperationId = operationId,
+            FirstName = request.FirstName,
+            LastName = request.LastName,
+            EmailAddress = request.EmailAddress,
+            PhoneNumber = request.PhoneNumber,
+            ExpectedRevision = request.ExpectedRevision,
+        };
+        var receipt = await profiles.CreateUserAsync(command, await actors.CreateAsync(HttpContext, ct), ct);
+        return CommandResult(this, receipt, true, Request.Path);
+    }
 
     /// <summary>Replace personal information using the expected resource revision.</summary>
     [HttpPut]
     [ProducesResponseType<OperationReceipt>(200)]
-    public Task<IActionResult> Update(
+    public async Task<IActionResult> Update(
         ProfileRequest request,
         [FromHeader(Name = "Idempotency-Key")] Guid operationId,
         CancellationToken ct
-    ) =>
-        Execute(
-            new()
-            {
-                OperationId = operationId,
-                Kind = ProfileCommandKind.UpdateUser,
-                FirstName = request.FirstName,
-                LastName = request.LastName,
-                EmailAddress = request.EmailAddress,
-                PhoneNumber = request.PhoneNumber,
-                ExpectedRevision = request.ExpectedRevision,
-            },
-            false,
-            Request.Path,
-            ct
-        );
+    )
+    {
+        var command = new UpdateUserCommand
+        {
+            OperationId = operationId,
+            FirstName = request.FirstName,
+            LastName = request.LastName,
+            EmailAddress = request.EmailAddress,
+            PhoneNumber = request.PhoneNumber,
+            ExpectedRevision = request.ExpectedRevision,
+        };
+        var receipt = await profiles.UpdateUserAsync(command, await actors.CreateAsync(HttpContext, ct), ct);
+        return CommandResult(this, receipt, false, Request.Path);
+    }
 
     /// <summary>Read a role profile; it does not establish school membership.</summary>
     [HttpGet("{role}-profile")]
@@ -77,42 +74,22 @@ public sealed class ProfilesController(IProfilesService profiles, IActorContextF
     [HttpPost("{role}-profile")]
     [ProducesResponseType<OperationReceipt>(201)]
     [ProducesResponseType<OperationReceipt>(200)]
-    public Task<IActionResult> CreateRole(
+    public async Task<IActionResult> CreateRole(
         string role,
         RoleRequest request,
         [FromHeader(Name = "Idempotency-Key")] Guid operationId,
         CancellationToken ct
     )
     {
-        var kind = ParseKind(role) switch
+        var command = new CreateRoleProfileCommand
         {
-            ProfileKind.Student => ProfileCommandKind.CreateStudent,
-            ProfileKind.Teacher => ProfileCommandKind.CreateTeacher,
-            _ => ProfileCommandKind.CreateAdministrator,
+            OperationId = operationId,
+            Role = ParseKind(role),
+            SchoolId = request.SchoolId,
+            InvitationId = request.InvitationId,
         };
-        return Execute(
-            new()
-            {
-                OperationId = operationId,
-                Kind = kind,
-                SchoolId = request.SchoolId,
-                InvitationId = request.InvitationId,
-            },
-            true,
-            Request.Path,
-            ct
-        );
-    }
-
-    private async Task<IActionResult> Execute(
-        ProfileCommand command,
-        bool create,
-        string location,
-        CancellationToken ct
-    )
-    {
-        var receipt = await profiles.ExecuteAsync(command, await actors.CreateAsync(HttpContext, ct), ct);
-        return CommandResult(this, receipt, create, location);
+        var receipt = await profiles.CreateRoleProfileAsync(command, await actors.CreateAsync(HttpContext, ct), ct);
+        return CommandResult(this, receipt, true, Request.Path);
     }
 
     internal static IActionResult CommandResult(
