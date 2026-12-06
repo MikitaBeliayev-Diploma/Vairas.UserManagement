@@ -8,22 +8,49 @@ namespace Vairas.UserManagement.Security;
 
 public sealed class EntryHandler(IOptions<JwtOptions> settings) : AuthorizationHandler<EntryRequirement>
 {
-    protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, EntryRequirement requirement)
+    protected override async Task HandleRequirementAsync(
+        AuthorizationHandlerContext context,
+        EntryRequirement requirement
+    )
     {
-        if (context.Resource is not HttpContext http) return;
+        if (context.Resource is not HttpContext http)
+        {
+            return;
+        }
+
         if (!http.Request.Path.StartsWithSegments("/internal"))
         {
-            if ((await http.AuthenticateAsync("User")).Succeeded) context.Succeed(requirement);
+            if ((await http.AuthenticateAsync("User")).Succeeded)
+            {
+                context.Succeed(requirement);
+            }
+
             return;
         }
         var result = await http.AuthenticateAsync("Workload");
-        if (!result.Succeeded || result.Principal is null) return;
+        if (!result.Succeeded || result.Principal is null)
+        {
+            return;
+        }
+
         var client = result.Principal.FindFirstValue("sub");
         // An internal route must name its scope; a policy without one grants nothing to a workload.
-        if (requirement.Scope is not { } required) return;
-        var scopes = result.Principal.FindAll("scope").SelectMany(x => x.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries));
-        if (client is not null && settings.Value.WorkloadClients.TryGetValue(client, out var allowed) &&
-            allowed.Contains(required, StringComparer.Ordinal) && scopes.Contains(required, StringComparer.Ordinal))
+        if (requirement.Scope is not { } required)
+        {
+            return;
+        }
+
+        var scopes = result
+            .Principal.FindAll("scope")
+            .SelectMany(x => x.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        if (
+            client is not null
+            && settings.Value.WorkloadClients.TryGetValue(client, out var allowed)
+            && allowed.Contains(required, StringComparer.Ordinal)
+            && scopes.Contains(required, StringComparer.Ordinal)
+        )
+        {
             context.Succeed(requirement);
+        }
     }
 }

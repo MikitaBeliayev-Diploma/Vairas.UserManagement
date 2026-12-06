@@ -14,8 +14,15 @@ public sealed class DatabasePermissionsTests
         await environment.StartAsync();
         await using var owner = new NpgsqlConnection(environment.Database.MigrationConnection);
         await owner.OpenAsync();
-        await using var ownership = new NpgsqlCommand("SELECT bool_and(tableowner=current_user) FROM pg_tables WHERE schemaname='public'", owner);
-        Assert.That(await ownership.ExecuteScalarAsync(), Is.EqualTo(true), "Migrations must run as the real migration role, not the administrator.");
+        await using var ownership = new NpgsqlCommand(
+            "SELECT bool_and(tableowner=current_user) FROM pg_tables WHERE schemaname='public'",
+            owner
+        );
+        Assert.That(
+            await ownership.ExecuteScalarAsync(),
+            Is.EqualTo(true),
+            "Migrations must run as the real migration role, not the administrator."
+        );
         await AssertRuntimeRestricted(environment.Database);
         using var ready = await environment.Client.GetAsync("/health/ready");
         Assert.That(ready.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -40,7 +47,7 @@ public sealed class DatabasePermissionsTests
             "database-create" => $"GRANT CREATE ON DATABASE {name} TO {database.RuntimeRole}",
             "temporary" => $"GRANT TEMP ON DATABASE {name} TO {database.RuntimeRole}",
             "owner-membership" => $"GRANT {database.MigrationRole} TO {database.RuntimeRole}",
-            _ => $"ALTER ROLE {database.RuntimeRole} CREATEDB"
+            _ => $"ALTER ROLE {database.RuntimeRole} CREATEDB",
         };
         await database.ExecuteAdminAsync(grant);
         using var ready = await environment.Client.GetAsync("/health/ready");
@@ -54,7 +61,9 @@ public sealed class DatabasePermissionsTests
         await environment.StartAsync();
         var database = environment.Database;
         var name = new NpgsqlConnectionStringBuilder(database.GetConnectionString()).Database!;
-        await database.ExecuteMigrationAsync($"GRANT CREATE ON SCHEMA public TO {database.RuntimeRole}; GRANT CREATE,TEMP ON DATABASE {name} TO {database.RuntimeRole}");
+        await database.ExecuteMigrationAsync(
+            $"GRANT CREATE ON SCHEMA public TO {database.RuntimeRole}; GRANT CREATE,TEMP ON DATABASE {name} TO {database.RuntimeRole}"
+        );
         await database.ApplyRuntimeGrantsAsync();
         await AssertRuntimeRestricted(database);
     }
@@ -85,17 +94,25 @@ public sealed class DatabasePermissionsTests
     {
         await using var runtime = new NpgsqlConnection(database.RuntimeConnection);
         await runtime.OpenAsync();
-        await using (var privileges = new NpgsqlCommand("""
-            SELECT has_schema_privilege('public','CREATE'),
-                   has_database_privilege(current_database(),'CREATE'),
-                   has_database_privilege(current_database(),'TEMP'),
-                   EXISTS (SELECT 1 FROM pg_tables WHERE schemaname='public'
-                           AND pg_has_role(current_user,tableowner,'MEMBER'))
-            """, runtime))
+        await using (
+            var privileges = new NpgsqlCommand(
+                """
+                SELECT has_schema_privilege('public','CREATE'),
+                       has_database_privilege(current_database(),'CREATE'),
+                       has_database_privilege(current_database(),'TEMP'),
+                       EXISTS (SELECT 1 FROM pg_tables WHERE schemaname='public'
+                               AND pg_has_role(current_user,tableowner,'MEMBER'))
+                """,
+                runtime
+            )
+        )
         await using (var reader = await privileges.ExecuteReaderAsync())
         {
             Assert.That(await reader.ReadAsync(), Is.True);
-            for (var index = 0; index < 4; index++) Assert.That(reader.GetBoolean(index), Is.False, $"Privilege {index}");
+            for (var index = 0; index < 4; index++)
+            {
+                Assert.That(reader.GetBoolean(index), Is.False, $"Privilege {index}");
+            }
         }
         await using var create = new NpgsqlCommand("CREATE TABLE public.runtime_must_not_create(id integer)", runtime);
         var denied = Assert.ThrowsAsync<PostgresException>(async () => await create.ExecuteNonQueryAsync());

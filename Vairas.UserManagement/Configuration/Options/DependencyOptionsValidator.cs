@@ -9,7 +9,11 @@ public sealed class DependencyOptionsValidator : IValidateOptions<DependencyOpti
         foreach (var origin in new[] { options.AuthBaseUrl, options.SchoolBaseUrl, options.TokenEndpoint })
         {
             if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri) || !string.IsNullOrEmpty(uri.UserInfo))
-                return ValidateOptionsResult.Fail("Dependency origins must be absolute URLs without embedded credentials.");
+            {
+                return ValidateOptionsResult.Fail(
+                    "Dependency origins must be absolute URLs without embedded credentials."
+                );
+            }
         }
         return ValidateOptionsResult.Success;
     }

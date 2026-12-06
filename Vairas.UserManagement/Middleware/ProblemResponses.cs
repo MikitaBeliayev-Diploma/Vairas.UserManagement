@@ -9,8 +9,13 @@ namespace Vairas.UserManagement.Middleware;
 
 public static class ProblemResponses
 {
-    public static Task WriteProblemAsync(this HttpContext http, int status, string code, string title,
-        IDictionary<string, string[]>? errors = null)
+    public static Task WriteProblemAsync(
+        this HttpContext http,
+        int status,
+        string code,
+        string title,
+        IDictionary<string, string[]>? errors = null
+    )
     {
         ProblemDetails problem = errors is null ? new ProblemDetails() : new ValidationProblemDetails(errors);
         problem.Status = status;
@@ -20,6 +25,11 @@ public static class ProblemResponses
         problem.Extensions["code"] = code;
         problem.Extensions["correlationId"] = CorrelationMiddleware.GetId(http);
         http.Response.StatusCode = status;
-        return http.Response.WriteAsJsonAsync(problem, options: null, contentType: "application/problem+json", cancellationToken: http.RequestAborted);
+        return http.Response.WriteAsJsonAsync(
+            problem,
+            options: null,
+            contentType: "application/problem+json",
+            cancellationToken: http.RequestAborted
+        );
     }
 }

@@ -11,7 +11,14 @@ internal sealed class ProfileServiceFixture
     public readonly SessionStub Sessions = new();
     public readonly SchoolStub Schools;
     public readonly ProfileAccessOptions Access = new();
-    public ActorContext Actor = new(Guid.NewGuid(), Guid.NewGuid(), null, OperationChannel.Web, "unit-correlation", null);
+    public ActorContext Actor = new(
+        Guid.NewGuid(),
+        Guid.NewGuid(),
+        null,
+        OperationChannel.Web,
+        "unit-correlation",
+        null
+    );
     public ProfilesService Service { get; }
 
     public ProfileServiceFixture()
@@ -23,21 +30,40 @@ internal sealed class ProfileServiceFixture
 
     public UserProfile AddUser(bool actor = true, UserStatus status = UserStatus.Active)
     {
-        var user = new UserProfile { UserId = Guid.NewGuid(), IdentityId = actor ? Actor.IdentityId : Guid.NewGuid(),
-            FirstName = "Ada", LastName = "Lovelace", EmailAddress = "ada@example.test", PhoneNumber = "+123456789",
-            Status = status, CreatedAt = Clock.Now.AddDays(-1), UpdatedAt = Clock.Now.AddDays(-1) };
+        var user = new UserProfile
+        {
+            UserId = Guid.NewGuid(),
+            IdentityId = actor ? Actor.IdentityId : Guid.NewGuid(),
+            FirstName = "Ada",
+            LastName = "Lovelace",
+            EmailAddress = "ada@example.test",
+            PhoneNumber = "+123456789",
+            Status = status,
+            CreatedAt = Clock.Now.AddDays(-1),
+            UpdatedAt = Clock.Now.AddDays(-1),
+        };
         Store.Add(user);
         return user;
     }
 
-    public ProfileCommand Command(ProfileCommandKind kind = ProfileCommandKind.UpdateUser) => new()
-    {
-        OperationId = Guid.NewGuid(), Kind = kind,
-        FirstName = kind is ProfileCommandKind.CreateUser or ProfileCommandKind.UpdateUser ? "Grace" : null,
-        LastName = kind is ProfileCommandKind.CreateUser or ProfileCommandKind.UpdateUser ? "Hopper" : null,
-        ExpectedRevision = kind is ProfileCommandKind.UpdateUser or ProfileCommandKind.Deactivate ? 1 : null,
-        SchoolId = kind is ProfileCommandKind.CreateTeacher or ProfileCommandKind.CreateAdministrator or ProfileCommandKind.BootstrapAdministrator ? Guid.NewGuid() : null,
-        InvitationId = kind is ProfileCommandKind.CreateTeacher or ProfileCommandKind.CreateAdministrator ? Guid.NewGuid() : null
-    };
+    public ProfileCommand Command(ProfileCommandKind kind = ProfileCommandKind.UpdateUser) =>
+        new()
+        {
+            OperationId = Guid.NewGuid(),
+            Kind = kind,
+            FirstName = kind is ProfileCommandKind.CreateUser or ProfileCommandKind.UpdateUser ? "Grace" : null,
+            LastName = kind is ProfileCommandKind.CreateUser or ProfileCommandKind.UpdateUser ? "Hopper" : null,
+            ExpectedRevision = kind is ProfileCommandKind.UpdateUser or ProfileCommandKind.Deactivate ? 1 : null,
+            SchoolId = kind
+                is ProfileCommandKind.CreateTeacher
+                    or ProfileCommandKind.CreateAdministrator
+                    or ProfileCommandKind.BootstrapAdministrator
+                ? Guid.NewGuid()
+                : null,
+            InvitationId = kind is ProfileCommandKind.CreateTeacher or ProfileCommandKind.CreateAdministrator
+                ? Guid.NewGuid()
+                : null,
+        };
+
     public Task<OperationReceipt> Execute(ProfileCommand command) => Service.ExecuteAsync(command, Actor, default);
 }

@@ -7,7 +7,10 @@ namespace Vairas.UserManagement.Configuration;
 /// <summary>Binds and validates every strongly typed options section; invalid required settings fail at startup.</summary>
 public static class ConfigureOptions
 {
-    public static IServiceCollection AddUserManagementOptions(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddUserManagementOptions(
+        this IServiceCollection services,
+        IConfiguration configuration
+    )
     {
         AddValidated<JwtOptions, JwtOptionsValidator>(services, configuration.GetSection("Authentication"));
         AddValidated<DependencyOptions, DependencyOptionsValidator>(services, configuration.GetSection("Dependencies"));

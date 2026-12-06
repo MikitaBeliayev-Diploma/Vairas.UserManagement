@@ -23,11 +23,11 @@ using Microsoft.IdentityModel.Tokens;
 using Npgsql;
 using Testcontainers.PostgreSql;
 using Vairas.UserManagement.Business;
+using Vairas.UserManagement.Configuration.Options;
 using Vairas.UserManagement.Integrations;
 using Vairas.UserManagement.Persistance.DataAccess;
 using Vairas.UserManagement.Security;
 using Vairas.UserManagement.Workers;
-using Vairas.UserManagement.Configuration.Options;
 
 namespace Vairas.UserManagement.Tests;
 
@@ -64,33 +64,75 @@ public sealed class TestEnvironment : IAsyncDisposable
         options.UseVairasPostgres(Database.GetConnectionString());
         return new(options.Options);
     }
+
     public async Task ResetAsync()
     {
         await using var db = AdminDb();
-        await db.Database.ExecuteSqlRawAsync("TRUNCATE outbox_message,profile_operation,administrator_profile,teacher_profile,student_profile,user_profile");
+        await db.Database.ExecuteSqlRawAsync(
+            "TRUNCATE outbox_message,profile_operation,administrator_profile,teacher_profile,student_profile,user_profile"
+        );
         Dependencies.SessionActive = Dependencies.SchoolAllowed = true;
         Dependencies.Unavailable = Dependencies.ExpiredAuthority = Dependencies.WrongAuthorityTarget = false;
         Identity = Guid.NewGuid();
         Token = Dependencies.Token(Identity.ToString());
     }
-    public Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, object? body = null, Guid? operationId = null,
-        string? token = null, string? delegatedToken = null)
+
+    public Task<HttpResponseMessage> SendAsync(
+        HttpMethod method,
+        string path,
+        object? body = null,
+        Guid? operationId = null,
+        string? token = null,
+        string? delegatedToken = null
+    )
     {
         var message = new HttpRequestMessage(method, path);
         message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token ?? Token);
         message.Headers.Add("X-Correlation-ID", "integration-test");
-        if (operationId.HasValue) message.Headers.Add("Idempotency-Key", operationId.Value.ToString());
-        if (delegatedToken is not null) message.Headers.Add("X-User-Authorization", "Bearer " + delegatedToken);
-        if (body is not null) message.Content = JsonContent.Create(body);
+        if (operationId.HasValue)
+        {
+            message.Headers.Add("Idempotency-Key", operationId.Value.ToString());
+        }
+
+        if (delegatedToken is not null)
+        {
+            message.Headers.Add("X-User-Authorization", "Bearer " + delegatedToken);
+        }
+
+        if (body is not null)
+        {
+            message.Content = JsonContent.Create(body);
+        }
+
         return Client.SendAsync(message);
     }
-    public Task<HttpResponseMessage> CreateAsync(Guid? op = null, string? token = null) => SendAsync(HttpMethod.Post,
-        "/api/v1/users/me", new { firstName = "Synthetic", lastName = "User", emailAddress = (string?)null, phoneNumber = (string?)null }, op ?? Guid.NewGuid(), token);
-    public string Workload(string client, string scope) => Dependencies.Token(client, "vairas-user-management-internal", scope);
+
+    public Task<HttpResponseMessage> CreateAsync(Guid? op = null, string? token = null) =>
+        SendAsync(
+            HttpMethod.Post,
+            "/api/v1/users/me",
+            new
+            {
+                firstName = "Synthetic",
+                lastName = "User",
+                emailAddress = (string?)null,
+                phoneNumber = (string?)null,
+            },
+            op ?? Guid.NewGuid(),
+            token
+        );
+
+    public string Workload(string client, string scope) =>
+        Dependencies.Token(client, "vairas-user-management-internal", scope);
+
     public async ValueTask DisposeAsync()
     {
         Client?.Dispose();
-        if (Factory is not null) await Factory.DisposeAsync();
+        if (Factory is not null)
+        {
+            await Factory.DisposeAsync();
+        }
+
         await Dependencies.DisposeAsync();
         await Database.DisposeAsync();
     }

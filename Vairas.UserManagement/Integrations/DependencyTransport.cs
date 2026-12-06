@@ -10,20 +10,46 @@ namespace Vairas.UserManagement.Integrations;
 
 public sealed class DependencyTransport(IHttpClientFactory factory, IWorkloadTokenProvider tokens)
 {
-    public async Task<TResponse> PostAsync<TRequest, TResponse>(string baseUrl, string path, TRequest body, CancellationToken ct)
+    public async Task<TResponse> PostAsync<TRequest, TResponse>(
+        string baseUrl,
+        string path,
+        TRequest body,
+        CancellationToken ct
+    )
     {
         try
         {
             using var message = new HttpRequestMessage(HttpMethod.Post, new Uri(new Uri(baseUrl), path))
-            { Content = JsonContent.Create(body, options: new JsonSerializerOptions(JsonSerializerDefaults.Web)
-                { Converters = { new JsonStringEnumConverter() } }) };
+            {
+                Content = JsonContent.Create(
+                    body,
+                    options: new JsonSerializerOptions(JsonSerializerDefaults.Web)
+                    {
+                        Converters = { new JsonStringEnumConverter() },
+                    }
+                ),
+            };
             message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await tokens.GetAsync(ct));
             using var response = await factory.CreateClient("dependencies").SendAsync(message, ct);
-            if (!response.IsSuccessStatusCode) throw ServiceErrors.Dependency();
-            return await response.Content.ReadFromJsonAsync<TResponse>(new JsonSerializerOptions(JsonSerializerDefaults.Web)
-                { Converters = { new JsonStringEnumConverter() } }, ct) ?? throw ServiceErrors.Dependency();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw ServiceErrors.Dependency();
+            }
+
+            return await response.Content.ReadFromJsonAsync<TResponse>(
+                new JsonSerializerOptions(JsonSerializerDefaults.Web)
+                {
+                    Converters = { new JsonStringEnumConverter() },
+                },
+                ct
+            ) ?? throw ServiceErrors.Dependency();
         }
-        catch (Exception ex) when (ex is HttpRequestException or JsonException || ex is OperationCanceledException && !ct.IsCancellationRequested)
-        { throw ServiceErrors.Dependency(); }
+        catch (Exception ex)
+            when (ex is HttpRequestException or JsonException
+                || ex is OperationCanceledException && !ct.IsCancellationRequested
+            )
+        {
+            throw ServiceErrors.Dependency();
+        }
     }
 }

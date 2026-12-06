@@ -1,3 +1,7 @@
 namespace Vairas.UserManagement.Domain.Entities;
 
-public enum OperationOutcome { Applied, Rejected }
+public enum OperationOutcome
+{
+    Applied,
+    Rejected,
+}

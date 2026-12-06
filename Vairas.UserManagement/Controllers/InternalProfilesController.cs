@@ -7,7 +7,8 @@ using Vairas.UserManagement.Security;
 namespace Vairas.UserManagement.Controllers;
 
 [Route("internal/v1")]
-public sealed class InternalProfilesController(IProfilesService profiles, IActorContextFactory actors) : BaseApiController
+public sealed class InternalProfilesController(IProfilesService profiles, IActorContextFactory actors)
+    : BaseApiController
 {
     /// <summary>Read operational status using a permitted workload identity.</summary>
     [HttpGet("users/{userId:guid}/status")]
@@ -48,24 +49,54 @@ public sealed class InternalProfilesController(IProfilesService profiles, IActor
     /// <summary>Deactivate a global user using both platform-operator and workload authorization.</summary>
     [HttpPost("users/{userId:guid}/deactivate")]
     [Authorize(Policy = "profiles.deactivate")]
-    public async Task<IActionResult> Deactivate(Guid userId, DeactivateRequest request,
-        [FromHeader(Name = "Idempotency-Key")] Guid operationId, CancellationToken ct)
+    public async Task<IActionResult> Deactivate(
+        Guid userId,
+        DeactivateRequest request,
+        [FromHeader(Name = "Idempotency-Key")] Guid operationId,
+        CancellationToken ct
+    )
     {
-        var result = await profiles.ExecuteAsync(new() { OperationId = operationId, Kind = ProfileCommandKind.Deactivate,
-            TargetUserId = userId, ExpectedRevision = request.ExpectedRevision, Reason = request.Reason },
-            await actors.CreateAsync(HttpContext, ct), ct);
+        var result = await profiles.ExecuteAsync(
+            new()
+            {
+                OperationId = operationId,
+                Kind = ProfileCommandKind.Deactivate,
+                TargetUserId = userId,
+                ExpectedRevision = request.ExpectedRevision,
+                Reason = request.Reason,
+            },
+            await actors.CreateAsync(HttpContext, ct),
+            ct
+        );
         return ProfilesController.CommandResult(this, result, false, "");
     }
 
     /// <summary>Bootstrap an administrator after checking platform and school authority.</summary>
     [HttpPost("users/{userId:guid}/administrator-profile/bootstrap")]
     [Authorize(Policy = "profiles.bootstrap")]
-    public async Task<IActionResult> Bootstrap(Guid userId, BootstrapRequest request,
-        [FromHeader(Name = "Idempotency-Key")] Guid operationId, CancellationToken ct)
+    public async Task<IActionResult> Bootstrap(
+        Guid userId,
+        BootstrapRequest request,
+        [FromHeader(Name = "Idempotency-Key")] Guid operationId,
+        CancellationToken ct
+    )
     {
-        var result = await profiles.ExecuteAsync(new() { OperationId = operationId, Kind = ProfileCommandKind.BootstrapAdministrator,
-            TargetUserId = userId, SchoolId = request.SchoolId }, await actors.CreateAsync(HttpContext, ct), ct);
-        return ProfilesController.CommandResult(this, result, true,
-            $"/internal/v1/profiles/administrator/{result.TargetId:D}");
+        var result = await profiles.ExecuteAsync(
+            new()
+            {
+                OperationId = operationId,
+                Kind = ProfileCommandKind.BootstrapAdministrator,
+                TargetUserId = userId,
+                SchoolId = request.SchoolId,
+            },
+            await actors.CreateAsync(HttpContext, ct),
+            ct
+        );
+        return ProfilesController.CommandResult(
+            this,
+            result,
+            true,
+            $"/internal/v1/profiles/administrator/{result.TargetId:D}"
+        );
     }
 }

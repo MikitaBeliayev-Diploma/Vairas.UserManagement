@@ -11,3 +11,11 @@
 **/Security/LessonActions.cs
 **/Security/LessonAuthorization.cs
 **/Security/LessonAuthorizationQuery.cs
+
+# Only C# sources are formatted.
+*.csproj
+*.slnx
+*.props
+*.targets
+*.config
+*.xml

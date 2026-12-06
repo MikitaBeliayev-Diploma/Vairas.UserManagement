@@ -19,7 +19,8 @@ public sealed class SchoolAdmissionReplayTests
 
         var error = Business.ThrowsBusinessAsync(() => f.Execute(command));
 
-        Assert.Multiple(() => {
+        Assert.Multiple(() =>
+        {
             Assert.That(error.HttpStatus(), Is.EqualTo(503));
             Assert.That(error.Code, Is.EqualTo("DEPENDENCY_UNAVAILABLE"));
             Assert.That(f.Store.Commits, Is.EqualTo(commits));
@@ -55,7 +56,10 @@ public sealed class SchoolAdmissionReplayTests
         }
         var command = f.Command(kind);
         if (kind == ProfileCommandKind.BootstrapAdministrator)
+        {
             command = command with { TargetUserId = user.UserId };
+        }
+
         return (f, command);
     }
 }

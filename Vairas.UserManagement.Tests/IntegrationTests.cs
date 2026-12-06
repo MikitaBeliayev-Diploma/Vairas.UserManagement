@@ -17,20 +17,38 @@ namespace Vairas.UserManagement.Tests;
 public sealed class IntegrationTests
 {
     private readonly TestEnvironment env = new();
-    [OneTimeSetUp] public Task Start() => env.StartAsync();
-    [SetUp] public Task Reset() => env.ResetAsync();
-    [OneTimeTearDown] public async Task Stop() => await env.DisposeAsync();
+
+    [OneTimeSetUp]
+    public Task Start() => env.StartAsync();
+
+    [SetUp]
+    public Task Reset() => env.ResetAsync();
+
+    [OneTimeTearDown]
+    public async Task Stop() => await env.DisposeAsync();
 
     private async Task<Guid> CreateUser(string? token = null)
     {
         using var response = await env.CreateAsync(token: token);
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created), await response.Content.ReadAsStringAsync());
+        Assert.That(
+            response.StatusCode,
+            Is.EqualTo(HttpStatusCode.Created),
+            await response.Content.ReadAsStringAsync()
+        );
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.That(response.Headers.Location, Is.Not.Null);
         return json.RootElement.GetProperty("targetId").GetGuid();
     }
+
     private static object Update(long revision = 1, string name = "Changed") =>
-        new { firstName = name, lastName = "User", emailAddress = (string?)null, phoneNumber = "+37000000000", expectedRevision = revision };
+        new
+        {
+            firstName = name,
+            lastName = "User",
+            emailAddress = (string?)null,
+            phoneNumber = "+37000000000",
+            expectedRevision = revision,
+        };
 
     [Test]
     public async Task MigrationsAndSchemaAreUsableAndRepeatable()
@@ -41,9 +59,15 @@ public sealed class IntegrationTests
         Assert.That(db.Database.HasPendingModelChanges(), Is.False);
         await using var connection = new NpgsqlConnection(env.Database.GetConnectionString());
         await connection.OpenAsync();
-        await using var command = new NpgsqlCommand("SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name IN ('user_profile','student_profile','teacher_profile','administrator_profile','profile_operation')", connection);
+        await using var command = new NpgsqlCommand(
+            "SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name IN ('user_profile','student_profile','teacher_profile','administrator_profile','profile_operation')",
+            connection
+        );
         Assert.That(await command.ExecuteScalarAsync(), Is.EqualTo(37L));
-        await using var fk = new NpgsqlCommand("SELECT count(*) FROM pg_constraint WHERE contype='f' AND condeferrable", connection);
+        await using var fk = new NpgsqlCommand(
+            "SELECT count(*) FROM pg_constraint WHERE contype='f' AND condeferrable",
+            connection
+        );
         Assert.That(await fk.ExecuteScalarAsync(), Is.EqualTo(3L));
     }
 
@@ -51,7 +75,10 @@ public sealed class IntegrationTests
     public async Task CreatesReadsAndUpdatesProfileThroughRuntimeRole()
     {
         using (var scope = env.Factory.Services.CreateScope())
+        {
             Assert.That(await scope.ServiceProvider.GetRequiredService<VairasDbContext>().Users.AnyAsync(), Is.False);
+        }
+
         var id = await CreateUser();
         using var get = await env.SendAsync(HttpMethod.Get, "/api/v1/users/me");
         Assert.That(get.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -72,10 +99,22 @@ public sealed class IntegrationTests
     {
         var operation = Guid.NewGuid();
         var responses = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => env.CreateAsync(operation)));
-        foreach (var response in responses) Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created), await response.Content.ReadAsStringAsync());
+        foreach (var response in responses)
+        {
+            Assert.That(
+                response.StatusCode,
+                Is.EqualTo(HttpStatusCode.Created),
+                await response.Content.ReadAsStringAsync()
+            );
+        }
+
         var bodies = await Task.WhenAll(responses.Select(x => x.Content.ReadAsStringAsync()));
         Assert.That(bodies.Distinct().Count(), Is.EqualTo(1));
-        foreach (var response in responses) response.Dispose();
+        foreach (var response in responses)
+        {
+            response.Dispose();
+        }
+
         await using var db = env.AdminDb();
         Assert.That(await db.Users.CountAsync(), Is.EqualTo(1));
         Assert.That(await db.Operations.CountAsync(), Is.EqualTo(1));
@@ -85,11 +124,20 @@ public sealed class IntegrationTests
     public async Task ParallelDifferentCommandsAtSameRevisionOnlyApplyOne()
     {
         await CreateUser();
-        var responses = await Task.WhenAll(Enumerable.Range(0, 5).Select(i => env.SendAsync(HttpMethod.Put,
-            "/api/v1/users/me", Update(name: "Name" + i), Guid.NewGuid())));
+        var responses = await Task.WhenAll(
+            Enumerable
+                .Range(0, 5)
+                .Select(i =>
+                    env.SendAsync(HttpMethod.Put, "/api/v1/users/me", Update(name: "Name" + i), Guid.NewGuid())
+                )
+        );
         Assert.That(responses.Count(x => x.StatusCode == HttpStatusCode.OK), Is.EqualTo(1));
         Assert.That(responses.Count(x => x.StatusCode == HttpStatusCode.Conflict), Is.EqualTo(4));
-        foreach (var response in responses) response.Dispose();
+        foreach (var response in responses)
+        {
+            response.Dispose();
+        }
+
         await using var db = env.AdminDb();
         Assert.That((await db.Users.SingleAsync()).Revision, Is.EqualTo(2));
         Assert.That(await db.Operations.CountAsync(x => x.Outcome == OperationOutcome.Rejected), Is.EqualTo(4));
@@ -115,15 +163,28 @@ public sealed class IntegrationTests
     {
         await CreateUser();
         object request = role == "student" ? new { } : new { schoolId = Guid.NewGuid(), invitationId = Guid.NewGuid() };
-        using var first = await env.SendAsync(HttpMethod.Post, $"/api/v1/users/me/{role}-profile", request, Guid.NewGuid());
+        using var first = await env.SendAsync(
+            HttpMethod.Post,
+            $"/api/v1/users/me/{role}-profile",
+            request,
+            Guid.NewGuid()
+        );
         Assert.That(first.StatusCode, Is.EqualTo(HttpStatusCode.Created), await first.Content.ReadAsStringAsync());
-        using var second = await env.SendAsync(HttpMethod.Post, $"/api/v1/users/me/{role}-profile", request, Guid.NewGuid());
+        using var second = await env.SendAsync(
+            HttpMethod.Post,
+            $"/api/v1/users/me/{role}-profile",
+            request,
+            Guid.NewGuid()
+        );
         Assert.That(second.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         using var get = await env.SendAsync(HttpMethod.Get, $"/api/v1/users/me/{role}-profile");
         Assert.That(get.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         using var firstJson = JsonDocument.Parse(await first.Content.ReadAsStringAsync());
         using var secondJson = JsonDocument.Parse(await second.Content.ReadAsStringAsync());
-        Assert.That(firstJson.RootElement.GetProperty("targetId").GetGuid(), Is.EqualTo(secondJson.RootElement.GetProperty("targetId").GetGuid()));
+        Assert.That(
+            firstJson.RootElement.GetProperty("targetId").GetGuid(),
+            Is.EqualTo(secondJson.RootElement.GetProperty("targetId").GetGuid())
+        );
     }
 
     [TestCase("denied")]
@@ -135,9 +196,16 @@ public sealed class IntegrationTests
         env.Dependencies.SchoolAllowed = failure != "denied";
         env.Dependencies.WrongAuthorityTarget = failure == "wrong-target";
         env.Dependencies.ExpiredAuthority = failure == "expired";
-        using var response = await env.SendAsync(HttpMethod.Post, "/api/v1/users/me/teacher-profile",
-            new { schoolId = Guid.NewGuid(), invitationId = Guid.NewGuid() }, Guid.NewGuid());
-        Assert.That(response.StatusCode, Is.EqualTo(failure == "expired" ? HttpStatusCode.ServiceUnavailable : HttpStatusCode.Forbidden));
+        using var response = await env.SendAsync(
+            HttpMethod.Post,
+            "/api/v1/users/me/teacher-profile",
+            new { schoolId = Guid.NewGuid(), invitationId = Guid.NewGuid() },
+            Guid.NewGuid()
+        );
+        Assert.That(
+            response.StatusCode,
+            Is.EqualTo(failure == "expired" ? HttpStatusCode.ServiceUnavailable : HttpStatusCode.Forbidden)
+        );
         await using var db = env.AdminDb();
         Assert.That(await db.Teachers.CountAsync(), Is.Zero);
     }
@@ -146,7 +214,12 @@ public sealed class IntegrationTests
     public async Task MissingInvitationIsInvalid()
     {
         await CreateUser();
-        using var response = await env.SendAsync(HttpMethod.Post, "/api/v1/users/me/teacher-profile", new { }, Guid.NewGuid());
+        using var response = await env.SendAsync(
+            HttpMethod.Post,
+            "/api/v1/users/me/teacher-profile",
+            new { },
+            Guid.NewGuid()
+        );
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
     }
 
@@ -155,8 +228,14 @@ public sealed class IntegrationTests
     [TestCase("userId")]
     public async Task RejectsOverposting(string field)
     {
-        var body = new Dictionary<string, object?> { ["firstName"] = "Test", ["lastName"] = "User",
-            ["emailAddress"] = null, ["phoneNumber"] = null, [field] = Guid.NewGuid().ToString() };
+        var body = new Dictionary<string, object?>
+        {
+            ["firstName"] = "Test",
+            ["lastName"] = "User",
+            ["emailAddress"] = null,
+            ["phoneNumber"] = null,
+            [field] = Guid.NewGuid().ToString(),
+        };
         using var response = await env.SendAsync(HttpMethod.Post, "/api/v1/users/me", body, Guid.NewGuid());
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
     }
@@ -181,7 +260,7 @@ public sealed class IntegrationTests
         {
             "wrong-audience" => env.Dependencies.Token(env.Identity.ToString(), "other-service"),
             "expired" => env.Dependencies.Token(env.Identity.ToString(), expires: DateTime.UtcNow.AddMinutes(-1)),
-            _ => "not-a-token"
+            _ => "not-a-token",
         };
         using var response = await env.SendAsync(HttpMethod.Get, "/api/v1/users/me", token: token);
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
@@ -211,9 +290,17 @@ public sealed class IntegrationTests
         Assert.That(user.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
         using var scopeMissing = await env.SendAsync(HttpMethod.Get, path, token: env.Workload("notifications", ""));
         Assert.That(scopeMissing.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
-        using var wrongClient = await env.SendAsync(HttpMethod.Get, path, token: env.Workload("school", "profiles.contact.read"));
+        using var wrongClient = await env.SendAsync(
+            HttpMethod.Get,
+            path,
+            token: env.Workload("school", "profiles.contact.read")
+        );
         Assert.That(wrongClient.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
-        using var allowed = await env.SendAsync(HttpMethod.Get, path, token: env.Workload("notifications", "profiles.contact.read"));
+        using var allowed = await env.SendAsync(
+            HttpMethod.Get,
+            path,
+            token: env.Workload("notifications", "profiles.contact.read")
+        );
         Assert.That(allowed.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         using var json = JsonDocument.Parse(await allowed.Content.ReadAsStringAsync());
         Assert.That(json.RootElement.GetProperty("email").ValueKind, Is.EqualTo(JsonValueKind.Null));
@@ -223,15 +310,35 @@ public sealed class IntegrationTests
     public async Task NamesNeedTheirOwnScopeAndExposeNoContacts()
     {
         var userId = await CreateUser();
-        using var created = await env.SendAsync(HttpMethod.Post, "/api/v1/users/me/student-profile", new { }, Guid.NewGuid());
+        using var created = await env.SendAsync(
+            HttpMethod.Post,
+            "/api/v1/users/me/student-profile",
+            new { },
+            Guid.NewGuid()
+        );
         Assert.That(created.StatusCode, Is.EqualTo(HttpStatusCode.Created));
         var path = "/internal/v1/users/names";
         var body = new { userIds = new[] { userId, Guid.NewGuid() } };
-        using var noScope = await env.SendAsync(HttpMethod.Post, path, body, token: env.Workload("school", "profiles.binding.read"));
+        using var noScope = await env.SendAsync(
+            HttpMethod.Post,
+            path,
+            body,
+            token: env.Workload("school", "profiles.binding.read")
+        );
         Assert.That(noScope.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
-        using var wrongClient = await env.SendAsync(HttpMethod.Post, path, body, token: env.Workload("notifications", "profiles.names.read"));
+        using var wrongClient = await env.SendAsync(
+            HttpMethod.Post,
+            path,
+            body,
+            token: env.Workload("notifications", "profiles.names.read")
+        );
         Assert.That(wrongClient.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
-        using var allowed = await env.SendAsync(HttpMethod.Post, path, body, token: env.Workload("school", "profiles.names.read"));
+        using var allowed = await env.SendAsync(
+            HttpMethod.Post,
+            path,
+            body,
+            token: env.Workload("school", "profiles.names.read")
+        );
         var text = await allowed.Content.ReadAsStringAsync();
         Assert.That(allowed.StatusCode, Is.EqualTo(HttpStatusCode.OK), text);
         using var json = JsonDocument.Parse(text);
@@ -240,10 +347,28 @@ public sealed class IntegrationTests
         Assert.That(person.GetProperty("firstName").GetString(), Is.Not.Empty);
         Assert.That(person.GetProperty("studentId").ValueKind, Is.EqualTo(JsonValueKind.String));
         Assert.That(person.GetProperty("teacherId").ValueKind, Is.EqualTo(JsonValueKind.Null));
-        Assert.That(text, Does.Not.Contain("email").IgnoreCase.And.Not.Contain("phone").IgnoreCase.And.Not.Contain("identity").IgnoreCase);
-        foreach (var invalid in new object[] { new { userIds = Array.Empty<Guid>() }, new { userIds = new[] { userId, userId } }, new { userIds = Enumerable.Range(0, 501).Select(_ => Guid.NewGuid()).ToArray() } })
+        Assert.That(
+            text,
+            Does.Not.Contain("email")
+                .IgnoreCase.And.Not.Contain("phone")
+                .IgnoreCase.And.Not.Contain("identity")
+                .IgnoreCase
+        );
+        foreach (
+            var invalid in new object[]
+            {
+                new { userIds = Array.Empty<Guid>() },
+                new { userIds = new[] { userId, userId } },
+                new { userIds = Enumerable.Range(0, 501).Select(_ => Guid.NewGuid()).ToArray() },
+            }
+        )
         {
-            using var refused = await env.SendAsync(HttpMethod.Post, path, invalid, token: env.Workload("school", "profiles.names.read"));
+            using var refused = await env.SendAsync(
+                HttpMethod.Post,
+                path,
+                invalid,
+                token: env.Workload("school", "profiles.names.read")
+            );
             Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
         }
     }
@@ -255,11 +380,25 @@ public sealed class IntegrationTests
         var path = "/internal/v1/profiles/assistant-actor";
         var body = new { identityId = env.Identity, sessionId = Guid.NewGuid() };
         // Vehicle Management resolves the actor of a delegated vehicle-list read (get_school_resources).
-        using var vehicle = await env.SendAsync(HttpMethod.Post, path, body, token: env.Workload("vehicle-management", "profiles.binding.read"));
+        using var vehicle = await env.SendAsync(
+            HttpMethod.Post,
+            path,
+            body,
+            token: env.Workload("vehicle-management", "profiles.binding.read")
+        );
         var text = await vehicle.Content.ReadAsStringAsync();
         Assert.That(vehicle.StatusCode, Is.EqualTo(HttpStatusCode.OK), text);
-        using (var json = JsonDocument.Parse(text)) Assert.That(json.RootElement.GetProperty("userId").GetGuid(), Is.EqualTo(userId));
-        using var other = await env.SendAsync(HttpMethod.Post, path, body, token: env.Workload("chat-backend", "profiles.binding.read"));
+        using (var json = JsonDocument.Parse(text))
+        {
+            Assert.That(json.RootElement.GetProperty("userId").GetGuid(), Is.EqualTo(userId));
+        }
+
+        using var other = await env.SendAsync(
+            HttpMethod.Post,
+            path,
+            body,
+            token: env.Workload("chat-backend", "profiles.binding.read")
+        );
         Assert.That(other.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
     }
 
@@ -267,12 +406,21 @@ public sealed class IntegrationTests
     public async Task InternalStatusAndRoleBindingExposeOnlyDocumentedProjection()
     {
         var userId = await CreateUser();
-        using var created = await env.SendAsync(HttpMethod.Post, "/api/v1/users/me/student-profile", new { }, Guid.NewGuid());
+        using var created = await env.SendAsync(
+            HttpMethod.Post,
+            "/api/v1/users/me/student-profile",
+            new { },
+            Guid.NewGuid()
+        );
         using var receipt = JsonDocument.Parse(await created.Content.ReadAsStringAsync());
         var roleId = receipt.RootElement.GetProperty("targetId").GetGuid();
         var workload = env.Workload("school", "profiles.status.read profiles.binding.read");
         using var status = await env.SendAsync(HttpMethod.Get, $"/internal/v1/users/{userId}/status", token: workload);
-        using var binding = await env.SendAsync(HttpMethod.Get, $"/internal/v1/profiles/student/{roleId}", token: workload);
+        using var binding = await env.SendAsync(
+            HttpMethod.Get,
+            $"/internal/v1/profiles/student/{roleId}",
+            token: workload
+        );
         Assert.That(status.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That(binding.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         using var result = JsonDocument.Parse(await binding.Content.ReadAsStringAsync());
@@ -308,8 +456,19 @@ public sealed class IntegrationTests
     {
         await using var db = env.AdminDb();
         var id = Guid.NewGuid();
-        db.Outbox.Add(new() { EventId = id, AggregateId = Guid.NewGuid(), AggregateVersion = 2, EventType = "UserDeactivated",
-            Body = "{\"test\":true}", CorrelationId = "test", OccurredAt = DateTimeOffset.UtcNow, NextAttemptAt = DateTimeOffset.UtcNow });
+        db.Outbox.Add(
+            new()
+            {
+                EventId = id,
+                AggregateId = Guid.NewGuid(),
+                AggregateVersion = 2,
+                EventType = "UserDeactivated",
+                Body = "{\"test\":true}",
+                CorrelationId = "test",
+                OccurredAt = DateTimeOffset.UtcNow,
+                NextAttemptAt = DateTimeOffset.UtcNow,
+            }
+        );
         await db.SaveChangesAsync();
         var store = new OutboxStore(db, TimeProvider.System);
         Assert.That((await store.GetBacklogAsync(default)).Pending, Is.EqualTo(1));
@@ -328,14 +487,35 @@ public sealed class IntegrationTests
         var userId = await CreateUser();
         var workload = env.Workload("operators", "profiles.deactivate");
         var path = $"/internal/v1/users/{userId}/deactivate";
-        using var forbidden = await env.SendAsync(HttpMethod.Post, path, new { expectedRevision = 1 }, Guid.NewGuid(), workload, env.Token);
+        using var forbidden = await env.SendAsync(
+            HttpMethod.Post,
+            path,
+            new { expectedRevision = 1 },
+            Guid.NewGuid(),
+            workload,
+            env.Token
+        );
         Assert.That(forbidden.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
         var opToken = env.Dependencies.Token(TestEnvironment.OperatorIdentity.ToString());
         await CreateUser(opToken);
         var operation = Guid.NewGuid();
-        using var result = await env.SendAsync(HttpMethod.Post, path, new { expectedRevision = 1 }, operation, workload, opToken);
+        using var result = await env.SendAsync(
+            HttpMethod.Post,
+            path,
+            new { expectedRevision = 1 },
+            operation,
+            workload,
+            opToken
+        );
         Assert.That(result.StatusCode, Is.EqualTo(HttpStatusCode.OK), await result.Content.ReadAsStringAsync());
-        using var repeat = await env.SendAsync(HttpMethod.Post, path, new { expectedRevision = 1 }, operation, workload, opToken);
+        using var repeat = await env.SendAsync(
+            HttpMethod.Post,
+            path,
+            new { expectedRevision = 1 },
+            operation,
+            workload,
+            opToken
+        );
         Assert.That(repeat.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         using var current = await env.SendAsync(HttpMethod.Get, "/api/v1/users/me");
         Assert.That(current.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
@@ -343,7 +523,10 @@ public sealed class IntegrationTests
         Assert.That(await db.Outbox.CountAsync(), Is.EqualTo(1));
         var message = await db.Outbox.SingleAsync();
         using var json = JsonDocument.Parse(message.Body);
-        Assert.That(json.RootElement.GetProperty("headers").GetProperty("eventType").GetString(), Is.EqualTo("UserDeactivated"));
+        Assert.That(
+            json.RootElement.GetProperty("headers").GetProperty("eventType").GetString(),
+            Is.EqualTo("UserDeactivated")
+        );
         Assert.That(json.RootElement.GetProperty("payload").TryGetProperty("schoolId", out _), Is.False);
     }
 
@@ -353,9 +536,19 @@ public sealed class IntegrationTests
         var target = await CreateUser();
         var token = env.Dependencies.Token(TestEnvironment.OperatorIdentity.ToString());
         await CreateUser(token);
-        using var response = await env.SendAsync(HttpMethod.Post, $"/internal/v1/users/{target}/administrator-profile/bootstrap",
-            new { schoolId = Guid.NewGuid() }, Guid.NewGuid(), env.Workload("operators", "profiles.bootstrap"), token);
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created), await response.Content.ReadAsStringAsync());
+        using var response = await env.SendAsync(
+            HttpMethod.Post,
+            $"/internal/v1/users/{target}/administrator-profile/bootstrap",
+            new { schoolId = Guid.NewGuid() },
+            Guid.NewGuid(),
+            env.Workload("operators", "profiles.bootstrap"),
+            token
+        );
+        Assert.That(
+            response.StatusCode,
+            Is.EqualTo(HttpStatusCode.Created),
+            await response.Content.ReadAsStringAsync()
+        );
         await using var db = env.AdminDb();
         Assert.That(await db.Administrators.CountAsync(x => x.UserId == target), Is.EqualTo(1));
     }
@@ -365,9 +558,23 @@ public sealed class IntegrationTests
     public async Task DelegatedProfileRoutesDoNotExist(string method)
     {
         await CreateUser();
-        using var response = await env.SendAsync(new HttpMethod(method), "/internal/v1/delegated/users/me",
-            method == "GET" ? null : new { firstName = "Changed", lastName = "User", emailAddress = (string?)null, phoneNumber = (string?)null, expectedRevision = 1 },
-            Guid.NewGuid(), env.Workload("operators", "profiles.deactivate"), env.Token);
+        using var response = await env.SendAsync(
+            new HttpMethod(method),
+            "/internal/v1/delegated/users/me",
+            method == "GET"
+                ? null
+                : new
+                {
+                    firstName = "Changed",
+                    lastName = "User",
+                    emailAddress = (string?)null,
+                    phoneNumber = (string?)null,
+                    expectedRevision = 1,
+                },
+            Guid.NewGuid(),
+            env.Workload("operators", "profiles.deactivate"),
+            env.Token
+        );
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
         await using var db = env.AdminDb();
         Assert.That((await db.Users.SingleAsync()).Revision, Is.EqualTo(1));
@@ -380,19 +587,32 @@ public sealed class IntegrationTests
         var token = env.Dependencies.Token(TestEnvironment.OperatorIdentity.ToString());
         await CreateUser(token);
         await using var db = env.AdminDb();
-        await db.Database.ExecuteSqlRawAsync("""
+        await db.Database.ExecuteSqlRawAsync(
+            """
             CREATE FUNCTION test_reject_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'test-only'; END $$;
             CREATE TRIGGER test_reject BEFORE INSERT ON profile_operation FOR EACH ROW EXECUTE FUNCTION test_reject_audit();
-            """);
+            """
+        );
         try
         {
-            using var response = await env.SendAsync(HttpMethod.Post, $"/internal/v1/users/{target}/deactivate",
-                new { expectedRevision = 1 }, Guid.NewGuid(), env.Workload("operators", "profiles.deactivate"), token);
+            using var response = await env.SendAsync(
+                HttpMethod.Post,
+                $"/internal/v1/users/{target}/deactivate",
+                new { expectedRevision = 1 },
+                Guid.NewGuid(),
+                env.Workload("operators", "profiles.deactivate"),
+                token
+            );
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.InternalServerError));
             Assert.That((await db.Users.SingleAsync(x => x.UserId == target)).Status, Is.EqualTo(UserStatus.Active));
             Assert.That(await db.Outbox.CountAsync(), Is.Zero);
         }
-        finally { await db.Database.ExecuteSqlRawAsync("DROP TRIGGER test_reject ON profile_operation; DROP FUNCTION test_reject_audit()"); }
+        finally
+        {
+            await db.Database.ExecuteSqlRawAsync(
+                "DROP TRIGGER test_reject ON profile_operation; DROP FUNCTION test_reject_audit()"
+            );
+        }
     }
 
     [Test]
@@ -400,8 +620,19 @@ public sealed class IntegrationTests
     {
         await using var db = env.AdminDb();
         var id = Guid.NewGuid();
-        db.Outbox.Add(new() { EventId = id, AggregateId = Guid.NewGuid(), AggregateVersion = 1, EventType = "UserDeactivated",
-            Body = "{}", CorrelationId = "test", OccurredAt = DateTimeOffset.UtcNow, NextAttemptAt = DateTimeOffset.UtcNow });
+        db.Outbox.Add(
+            new()
+            {
+                EventId = id,
+                AggregateId = Guid.NewGuid(),
+                AggregateVersion = 1,
+                EventType = "UserDeactivated",
+                Body = "{}",
+                CorrelationId = "test",
+                OccurredAt = DateTimeOffset.UtcNow,
+                NextAttemptAt = DateTimeOffset.UtcNow,
+            }
+        );
         await db.SaveChangesAsync();
         var store = new OutboxStore(db, TimeProvider.System);
         var first = await store.ClaimAsync(TimeSpan.Zero, default);
@@ -420,9 +651,13 @@ public sealed class IntegrationTests
         await CreateUser();
         using var scope = env.Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<VairasDbContext>();
-        var audit = Assert.ThrowsAsync<PostgresException>(async () => await db.Database.ExecuteSqlRawAsync("UPDATE profile_operation SET outcome_code='tampered'"));
+        var audit = Assert.ThrowsAsync<PostgresException>(async () =>
+            await db.Database.ExecuteSqlRawAsync("UPDATE profile_operation SET outcome_code='tampered'")
+        );
         Assert.That(audit!.SqlState, Is.EqualTo(PostgresErrorCodes.InsufficientPrivilege));
-        var delete = Assert.ThrowsAsync<PostgresException>(async () => await db.Database.ExecuteSqlRawAsync("DELETE FROM user_profile"));
+        var delete = Assert.ThrowsAsync<PostgresException>(async () =>
+            await db.Database.ExecuteSqlRawAsync("DELETE FROM user_profile")
+        );
         Assert.That(delete!.SqlState, Is.EqualTo(PostgresErrorCodes.InsufficientPrivilege));
     }
 
@@ -444,9 +679,15 @@ public sealed class IntegrationTests
         await env.Database.SetOutboxReadAsync(false);
         try
         {
-            Assert.That((await env.Client.GetAsync("/health/ready")).StatusCode, Is.EqualTo(HttpStatusCode.ServiceUnavailable));
+            Assert.That(
+                (await env.Client.GetAsync("/health/ready")).StatusCode,
+                Is.EqualTo(HttpStatusCode.ServiceUnavailable)
+            );
             Assert.That((await env.Client.GetAsync("/health/live")).StatusCode, Is.EqualTo(HttpStatusCode.OK));
         }
-        finally { await env.Database.SetOutboxReadAsync(true); }
+        finally
+        {
+            await env.Database.SetOutboxReadAsync(true);
+        }
     }
 }

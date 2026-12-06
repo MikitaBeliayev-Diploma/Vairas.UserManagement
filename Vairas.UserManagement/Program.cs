@@ -4,8 +4,8 @@ using Vairas.UserManagement.Middleware;
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.AddJsonLogging();
 
-builder.Services
-    .AddUserManagementOptions(builder.Configuration)
+builder
+    .Services.AddUserManagementOptions(builder.Configuration)
     .AddJsonSerialization()
     .AddOpenApiDocument()
     .AddExceptionHandling()
@@ -23,7 +23,12 @@ var app = builder.Build();
 app.UseMiddleware<CorrelationMiddleware>();
 app.UseExceptionHandler();
 app.UseStatusCodePages(context =>
-    context.HttpContext.WriteProblemAsync(context.HttpContext.Response.StatusCode, "HTTP_ERROR", "The request could not be processed."));
+    context.HttpContext.WriteProblemAsync(
+        context.HttpContext.Response.StatusCode,
+        "HTTP_ERROR",
+        "The request could not be processed."
+    )
+);
 app.UseAuthentication();
 app.Use((http, next) => Vairas.Delegation.ReadPreviewDelegation.EnforceAsync(http, next, "user-management"));
 app.UseAuthorization();

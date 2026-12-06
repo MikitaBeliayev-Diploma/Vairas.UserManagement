@@ -28,7 +28,16 @@ public sealed class InvitationIssuerActivityTests
     public void AnAllowedResponseWithoutAKnownIssuerFailsClosed(string issuer)
     {
         var (f, command) = Fixture(ProfileCommandKind.CreateTeacher);
-        f.Schools.Reply = r => r with { IssuerUserId = issuer switch { "missing" => null, "empty" => Guid.Empty, _ => Guid.NewGuid() } };
+        f.Schools.Reply = r =>
+            r with
+            {
+                IssuerUserId = issuer switch
+                {
+                    "missing" => null,
+                    "empty" => Guid.Empty,
+                    _ => Guid.NewGuid(),
+                },
+            };
         Assert.That(Business.ThrowsBusinessAsync(() => f.Execute(command)).HttpStatus(), Is.EqualTo(403));
         Assert.That(f.Store.Operations, Is.Empty);
     }
@@ -63,7 +72,9 @@ public sealed class InvitationIssuerActivityTests
         Assert.That(again.Code, Is.EqualTo("ALREADY_EXISTS"));
     }
 
-    private static ProfileKind Role(ProfileCommandKind kind) => kind == ProfileCommandKind.CreateTeacher ? ProfileKind.Teacher : ProfileKind.Administrator;
+    private static ProfileKind Role(ProfileCommandKind kind) =>
+        kind == ProfileCommandKind.CreateTeacher ? ProfileKind.Teacher : ProfileKind.Administrator;
+
     private static (ProfileServiceFixture, ProfileCommand) Fixture(ProfileCommandKind kind)
     {
         var f = new ProfileServiceFixture();
@@ -74,6 +85,12 @@ public sealed class InvitationIssuerActivityTests
             f.Access.BootstrapWorkloads = ["operators"];
             f.Actor = f.Actor with { Workload = "operators" };
         }
-        return (f, f.Command(kind) with { TargetUserId = kind == ProfileCommandKind.BootstrapAdministrator ? target.UserId : null });
+        return (
+            f,
+            f.Command(kind) with
+            {
+                TargetUserId = kind == ProfileCommandKind.BootstrapAdministrator ? target.UserId : null,
+            }
+        );
     }
 }

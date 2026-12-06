@@ -15,10 +15,18 @@ public sealed class DependencyCorrelationTests
     private sealed class CaptureHandler : HttpMessageHandler
     {
         public ConcurrentDictionary<string, string> Captured { get; } = new();
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        )
         {
-            Captured[request.RequestUri!.AbsolutePath] = request.Headers.TryGetValues("X-Correlation-ID", out var values)
-                ? values.Single() : "";
+            Captured[request.RequestUri!.AbsolutePath] = request.Headers.TryGetValues(
+                "X-Correlation-ID",
+                out var values
+            )
+                ? values.Single()
+                : "";
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
         }
     }
@@ -61,13 +69,19 @@ public sealed class DependencyCorrelationTests
         start.SetResult();
         await Task.WhenAll(requests);
         Assert.That(capture.Captured.Count, Is.EqualTo(ids.Length));
-        foreach (var id in ids) Assert.That(capture.Captured["/" + id], Is.EqualTo(id));
+        foreach (var id in ids)
+        {
+            Assert.That(capture.Captured["/" + id], Is.EqualTo(id));
+        }
     }
 
     [TestCase("valid.id_123-456", true)]
     [TestCase("invalid id!", false)]
     [TestCase("", false)]
-    public async Task SendsMiddlewareNormalizedIdRatherThanRawInboundOrStaleOutgoingHeader(string inbound, bool retained)
+    public async Task SendsMiddlewareNormalizedIdRatherThanRawInboundOrStaleOutgoingHeader(
+        string inbound,
+        bool retained
+    )
     {
         var contexts = new HttpContextAccessor { HttpContext = new DefaultHttpContext() };
         contexts.HttpContext.Request.Headers["X-Correlation-ID"] = inbound;
@@ -82,8 +96,15 @@ public sealed class DependencyCorrelationTests
         await middleware.InvokeAsync(contexts.HttpContext);
         var normalized = contexts.HttpContext.Response.Headers["X-Correlation-ID"].ToString();
         Assert.That(capture.Captured["/normalized"], Is.EqualTo(normalized));
-        if (retained) Assert.That(normalized, Is.EqualTo(inbound));
-        else Assert.That(Guid.TryParseExact(normalized, "N", out _), Is.True);
+        if (retained)
+        {
+            Assert.That(normalized, Is.EqualTo(inbound));
+        }
+        else
+        {
+            Assert.That(Guid.TryParseExact(normalized, "N", out _), Is.True);
+        }
+
         contexts.HttpContext = null;
     }
 }

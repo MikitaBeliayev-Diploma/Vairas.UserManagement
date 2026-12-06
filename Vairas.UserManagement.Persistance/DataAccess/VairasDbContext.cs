@@ -14,4 +14,3 @@ public sealed class VairasDbContext(DbContextOptions<VairasDbContext> options) :
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) => ModelConfiguration.Configure(modelBuilder);
 }
-
