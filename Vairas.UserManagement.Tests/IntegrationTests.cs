@@ -5,7 +5,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using NUnit.Framework;
 using Vairas.UserManagement.Domain.Entities;
-using Vairas.UserManagement.Persistence;
 using Vairas.UserManagement.Persistence.DataAccess;
 using Vairas.UserManagement.Persistence.Repositories;
 
