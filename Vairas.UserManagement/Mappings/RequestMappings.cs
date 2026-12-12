@@ -1,7 +1,9 @@
 using Vairas.UserManagement.Business.Commands;
 using Vairas.UserManagement.Business.Models;
+using Vairas.UserManagement.Controllers.AssistantActor.Requests;
+using Vairas.UserManagement.Controllers.InternalProfiles.Requests;
+using Vairas.UserManagement.Controllers.Profiles.Requests;
 using Vairas.UserManagement.Domain.Entities;
-using Vairas.UserManagement.Requests;
 
 namespace Vairas.UserManagement.Mappings;
 

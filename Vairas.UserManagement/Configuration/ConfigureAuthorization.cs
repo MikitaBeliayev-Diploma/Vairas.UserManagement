@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
-using Vairas.UserManagement.Security;
+using Vairas.UserManagement.Security.Actors;
+using Vairas.UserManagement.Security.Authorization;
 
 namespace Vairas.UserManagement.Configuration;
 
