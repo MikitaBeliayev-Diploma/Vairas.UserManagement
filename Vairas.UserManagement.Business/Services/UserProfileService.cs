@@ -1,10 +1,11 @@
 using FluentValidation;
 using Vairas.UserManagement.Business.Commands;
 using Vairas.UserManagement.Business.Constants;
+using Vairas.UserManagement.Business.Dtos;
 using Vairas.UserManagement.Business.Events;
 using Vairas.UserManagement.Business.Interfaces;
+using Vairas.UserManagement.Business.Mappings;
 using Vairas.UserManagement.Business.Models;
-using Vairas.UserManagement.Business.Requests;
 using Vairas.UserManagement.Domain.Entities;
 
 namespace Vairas.UserManagement.Business.Services;
@@ -28,21 +29,12 @@ public sealed class UserProfileService(
     /// <summary>What one command changes once it is admitted and its locks are held.</summary>
     private delegate Task<CommandOutcome> ProfileOperationHandler(ProfileCommandContext context, CancellationToken ct);
 
-    public async Task<UserProfileResult> GetMyAsync(ActorContext actor, CancellationToken ct)
+    public async Task<UserProfileDto> GetMyAsync(ActorContext actor, CancellationToken ct)
     {
         var sessionValidUntil = await authorization.ValidateSessionAsync(actor, ct);
         var user = await users.FindByIdentityIdAsync(actor.IdentityId, ct) ?? throw BusinessErrors.Missing();
         authorization.EnsureActive(user);
-        var result = new UserProfileResult(
-            user.UserId,
-            user.FirstName,
-            user.LastName,
-            user.EmailAddress,
-            user.PhoneNumber,
-            user.Status,
-            user.Revision,
-            user.CreatedAt,
-            user.UpdatedAt,
+        var result = user.ToProfileDto(
             await roles.FindIdAsync(ProfileKind.Student, user.UserId, ct),
             await roles.FindIdAsync(ProfileKind.Teacher, user.UserId, ct),
             await roles.FindIdAsync(ProfileKind.Administrator, user.UserId, ct)
@@ -51,7 +43,7 @@ public sealed class UserProfileService(
         return result;
     }
 
-    public async Task<RoleProfileResult> GetMyRoleAsync(ProfileKind kind, ActorContext actor, CancellationToken ct)
+    public async Task<RoleProfileDto> GetMyRoleAsync(ProfileKind kind, ActorContext actor, CancellationToken ct)
     {
         var user = await GetMyAsync(actor, ct);
         var id = kind switch
@@ -64,65 +56,62 @@ public sealed class UserProfileService(
         return id.HasValue ? new(kind, id.Value, user.UserId, true) : throw BusinessErrors.Missing();
     }
 
-    public Task<UserProfile?> FindUserAsync(Guid userId, CancellationToken ct) => users.FindByIdAsync(userId, ct);
+    public async Task<UserDto?> FindUserAsync(Guid userId, CancellationToken ct) =>
+        (await users.FindByIdAsync(userId, ct))?.ToDto();
 
-    public async Task<RoleProfileResult> FindRoleAsync(ProfileKind kind, Guid profileId, CancellationToken ct) =>
+    public async Task<RoleProfileDto> FindRoleAsync(ProfileKind kind, Guid profileId, CancellationToken ct) =>
         await roles.FindAsync(kind, profileId, ct) ?? throw BusinessErrors.Missing();
 
-    public async Task<UserRoleProfilesResult> FindRoleProfilesAsync(Guid userId, CancellationToken ct)
+    public async Task<UserRoleProfilesDto> FindRoleProfilesAsync(Guid userId, CancellationToken ct)
     {
         var user = await users.FindByIdAsync(userId, ct) ?? throw BusinessErrors.Missing();
-        return new(
-            user.UserId,
-            user.Status,
-            user.Revision,
+        return user.ToRoleProfilesDto(
             await roles.FindIdAsync(ProfileKind.Student, userId, ct),
             await roles.FindIdAsync(ProfileKind.Teacher, userId, ct),
             await roles.FindIdAsync(ProfileKind.Administrator, userId, ct)
         );
     }
 
-    public Task<IReadOnlyList<PersonName>> FindNamesAsync(UserNamesRequest request, CancellationToken ct)
+    public Task<IReadOnlyList<PersonNameDto>> FindNamesAsync(IReadOnlyCollection<Guid>? userIds, CancellationToken ct)
     {
-        var ids = request?.UserIds;
         if (
-            ids is null
-            || ids.Length is 0 or > MaxNamesPerRequest
-            || ids.Any(x => x == Guid.Empty)
-            || ids.Distinct().Count() != ids.Length
+            userIds is null
+            || userIds.Count is 0 or > MaxNamesPerRequest
+            || userIds.Any(x => x == Guid.Empty)
+            || userIds.Distinct().Count() != userIds.Count
         )
         {
             throw BusinessErrors.Invalid();
         }
 
-        return users.FindNamesAsync(ids, ct);
+        return users.FindNamesAsync(userIds, ct);
     }
 
-    public Task<OperationReceipt> CreateUserAsync(
+    public Task<OperationReceiptDto> CreateUserAsync(
         CreateUserCommand command,
         ActorContext actor,
         CancellationToken ct
     ) => RunAsync(command.ToProfileCommand(), actor, ApplyCreateUser, ct);
 
-    public Task<OperationReceipt> UpdateUserAsync(
+    public Task<OperationReceiptDto> UpdateUserAsync(
         UpdateUserCommand command,
         ActorContext actor,
         CancellationToken ct
     ) => RunAsync(command.ToProfileCommand(), actor, ApplyUpdateUser, ct);
 
-    public Task<OperationReceipt> DeactivateUserAsync(
+    public Task<OperationReceiptDto> DeactivateUserAsync(
         DeactivateUserCommand command,
         ActorContext actor,
         CancellationToken ct
     ) => RunAsync(command.ToProfileCommand(), actor, ApplyDeactivateUser, ct);
 
-    public Task<OperationReceipt> CreateRoleProfileAsync(
+    public Task<OperationReceiptDto> CreateRoleProfileAsync(
         CreateRoleProfileCommand command,
         ActorContext actor,
         CancellationToken ct
     ) => RunAsync(command.ToProfileCommand(), actor, ApplyCreateRoleProfileAsync, ct);
 
-    public Task<OperationReceipt> BootstrapAdministratorAsync(
+    public Task<OperationReceiptDto> BootstrapAdministratorAsync(
         BootstrapAdministratorCommand command,
         ActorContext actor,
         CancellationToken ct
@@ -132,7 +121,7 @@ public sealed class UserProfileService(
     /// The steps shared by every command. Their order decides which error a caller sees first and must not change:
     /// the checks before the transaction are repeated after the locks are held, because the state may have moved.
     /// </summary>
-    private async Task<OperationReceipt> RunAsync(
+    private async Task<OperationReceiptDto> RunAsync(
         ProfileCommand command,
         ActorContext actor,
         ProfileOperationHandler apply,
@@ -158,13 +147,13 @@ public sealed class UserProfileService(
         {
             var context = await CreateContextAsync(command, actor, currentActor, authority, instant, ct);
             var outcome = RejectStaleTarget(context) ?? await apply(context, ct);
-            operation = CreateOperation(context, fingerprint, outcome);
+            operation = context.ToOperation(fingerprint, outcome);
             operations.Add(operation);
             await unitOfWork.SaveChangesAsync(ct);
         }
 
         await transaction.CommitAsync(ct);
-        return Receipt(operation);
+        return operation.ToReceiptDto();
     }
 
     /// <summary>The recorded operation with this ID, if any. The same ID with different arguments is a conflict.</summary>
@@ -334,40 +323,4 @@ public sealed class UserProfileService(
 
     private static CommandOutcome Rejected(ProfileCommandContext context, string code) =>
         new(OperationOutcome.Rejected, code, TargetKinds.UserProfile, context.UserId, null);
-
-    private static ProfileOperation CreateOperation(
-        ProfileCommandContext context,
-        string fingerprint,
-        CommandOutcome outcome
-    ) =>
-        new()
-        {
-            OperationId = context.Command.OperationId,
-            ActorUserId = context.CurrentActor?.UserId ?? context.UserId,
-            ActorService = context.Actor.Workload,
-            RequestingSchoolId = context.Command.SchoolId,
-            AuthorityBasis = context.Authority.Basis,
-            Channel = context.Actor.Channel,
-            CommandName = context.Command.Kind.ToString(),
-            TargetKind = outcome.TargetKind,
-            TargetId = outcome.TargetId,
-            ExpectedRevision = context.Command.ExpectedRevision,
-            ResultingRevision = outcome.ResultingRevision,
-            RequestFingerprint = fingerprint,
-            Outcome = outcome.Outcome,
-            OutcomeCode = outcome.Code,
-            RecordedAt = context.Now,
-            Reason = context.Command.Reason,
-        };
-
-    private static OperationReceipt Receipt(ProfileOperation operation) =>
-        new(
-            operation.OperationId,
-            operation.Outcome,
-            operation.OutcomeCode,
-            operation.TargetKind,
-            operation.TargetId,
-            operation.ResultingRevision,
-            operation.RecordedAt
-        );
 }

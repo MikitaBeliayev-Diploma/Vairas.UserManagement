@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Vairas.UserManagement.Business;
 using Vairas.UserManagement.Business.Interfaces;
-using Vairas.UserManagement.Domain.Entities;
+using Vairas.UserManagement.Mappings;
+using Vairas.UserManagement.Requests;
+using Vairas.UserManagement.Responses;
 using Vairas.UserManagement.Security;
 
 namespace Vairas.UserManagement.Controllers;
@@ -26,18 +28,8 @@ public sealed class AssistantActorController(IUserProfileService profiles) : Bas
             throw BusinessErrors.Forbidden();
         }
 
-        var profile = await profiles.GetMyAsync(
-            new(request.IdentityId, request.SessionId, null, OperationChannel.MCP, HttpContext.TraceIdentifier, null),
-            ct
-        );
-        return Ok(
-            new AssistantActorResponse(
-                profile.UserId,
-                profile.Status.ToString(),
-                profile.StudentId,
-                profile.TeacherId,
-                profile.AdministratorId
-            )
-        );
+        var actor = request.ToActorContext(HttpContext.TraceIdentifier);
+        var profile = await profiles.GetMyAsync(actor, ct);
+        return Ok(profile.ToAssistantActorResponse());
     }
 }

@@ -1,9 +1,9 @@
 using Vairas.UserManagement.Domain.Entities;
 
-namespace Vairas.UserManagement.Business.Models;
+namespace Vairas.UserManagement.Responses;
 
 /// <summary>The authenticated user's global business profile.</summary>
-public sealed record UserProfileResult(
+public sealed record UserProfileResponse(
     Guid UserId,
     string FirstName,
     string LastName,

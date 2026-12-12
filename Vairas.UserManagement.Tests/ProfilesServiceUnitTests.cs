@@ -1,6 +1,7 @@
 using System.Text.Json;
 using FluentValidation;
 using NUnit.Framework;
+using Vairas.UserManagement.Business.Dtos;
 using Vairas.UserManagement.Business.Models;
 using Vairas.UserManagement.Domain.Entities;
 
@@ -135,7 +136,19 @@ public sealed class ProfilesServiceUnitTests
             Assert.That(result.TeacherId, Is.EqualTo(ids[ProfileKind.Teacher]));
             Assert.That(result.AdministratorId, Is.EqualTo(ids[ProfileKind.Administrator]));
         });
-        Assert.That(await f.Service.FindUserAsync(user.UserId, default), Is.SameAs(user));
+        var expected = new UserDto(
+            user.UserId,
+            user.IdentityId,
+            user.FirstName,
+            user.LastName,
+            user.EmailAddress,
+            user.PhoneNumber,
+            user.Status,
+            user.Revision,
+            user.CreatedAt,
+            user.UpdatedAt
+        );
+        Assert.That(await f.Service.FindUserAsync(user.UserId, default), Is.EqualTo(expected));
         Assert.That(await f.Service.FindUserAsync(Guid.NewGuid(), default), Is.Null);
     }
 

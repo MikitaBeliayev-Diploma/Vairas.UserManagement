@@ -1,3 +1,4 @@
+using Vairas.UserManagement.Business.Dtos;
 using Vairas.UserManagement.Business.Interfaces;
 using Vairas.UserManagement.Business.Models;
 using Vairas.UserManagement.Domain.Entities;
@@ -62,11 +63,11 @@ internal sealed class MemoryProfileStore
     private State Current => pending ?? committed;
     public IReadOnlyCollection<UserProfile> Users => committed.Users.Values;
 
-    public Task<IReadOnlyList<PersonName>> FindNamesAsync(IReadOnlyCollection<Guid> userIds, CancellationToken ct) =>
-        Task.FromResult<IReadOnlyList<PersonName>>(
+    public Task<IReadOnlyList<PersonNameDto>> FindNamesAsync(IReadOnlyCollection<Guid> userIds, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<PersonNameDto>>(
             Current
                 .Users.Values.Where(x => userIds.Contains(x.UserId))
-                .Select(x => new PersonName(
+                .Select(x => new PersonNameDto(
                     x.UserId,
                     x.FirstName,
                     x.LastName,
@@ -110,13 +111,13 @@ internal sealed class MemoryProfileStore
     public Task<Guid?> FindIdAsync(ProfileKind kind, Guid userId, CancellationToken ct) =>
         Task.FromResult(Current.Roles.TryGetValue((kind, userId), out var id) ? (Guid?)id : null);
 
-    public Task<RoleProfileResult?> FindAsync(ProfileKind kind, Guid profileId, CancellationToken ct)
+    public Task<RoleProfileDto?> FindAsync(ProfileKind kind, Guid profileId, CancellationToken ct)
     {
         var role = Current.Roles.SingleOrDefault(x => x.Key.Kind == kind && x.Value == profileId);
         return Task.FromResult(
             role.Equals(default(KeyValuePair<(ProfileKind, Guid), Guid>))
                 ? null
-                : new RoleProfileResult(
+                : new RoleProfileDto(
                     kind,
                     profileId,
                     role.Key.UserId,

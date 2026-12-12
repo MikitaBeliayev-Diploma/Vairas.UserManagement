@@ -1,4 +1,4 @@
-namespace Vairas.UserManagement.Controllers;
+namespace Vairas.UserManagement.Requests;
 
 /// <summary>Role provisioning arguments; school and invitation are mandatory for staff roles.</summary>
 public sealed record RoleRequest

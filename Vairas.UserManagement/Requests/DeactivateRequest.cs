@@ -1,4 +1,4 @@
-namespace Vairas.UserManagement.Controllers;
+namespace Vairas.UserManagement.Requests;
 
 /// <summary>Global deactivation of a user at a specific revision.</summary>
 public sealed record DeactivateRequest

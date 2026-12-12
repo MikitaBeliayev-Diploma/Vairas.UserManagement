@@ -1,9 +1,9 @@
 using Vairas.UserManagement.Domain.Entities;
 
-namespace Vairas.UserManagement.Business.Models;
+namespace Vairas.UserManagement.Responses;
 
 /// <summary>Stable command result; the current resource is fetched separately.</summary>
-public sealed record OperationReceipt(
+public sealed record OperationReceiptResponse(
     Guid OperationId,
     OperationOutcome Outcome,
     string Code,

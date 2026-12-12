@@ -2,7 +2,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Vairas.UserManagement.Business;
 using Vairas.UserManagement.Business.Interfaces;
-using Vairas.UserManagement.Domain.Entities;
+using Vairas.UserManagement.Mappings;
+using Vairas.UserManagement.Responses;
 using Vairas.UserManagement.Security;
 
 namespace Vairas.UserManagement.Controllers;
@@ -15,13 +16,6 @@ public sealed class NotificationBindingController(IUserProfileService profiles) 
     public async Task<ActionResult<NotificationBindingResponse>> Read(Guid userId, CancellationToken ct)
     {
         var user = await profiles.FindUserAsync(userId, ct) ?? throw BusinessErrors.Missing();
-        return Ok(
-            new NotificationBindingResponse(
-                user.UserId,
-                user.IdentityId,
-                user.Status == UserStatus.Active,
-                user.Revision
-            )
-        );
+        return Ok(user.ToNotificationBindingResponse());
     }
 }

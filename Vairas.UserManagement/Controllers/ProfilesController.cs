@@ -1,12 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Vairas.UserManagement.Business;
-using Vairas.UserManagement.Business.Commands;
-using Vairas.UserManagement.Business.Constants;
 using Vairas.UserManagement.Business.Interfaces;
-using Vairas.UserManagement.Business.Models;
-using Vairas.UserManagement.Domain.Entities;
-using Vairas.UserManagement.Middleware;
+using Vairas.UserManagement.Mappings;
+using Vairas.UserManagement.Requests;
+using Vairas.UserManagement.Responses;
 using Vairas.UserManagement.Security;
 
 namespace Vairas.UserManagement.Controllers;
@@ -17,64 +14,55 @@ public sealed class ProfilesController(IUserProfileService profiles, IActorConte
 {
     /// <summary>Read the current user's global profile and role bindings.</summary>
     [HttpGet]
-    [ProducesResponseType<UserProfileResult>(200)]
-    public async Task<ActionResult<UserProfileResult>> Get(CancellationToken ct) =>
-        Ok(await profiles.GetMyAsync(await actors.CreateAsync(HttpContext, ct), ct));
+    [ProducesResponseType<UserProfileResponse>(200)]
+    public async Task<ActionResult<UserProfileResponse>> Get(CancellationToken ct)
+    {
+        var profile = await profiles.GetMyAsync(await actors.CreateAsync(HttpContext, ct), ct);
+        return Ok(profile.ToResponse());
+    }
 
     /// <summary>Create a profile bound to the authenticated identity.</summary>
     [HttpPost]
-    [ProducesResponseType<OperationReceipt>(201)]
+    [ProducesResponseType<OperationReceiptResponse>(201)]
     public async Task<IActionResult> Create(
         ProfileRequest request,
         [FromHeader(Name = "Idempotency-Key")] Guid operationId,
         CancellationToken ct
     )
     {
-        var command = new CreateUserCommand
-        {
-            OperationId = operationId,
-            FirstName = request.FirstName,
-            LastName = request.LastName,
-            EmailAddress = request.EmailAddress,
-            PhoneNumber = request.PhoneNumber,
-            ExpectedRevision = request.ExpectedRevision,
-        };
+        var command = request.ToCreateCommand(operationId);
         var receipt = await profiles.CreateUserAsync(command, await actors.CreateAsync(HttpContext, ct), ct);
-        return CommandResult(this, receipt, true, Request.Path);
+        return CommandResult(receipt, true, Request.Path);
     }
 
     /// <summary>Replace personal information using the expected resource revision.</summary>
     [HttpPut]
-    [ProducesResponseType<OperationReceipt>(200)]
+    [ProducesResponseType<OperationReceiptResponse>(200)]
     public async Task<IActionResult> Update(
         ProfileRequest request,
         [FromHeader(Name = "Idempotency-Key")] Guid operationId,
         CancellationToken ct
     )
     {
-        var command = new UpdateUserCommand
-        {
-            OperationId = operationId,
-            FirstName = request.FirstName,
-            LastName = request.LastName,
-            EmailAddress = request.EmailAddress,
-            PhoneNumber = request.PhoneNumber,
-            ExpectedRevision = request.ExpectedRevision,
-        };
+        var command = request.ToUpdateCommand(operationId);
         var receipt = await profiles.UpdateUserAsync(command, await actors.CreateAsync(HttpContext, ct), ct);
-        return CommandResult(this, receipt, false, Request.Path);
+        return CommandResult(receipt, false, Request.Path);
     }
 
     /// <summary>Read a role profile; it does not establish school membership.</summary>
     [HttpGet("{role}-profile")]
-    [ProducesResponseType<RoleProfileResult>(200)]
-    public async Task<ActionResult<RoleProfileResult>> GetRole(string role, CancellationToken ct) =>
-        Ok(await profiles.GetMyRoleAsync(ParseKind(role), await actors.CreateAsync(HttpContext, ct), ct));
+    [ProducesResponseType<RoleProfileResponse>(200)]
+    public async Task<ActionResult<RoleProfileResponse>> GetRole(string role, CancellationToken ct)
+    {
+        var kind = ParseProfileKind(role);
+        var profile = await profiles.GetMyRoleAsync(kind, await actors.CreateAsync(HttpContext, ct), ct);
+        return Ok(profile.ToResponse());
+    }
 
     /// <summary>Create or reuse a stable role profile after current authorization checks.</summary>
     [HttpPost("{role}-profile")]
-    [ProducesResponseType<OperationReceipt>(201)]
-    [ProducesResponseType<OperationReceipt>(200)]
+    [ProducesResponseType<OperationReceiptResponse>(201)]
+    [ProducesResponseType<OperationReceiptResponse>(200)]
     public async Task<IActionResult> CreateRole(
         string role,
         RoleRequest request,
@@ -82,54 +70,8 @@ public sealed class ProfilesController(IUserProfileService profiles, IActorConte
         CancellationToken ct
     )
     {
-        var command = new CreateRoleProfileCommand
-        {
-            OperationId = operationId,
-            Role = ParseKind(role),
-            SchoolId = request.SchoolId,
-            InvitationId = request.InvitationId,
-        };
+        var command = request.ToCommand(operationId, ParseProfileKind(role));
         var receipt = await profiles.CreateRoleProfileAsync(command, await actors.CreateAsync(HttpContext, ct), ct);
-        return CommandResult(this, receipt, true, Request.Path);
+        return CommandResult(receipt, true, Request.Path);
     }
-
-    internal static IActionResult CommandResult(
-        ControllerBase controller,
-        OperationReceipt result,
-        bool create,
-        string location
-    )
-    {
-        if (result.Outcome == OperationOutcome.Rejected)
-        {
-            var status = result.Code switch
-            {
-                OutcomeCodes.NotFound => 404,
-                OutcomeCodes.RevisionConflict or OutcomeCodes.ProfileExists => 409,
-                _ => 422,
-            };
-            return controller.Problem(
-                statusCode: status,
-                title: "The command was rejected.",
-                extensions: new Dictionary<string, object?>
-                {
-                    ["code"] = result.Code,
-                    ["correlationId"] = CorrelationMiddleware.GetId(controller.HttpContext),
-                    ["operation"] = result,
-                }
-            );
-        }
-        return create && result.Code != OutcomeCodes.AlreadyExists
-            ? controller.Created(location, result)
-            : controller.Ok(result);
-    }
-
-    internal static ProfileKind ParseKind(string role) =>
-        role.ToLowerInvariant() switch
-        {
-            "student" => ProfileKind.Student,
-            "teacher" => ProfileKind.Teacher,
-            "administrator" => ProfileKind.Administrator,
-            _ => throw BusinessErrors.Missing(),
-        };
 }

@@ -1,4 +1,4 @@
-namespace Vairas.UserManagement.Controllers;
+namespace Vairas.UserManagement.Responses;
 
 /// <summary>Minimal current active profile; no contacts or cross-school permissions.</summary>
 public sealed record AssistantActorResponse(

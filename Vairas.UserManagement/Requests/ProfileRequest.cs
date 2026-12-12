@@ -1,4 +1,4 @@
-namespace Vairas.UserManagement.Controllers;
+namespace Vairas.UserManagement.Requests;
 
 /// <summary>Personal information for creating or replacing the authenticated profile.</summary>
 public sealed record ProfileRequest

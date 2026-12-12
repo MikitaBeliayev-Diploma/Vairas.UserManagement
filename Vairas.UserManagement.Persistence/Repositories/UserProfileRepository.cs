@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Vairas.UserManagement.Business.Dtos;
 using Vairas.UserManagement.Business.Interfaces;
 using Vairas.UserManagement.Business.Models;
 using Vairas.UserManagement.Domain.Entities;
@@ -25,14 +26,14 @@ public sealed class UserProfileRepository(VairasDbContext db) : IUserProfileRepo
     public Task<UserProfile?> FindByIdentityIdAsync(Guid identityId, CancellationToken ct) =>
         db.Users.AsNoTracking().SingleOrDefaultAsync(x => x.IdentityId == identityId, ct);
 
-    public async Task<IReadOnlyList<PersonName>> FindNamesAsync(
+    public async Task<IReadOnlyList<PersonNameDto>> FindNamesAsync(
         IReadOnlyCollection<Guid> userIds,
         CancellationToken ct
     ) =>
         await (
             from user in db.Users.AsNoTracking()
             where userIds.Contains(user.UserId)
-            select new PersonName(
+            select new PersonNameDto(
                 user.UserId,
                 user.FirstName,
                 user.LastName,

@@ -201,8 +201,11 @@ public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer
             Description = description,
             Content = new Dictionary<string, OpenApiMediaType>
             {
-                ["application/json"] = new() { Schema = new OpenApiSchemaReference("OperationReceipt", document) },
-                ["text/json"] = new() { Schema = new OpenApiSchemaReference("OperationReceipt", document) },
+                ["application/json"] = new()
+                {
+                    Schema = new OpenApiSchemaReference("OperationReceiptResponse", document),
+                },
+                ["text/json"] = new() { Schema = new OpenApiSchemaReference("OperationReceiptResponse", document) },
             },
         };
 

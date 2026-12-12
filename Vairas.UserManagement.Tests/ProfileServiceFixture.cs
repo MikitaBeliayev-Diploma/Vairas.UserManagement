@@ -1,3 +1,4 @@
+using Vairas.UserManagement.Business.Dtos;
 using Vairas.UserManagement.Business.Models;
 using Vairas.UserManagement.Business.Options;
 using Vairas.UserManagement.Business.Services;
@@ -76,7 +77,7 @@ internal sealed class ProfileServiceFixture
         };
 
     /// <summary>Runs the command through the public service method that owns its kind.</summary>
-    public Task<OperationReceipt> Execute(ProfileCommand command) =>
+    public Task<OperationReceiptDto> Execute(ProfileCommand command) =>
         command.Kind switch
         {
             ProfileCommandKind.CreateUser => Service.CreateUserAsync(
