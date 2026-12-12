@@ -11,7 +11,7 @@ using Vairas.UserManagement.Security;
 namespace Vairas.UserManagement.Controllers;
 
 [Route("internal/v1")]
-public sealed class InternalProfilesController(IProfilesService profiles, IActorContextFactory actors)
+public sealed class InternalProfilesController(IUserProfileService profiles, IActorContextFactory actors)
     : BaseApiController
 {
     /// <summary>Read operational status using a permitted workload identity.</summary>

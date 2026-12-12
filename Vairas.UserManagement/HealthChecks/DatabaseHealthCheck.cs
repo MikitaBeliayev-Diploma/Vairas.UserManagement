@@ -4,7 +4,7 @@ using Vairas.UserManagement.Persistence.DataAccess;
 
 namespace Vairas.UserManagement.HealthChecks;
 
-public sealed class DatabaseReadiness(IServiceScopeFactory scopes) : IHealthCheck
+public sealed class DatabaseHealthCheck(IServiceScopeFactory scopes) : IHealthCheck
 {
     public async Task<HealthCheckResult> CheckHealthAsync(
         HealthCheckContext context,

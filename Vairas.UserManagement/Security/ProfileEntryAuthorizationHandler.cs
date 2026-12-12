@@ -6,11 +6,12 @@ using Vairas.UserManagement.Configuration.Options;
 
 namespace Vairas.UserManagement.Security;
 
-public sealed class EntryHandler(IOptions<JwtOptions> settings) : AuthorizationHandler<EntryRequirement>
+public sealed class ProfileEntryAuthorizationHandler(IOptions<JwtOptions> settings)
+    : AuthorizationHandler<ProfileEntryRequirement>
 {
     protected override async Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
-        EntryRequirement requirement
+        ProfileEntryRequirement requirement
     )
     {
         if (context.Resource is not HttpContext http)

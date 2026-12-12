@@ -11,7 +11,8 @@ public static class ConfigureDependencyInjection
     public static IServiceCollection AddProfileServices(this IServiceCollection services)
     {
         services.AddSingleton(TimeProvider.System);
-        services.AddScoped<IProfilesService, ProfilesService>();
+        services.AddScoped<IProfileAuthorizationService, ProfileAuthorizationService>();
+        services.AddScoped<IUserProfileService, UserProfileService>();
         services.AddScoped<IValidator<ProfileCommand>, ProfileCommandValidator>();
         return services;
     }

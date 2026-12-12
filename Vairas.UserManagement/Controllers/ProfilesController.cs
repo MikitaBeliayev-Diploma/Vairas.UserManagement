@@ -13,7 +13,7 @@ namespace Vairas.UserManagement.Controllers;
 
 [Route("api/v1/users/me")]
 [Authorize(Policy = AuthorizationPolicies.ProfileEntry)]
-public sealed class ProfilesController(IProfilesService profiles, IActorContextFactory actors) : BaseApiController
+public sealed class ProfilesController(IUserProfileService profiles, IActorContextFactory actors) : BaseApiController
 {
     /// <summary>Read the current user's global profile and role bindings.</summary>
     [HttpGet]

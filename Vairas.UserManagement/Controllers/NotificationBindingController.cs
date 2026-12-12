@@ -8,7 +8,7 @@ using Vairas.UserManagement.Security;
 namespace Vairas.UserManagement.Controllers;
 
 [Route("internal/v1/users/{userId:guid}/notification-binding"), Authorize(Policy = AuthorizationPolicies.ContactRead)]
-public sealed class NotificationBindingController(IProfilesService profiles) : BaseApiController
+public sealed class NotificationBindingController(IUserProfileService profiles) : BaseApiController
 {
     /// <summary>Resolve the canonical user's immutable Authentication binding and current activity.</summary>
     [HttpGet(Name = "getNotificationContactBinding")]

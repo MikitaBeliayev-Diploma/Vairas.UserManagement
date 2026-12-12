@@ -21,7 +21,7 @@ internal sealed class ProfileServiceFixture
         "unit-correlation",
         null
     );
-    public ProfilesService Service { get; }
+    public UserProfileService Service { get; }
 
     public ProfileServiceFixture()
     {
@@ -33,10 +33,7 @@ internal sealed class ProfileServiceFixture
             Store,
             Store,
             Store,
-            Sessions,
-            Schools,
-            Access,
-            Clock,
+            new ProfileAuthorizationService(Store, Sessions, Schools, Access, Clock),
             new ProfileCommandValidator()
         );
     }

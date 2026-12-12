@@ -8,7 +8,7 @@ using Vairas.UserManagement.Security;
 namespace Vairas.UserManagement.Controllers;
 
 [Route("internal/v1/profiles/assistant-actor"), Authorize(Policy = AuthorizationPolicies.BindingRead)]
-public sealed class AssistantActorController(IProfilesService profiles) : BaseApiController
+public sealed class AssistantActorController(IUserProfileService profiles) : BaseApiController
 {
     [HttpPost(Name = "readAssistantActorBinding")]
     public async Task<ActionResult<AssistantActorResponse>> Read(AssistantActorRequest request, CancellationToken ct)

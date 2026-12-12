@@ -10,14 +10,14 @@ public static class ConfigureAuthorization
         services.AddAuthorization(options =>
         {
             options.AddPolicy(AuthorizationPolicies.ProfileEntry, policy =>
-                policy.AddRequirements(new EntryRequirement())
+                policy.AddRequirements(new ProfileEntryRequirement())
             );
             foreach (var scope in AuthorizationPolicies.WorkloadScopes)
             {
-                options.AddPolicy(scope, policy => policy.AddRequirements(new EntryRequirement(scope)));
+                options.AddPolicy(scope, policy => policy.AddRequirements(new ProfileEntryRequirement(scope)));
             }
         });
-        services.AddScoped<IAuthorizationHandler, EntryHandler>();
+        services.AddScoped<IAuthorizationHandler, ProfileEntryAuthorizationHandler>();
         services.AddScoped<IActorContextFactory, ActorContextFactory>();
         return services;
     }
