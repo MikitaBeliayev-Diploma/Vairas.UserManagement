@@ -3,7 +3,7 @@ using Vairas.UserManagement.Business.Exceptions;
 namespace Vairas.UserManagement.Business;
 
 /// <summary>Factories for the common application errors; each returns the category exception for the intended HTTP semantics.</summary>
-public static class ServiceErrors
+public static class BusinessErrors
 {
     public static ForbiddenException Forbidden() => new("ACCESS_DENIED", "Access denied.");
 
@@ -13,6 +13,12 @@ public static class ServiceErrors
 
     public static ServiceUnavailableException Dependency() =>
         new("DEPENDENCY_UNAVAILABLE", "A required dependency is unavailable.");
+
+    public static ConflictException IdempotencyKeyReused() =>
+        new("IDEMPOTENCY_KEY_REUSED", "The operation ID is already in use.");
+
+    public static UnprocessableEntityException AssistantWriteNotSupported() =>
+        new("ASSISTANT_WRITE_NOT_SUPPORTED", "Profile changes are not available through the assistant.");
 
     /// <summary>Rebuilds the category from a persisted outcome status (idempotent replay of a stored decision).</summary>
     public static BusinessException FromStatus(int status, string code) =>

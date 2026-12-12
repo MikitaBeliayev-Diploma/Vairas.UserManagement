@@ -1,5 +1,5 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
+using Vairas.UserManagement.Business.Constants;
+using Vairas.UserManagement.Business.Events;
 using Vairas.UserManagement.Business.Models;
 using Vairas.UserManagement.Domain.Entities;
 
@@ -8,13 +8,11 @@ namespace Vairas.UserManagement.Business.Services;
 /// <summary>What each profile command changes once it is admitted and its locks are held.</summary>
 public sealed partial class ProfilesService
 {
-    private const string UserTarget = "UserProfile";
-
     private Task<CommandOutcome> ApplyCreateUser(ProfileCommandContext context, CancellationToken ct)
     {
         if (context.User is not null)
         {
-            return Task.FromResult(Rejected(context, "PROFILE_EXISTS"));
+            return Task.FromResult(Rejected(context, OutcomeCodes.ProfileExists));
         }
 
         var command = context.Command;
@@ -38,12 +36,13 @@ public sealed partial class ProfilesService
     {
         var command = context.Command;
         var user = context.User!;
-        user.FirstName = command.FirstName!;
-        user.LastName = command.LastName!;
-        user.EmailAddress = command.EmailAddress;
-        user.PhoneNumber = command.PhoneNumber;
-        user.UpdatedAt = context.Now;
-        user.Revision++;
+        user.ChangePersonalInformation(
+            command.FirstName!,
+            command.LastName!,
+            command.EmailAddress,
+            command.PhoneNumber,
+            context.Now
+        );
         users.Update(user);
         return Task.FromResult(Applied(context, user.Revision));
     }
@@ -51,25 +50,22 @@ public sealed partial class ProfilesService
     private Task<CommandOutcome> ApplyDeactivateUser(ProfileCommandContext context, CancellationToken ct)
     {
         var user = context.User!;
-        if (user.Status != UserStatus.Active)
+        if (!user.Deactivate(context.Now))
         {
-            return Task.FromResult(Applied(context, user.Revision, "ALREADY_INACTIVE"));
+            return Task.FromResult(Applied(context, user.Revision, OutcomeCodes.AlreadyInactive));
         }
 
-        user.Status = UserStatus.Inactive;
-        user.Revision++;
-        user.UpdatedAt = context.Now;
         users.Update(user);
-        AddUserDeactivatedEvent(context, user.Revision);
+        outbox.Add(UserDeactivatedEventFactory.Create(user, context.Command.OperationId, context.Actor, context.Now));
         return Task.FromResult(Applied(context, user.Revision));
     }
 
     /// <summary>Creates the student, teacher or administrator profile of a user, or reuses the one that exists.</summary>
     private async Task<CommandOutcome> ApplyRoleProfileAsync(ProfileCommandContext context, CancellationToken ct)
     {
-        if (context.User!.Status != UserStatus.Active)
+        if (!context.User!.IsActive)
         {
-            return Rejected(context, "USER_INACTIVE");
+            return Rejected(context, OutcomeCodes.UserInactive);
         }
 
         var kind = context.Command.Kind switch
@@ -78,17 +74,17 @@ public sealed partial class ProfilesService
             ProfileCommandKind.CreateTeacher => ProfileKind.Teacher,
             _ => ProfileKind.Administrator,
         };
-        var targetKind = $"{kind}Profile";
+        var targetKind = TargetKinds.RoleProfile(kind);
         var existingId = await roles.FindIdAsync(kind, context.UserId, ct);
         if (existingId.HasValue)
         {
-            return new(OperationOutcome.Applied, "ALREADY_EXISTS", targetKind, existingId.Value, null);
+            return new(OperationOutcome.Applied, OutcomeCodes.AlreadyExists, targetKind, existingId.Value, null);
         }
 
         await EnsureIssuerActiveAsync(context.Authority, ct);
         var profileId = Guid.NewGuid();
         roles.Add(kind, profileId, context.UserId, context.Now);
-        return new(OperationOutcome.Applied, "APPLIED", targetKind, profileId, null);
+        return new(OperationOutcome.Applied, OutcomeCodes.Applied, targetKind, profileId, null);
     }
 
     /// <summary>
@@ -108,7 +104,7 @@ public sealed partial class ProfilesService
                 : null;
         if (issuer is null)
         {
-            throw ServiceErrors.Forbidden();
+            throw BusinessErrors.Forbidden();
         }
 
         EnsureActive(issuer);
@@ -117,49 +113,9 @@ public sealed partial class ProfilesService
     private static CommandOutcome Applied(
         ProfileCommandContext context,
         long? resultingRevision,
-        string code = "APPLIED"
-    ) => new(OperationOutcome.Applied, code, UserTarget, context.UserId, resultingRevision);
+        string code = OutcomeCodes.Applied
+    ) => new(OperationOutcome.Applied, code, TargetKinds.UserProfile, context.UserId, resultingRevision);
 
     private static CommandOutcome Rejected(ProfileCommandContext context, string code) =>
-        new(OperationOutcome.Rejected, code, UserTarget, context.UserId, null);
-
-    private void AddUserDeactivatedEvent(ProfileCommandContext context, long revision)
-    {
-        var actor = context.Actor;
-        var eventId = Guid.NewGuid();
-        var body = JsonSerializer.Serialize(
-            new
-            {
-                headers = new
-                {
-                    eventId,
-                    eventType = "UserDeactivated",
-                    eventVersion = 1,
-                    occurredAt = context.Now,
-                    producer = "user",
-                    correlationId = actor.CorrelationId,
-                    causationId = context.Command.OperationId.ToString(),
-                    aggregateId = context.UserId,
-                    aggregateVersion = revision,
-                    traceparent = actor.TraceParent,
-                },
-                payload = new { userId = context.UserId, deactivatedAt = context.Now },
-            },
-            new JsonSerializerOptions { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull }
-        );
-        outbox.Add(
-            new OutboxMessage
-            {
-                EventId = eventId,
-                AggregateId = context.UserId,
-                AggregateVersion = revision,
-                EventType = "UserDeactivated",
-                Body = body,
-                CorrelationId = actor.CorrelationId,
-                TraceParent = actor.TraceParent,
-                OccurredAt = context.Now,
-                NextAttemptAt = context.Now,
-            }
-        );
-    }
+        new(OperationOutcome.Rejected, code, TargetKinds.UserProfile, context.UserId, null);
 }

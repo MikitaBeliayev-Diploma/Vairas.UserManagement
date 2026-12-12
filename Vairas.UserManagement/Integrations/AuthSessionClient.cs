@@ -23,7 +23,7 @@ public sealed class AuthSessionClient(
         );
         if (result.ValidUntil <= clock.GetUtcNow())
         {
-            throw ServiceErrors.Dependency();
+            throw BusinessErrors.Dependency();
         }
 
         if (!result.Active || result.IdentityId != actor.IdentityId || result.SessionId != actor.SessionId)

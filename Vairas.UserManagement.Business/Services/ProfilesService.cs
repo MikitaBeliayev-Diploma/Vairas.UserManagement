@@ -24,7 +24,7 @@ public sealed partial class ProfilesService(
     public async Task<UserProfileResult> GetMyAsync(ActorContext actor, CancellationToken ct)
     {
         var validUntil = await sessions.ValidateAsync(actor, ct);
-        var user = await users.FindByIdentityIdAsync(actor.IdentityId, ct) ?? throw ServiceErrors.Missing();
+        var user = await users.FindByIdentityIdAsync(actor.IdentityId, ct) ?? throw BusinessErrors.Missing();
         EnsureActive(user);
         var result = new UserProfileResult(
             user.UserId,
@@ -42,7 +42,7 @@ public sealed partial class ProfilesService(
         );
         if (validUntil <= clock.GetUtcNow())
         {
-            throw ServiceErrors.Dependency();
+            throw BusinessErrors.Dependency();
         }
 
         return result;
@@ -56,19 +56,19 @@ public sealed partial class ProfilesService(
             ProfileKind.Student => user.StudentId,
             ProfileKind.Teacher => user.TeacherId,
             ProfileKind.Administrator => user.AdministratorId,
-            _ => throw ServiceErrors.Missing(),
+            _ => throw BusinessErrors.Missing(),
         };
-        return id.HasValue ? new(kind, id.Value, user.UserId, true) : throw ServiceErrors.Missing();
+        return id.HasValue ? new(kind, id.Value, user.UserId, true) : throw BusinessErrors.Missing();
     }
 
     public Task<UserProfile?> FindUserAsync(Guid userId, CancellationToken ct) => users.FindByIdAsync(userId, ct);
 
     public async Task<RoleProfileResult> FindRoleAsync(ProfileKind kind, Guid profileId, CancellationToken ct) =>
-        await roles.FindAsync(kind, profileId, ct) ?? throw ServiceErrors.Missing();
+        await roles.FindAsync(kind, profileId, ct) ?? throw BusinessErrors.Missing();
 
     public async Task<UserRoleProfilesResult> FindRoleProfilesAsync(Guid userId, CancellationToken ct)
     {
-        var user = await users.FindByIdAsync(userId, ct) ?? throw ServiceErrors.Missing();
+        var user = await users.FindByIdAsync(userId, ct) ?? throw BusinessErrors.Missing();
         return new(
             user.UserId,
             user.Status,
@@ -89,7 +89,7 @@ public sealed partial class ProfilesService(
             || ids.Distinct().Count() != ids.Length
         )
         {
-            throw ServiceErrors.Invalid();
+            throw BusinessErrors.Invalid();
         }
 
         return users.FindNamesAsync(ids, ct);
@@ -127,9 +127,9 @@ public sealed partial class ProfilesService(
 
     private static void EnsureActive(UserProfile user)
     {
-        if (user.Status != UserStatus.Active)
+        if (!user.IsActive)
         {
-            throw ServiceErrors.Forbidden();
+            throw BusinessErrors.Forbidden();
         }
     }
 }

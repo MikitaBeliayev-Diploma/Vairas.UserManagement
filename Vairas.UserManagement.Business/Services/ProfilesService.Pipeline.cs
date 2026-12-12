@@ -1,5 +1,5 @@
 using FluentValidation;
-using Vairas.UserManagement.Business.Exceptions;
+using Vairas.UserManagement.Business.Constants;
 using Vairas.UserManagement.Business.Models;
 using Vairas.UserManagement.Business.Requests;
 using Vairas.UserManagement.Domain.Entities;
@@ -64,7 +64,7 @@ public sealed partial class ProfilesService
 
         if (command.Kind != ProfileCommandKind.CreateUser && profile is null)
         {
-            throw ServiceErrors.Forbidden();
+            throw BusinessErrors.Forbidden();
         }
 
         return profile;
@@ -74,7 +74,7 @@ public sealed partial class ProfilesService
     {
         if (IsPrivileged(command.Kind) && !access.PlatformOperatorIdentityIds.Contains(actor.IdentityId))
         {
-            throw ServiceErrors.Forbidden();
+            throw BusinessErrors.Forbidden();
         }
 
         if (
@@ -82,7 +82,7 @@ public sealed partial class ProfilesService
             && (actor.Workload is null || !access.BootstrapWorkloads.Contains(actor.Workload, StringComparer.Ordinal))
         )
         {
-            throw ServiceErrors.Forbidden();
+            throw BusinessErrors.Forbidden();
         }
     }
 
@@ -95,7 +95,7 @@ public sealed partial class ProfilesService
         var operation = await operations.FindByIdAsync(operationId, ct);
         if (operation is not null && operation.RequestFingerprint != fingerprint)
         {
-            throw new ConflictException("IDEMPOTENCY_KEY_REUSED", "The operation ID is already in use.");
+            throw BusinessErrors.IdempotencyKeyReused();
         }
 
         return operation;
@@ -156,7 +156,7 @@ public sealed partial class ProfilesService
             || authority.AuthorityBasis.Length > 250
         )
         {
-            throw ServiceErrors.Forbidden();
+            throw BusinessErrors.Forbidden();
         }
 
         return new(authority.AuthorityBasis, authority);
@@ -167,10 +167,7 @@ public sealed partial class ProfilesService
     {
         if (actor.Channel == OperationChannel.MCP)
         {
-            throw new UnprocessableEntityException(
-                "ASSISTANT_WRITE_NOT_SUPPORTED",
-                "Profile changes are not available through the assistant."
-            );
+            throw BusinessErrors.AssistantWriteNotSupported();
         }
     }
 
@@ -214,13 +211,13 @@ public sealed partial class ProfilesService
     {
         if (sessionValidUntil <= clock.GetUtcNow())
         {
-            throw ServiceErrors.Dependency();
+            throw BusinessErrors.Dependency();
         }
 
         var instant = clock.GetUtcNow();
         if (authority.School is not null && authority.School.ValidUntil <= instant)
         {
-            throw ServiceErrors.Dependency();
+            throw BusinessErrors.Dependency();
         }
 
         return instant;
@@ -251,12 +248,12 @@ public sealed partial class ProfilesService
         var command = context.Command;
         if (command.Kind != ProfileCommandKind.CreateUser && context.User is null)
         {
-            return Rejected(context, "NOT_FOUND");
+            return Rejected(context, OutcomeCodes.NotFound);
         }
 
         if (command.ExpectedRevision.HasValue && command.ExpectedRevision != context.User?.Revision)
         {
-            return Rejected(context, "REVISION_CONFLICT");
+            return Rejected(context, OutcomeCodes.RevisionConflict);
         }
 
         return null;

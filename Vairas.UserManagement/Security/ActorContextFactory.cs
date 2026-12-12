@@ -33,10 +33,10 @@ public sealed class ActorContextFactory : IActorContextFactory
             var service = await http.AuthenticateAsync("Workload");
             if (!service.Succeeded)
             {
-                throw ServiceErrors.Forbidden();
+                throw BusinessErrors.Forbidden();
             }
 
-            workload = service.Principal!.FindFirstValue("sub") ?? throw ServiceErrors.Forbidden();
+            workload = service.Principal!.FindFirstValue("sub") ?? throw BusinessErrors.Forbidden();
             channel = OperationChannel.Internal;
         }
         return new(identityId, sessionId, workload, channel, CorrelationMiddleware.GetId(http), Activity.Current?.Id);

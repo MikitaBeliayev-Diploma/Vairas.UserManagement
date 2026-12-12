@@ -5,23 +5,14 @@ namespace Vairas.UserManagement.Configuration;
 
 public static class ConfigureAuthorization
 {
-    private static readonly string[] WorkloadScopes =
-    [
-        "profiles.status.read",
-        "profiles.contact.read",
-        "profiles.documents.read",
-        "profiles.names.read",
-        "profiles.binding.read",
-        "profiles.deactivate",
-        "profiles.bootstrap",
-    ];
-
     public static IServiceCollection AddEntryAuthorization(this IServiceCollection services)
     {
         services.AddAuthorization(options =>
         {
-            options.AddPolicy("ProfileEntry", policy => policy.AddRequirements(new EntryRequirement()));
-            foreach (var scope in WorkloadScopes)
+            options.AddPolicy(AuthorizationPolicies.ProfileEntry, policy =>
+                policy.AddRequirements(new EntryRequirement())
+            );
+            foreach (var scope in AuthorizationPolicies.WorkloadScopes)
             {
                 options.AddPolicy(scope, policy => policy.AddRequirements(new EntryRequirement(scope)));
             }

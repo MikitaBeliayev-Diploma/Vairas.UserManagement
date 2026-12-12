@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Vairas.UserManagement.Business;
 using Vairas.UserManagement.Business.Commands;
+using Vairas.UserManagement.Business.Constants;
 using Vairas.UserManagement.Business.Interfaces;
 using Vairas.UserManagement.Business.Models;
 using Vairas.UserManagement.Domain.Entities;
@@ -11,7 +12,7 @@ using Vairas.UserManagement.Security;
 namespace Vairas.UserManagement.Controllers;
 
 [Route("api/v1/users/me")]
-[Authorize(Policy = "ProfileEntry")]
+[Authorize(Policy = AuthorizationPolicies.ProfileEntry)]
 public sealed class ProfilesController(IProfilesService profiles, IActorContextFactory actors) : BaseApiController
 {
     /// <summary>Read the current user's global profile and role bindings.</summary>
@@ -103,8 +104,8 @@ public sealed class ProfilesController(IProfilesService profiles, IActorContextF
         {
             var status = result.Code switch
             {
-                "NOT_FOUND" => 404,
-                "REVISION_CONFLICT" or "PROFILE_EXISTS" => 409,
+                OutcomeCodes.NotFound => 404,
+                OutcomeCodes.RevisionConflict or OutcomeCodes.ProfileExists => 409,
                 _ => 422,
             };
             return controller.Problem(
@@ -118,7 +119,9 @@ public sealed class ProfilesController(IProfilesService profiles, IActorContextF
                 }
             );
         }
-        return create && result.Code != "ALREADY_EXISTS" ? controller.Created(location, result) : controller.Ok(result);
+        return create && result.Code != OutcomeCodes.AlreadyExists
+            ? controller.Created(location, result)
+            : controller.Ok(result);
     }
 
     internal static ProfileKind ParseKind(string role) =>
@@ -127,6 +130,6 @@ public sealed class ProfilesController(IProfilesService profiles, IActorContextF
             "student" => ProfileKind.Student,
             "teacher" => ProfileKind.Teacher,
             "administrator" => ProfileKind.Administrator,
-            _ => throw ServiceErrors.Missing(),
+            _ => throw BusinessErrors.Missing(),
         };
 }

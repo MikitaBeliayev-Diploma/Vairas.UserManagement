@@ -29,7 +29,7 @@ public sealed class WorkloadTokenProvider(
             var settings = options.Value;
             if (string.IsNullOrWhiteSpace(settings.ClientSecret))
             {
-                throw ServiceErrors.Dependency();
+                throw BusinessErrors.Dependency();
             }
 
             using var request = new HttpRequestMessage(HttpMethod.Post, settings.TokenEndpoint)
@@ -47,7 +47,7 @@ public sealed class WorkloadTokenProvider(
             using var response = await factory.CreateClient("dependencies").SendAsync(request, ct);
             if (!response.IsSuccessStatusCode)
             {
-                throw ServiceErrors.Dependency();
+                throw BusinessErrors.Dependency();
             }
 
             var result = await response.Content.ReadFromJsonAsync<TokenResponse>(ct);
@@ -58,7 +58,7 @@ public sealed class WorkloadTokenProvider(
                 || !string.Equals(result.TokenType, "Bearer", StringComparison.OrdinalIgnoreCase)
             )
             {
-                throw ServiceErrors.Dependency();
+                throw BusinessErrors.Dependency();
             }
 
             token = result.AccessToken;
@@ -70,7 +70,7 @@ public sealed class WorkloadTokenProvider(
                 || ex is OperationCanceledException && !ct.IsCancellationRequested
             )
         {
-            throw ServiceErrors.Dependency();
+            throw BusinessErrors.Dependency();
         }
         finally
         {

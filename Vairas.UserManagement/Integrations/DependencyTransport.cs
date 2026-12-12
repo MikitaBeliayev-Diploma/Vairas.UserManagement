@@ -30,7 +30,7 @@ public sealed class DependencyTransport(IHttpClientFactory factory, IWorkloadTok
             using var response = await factory.CreateClient("dependencies").SendAsync(message, ct);
             if (!response.IsSuccessStatusCode)
             {
-                throw ServiceErrors.Dependency();
+                throw BusinessErrors.Dependency();
             }
 
             return await response.Content.ReadFromJsonAsync<TResponse>(
@@ -39,14 +39,14 @@ public sealed class DependencyTransport(IHttpClientFactory factory, IWorkloadTok
                     Converters = { new JsonStringEnumConverter() },
                 },
                 ct
-            ) ?? throw ServiceErrors.Dependency();
+            ) ?? throw BusinessErrors.Dependency();
         }
         catch (Exception ex)
             when (ex is HttpRequestException or JsonException
                 || ex is OperationCanceledException && !ct.IsCancellationRequested
             )
         {
-            throw ServiceErrors.Dependency();
+            throw BusinessErrors.Dependency();
         }
     }
 }
