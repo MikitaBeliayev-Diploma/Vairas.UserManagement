@@ -1,22 +1,13 @@
+using Vairas.UserManagement;
+using Vairas.UserManagement.Business;
 using Vairas.UserManagement.Configuration;
 using Vairas.UserManagement.Middleware;
+using Vairas.UserManagement.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.AddJsonLogging();
 
-builder
-    .Services.AddUserManagementOptions(builder.Configuration)
-    .AddJsonSerialization()
-    .AddOpenApiDocument()
-    .AddExceptionHandling()
-    .AddProfileServices()
-    .AddUserManagementDatabase(builder.Configuration)
-    .AddBearerAuthentication()
-    .AddEntryAuthorization()
-    .AddDependencyHttpClients()
-    .AddMessageBroker()
-    .AddServiceHealthChecks()
-    .AddServiceTelemetry(builder.Configuration);
+builder.Services.AddBusiness().AddPersistence(builder.Configuration).AddApi(builder.Configuration);
 
 var app = builder.Build();
 

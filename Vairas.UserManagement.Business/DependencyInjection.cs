@@ -1,14 +1,15 @@
 using FluentValidation;
+using Microsoft.Extensions.DependencyInjection;
 using Vairas.UserManagement.Business.Interfaces;
 using Vairas.UserManagement.Business.Models;
 using Vairas.UserManagement.Business.Services;
 
-namespace Vairas.UserManagement.Configuration;
+namespace Vairas.UserManagement.Business;
 
-/// <summary>Application services; infrastructure registrations live in the dedicated Configure* classes.</summary>
-public static class ConfigureDependencyInjection
+public static class DependencyInjection
 {
-    public static IServiceCollection AddProfileServices(this IServiceCollection services)
+    /// <summary>Registers the business services, the command validator and the clock.</summary>
+    public static IServiceCollection AddBusiness(this IServiceCollection services)
     {
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<IProfileAuthorizationService, ProfileAuthorizationService>();
