@@ -366,4 +366,35 @@ public sealed class ProfilesServiceUnitTests
         Assert.That(error.HttpStatus(), Is.EqualTo(status));
         Assert.That(error.Code, Is.EqualTo(code));
     }
+
+    // Other services read this event from the bus: property names, their order and the omission of an
+    // absent traceparent are part of the contract.
+    [TestCase(null)]
+    [TestCase("00-11111111111111111111111111111111-1111111111111111-01")]
+    public async Task DeactivationEventKeepsItsExactJsonShape(string? traceParent)
+    {
+        var f = new ProfileServiceFixture();
+        f.Actor = f.Actor with { TraceParent = traceParent };
+        f.AddUser();
+        var target = f.AddUser(false);
+        f.Access.PlatformOperatorIdentityIds = [f.Actor.IdentityId];
+        var command = f.Command(ProfileCommandKind.Deactivate) with { TargetUserId = target.UserId };
+        await f.Execute(command);
+        var message = f.Store.Outbox.Single();
+        var trace = traceParent is null ? "" : $",\"traceparent\":\"{traceParent}\"";
+        var expected =
+            $"{{\"headers\":{{\"eventId\":\"{message.EventId:D}\",\"eventType\":\"UserDeactivated\",\"eventVersion\":1,"
+            + "\"occurredAt\":\"2026-11-24T12:00:00+00:00\",\"producer\":\"user\",\"correlationId\":\"unit-correlation\","
+            + $"\"causationId\":\"{command.OperationId:D}\",\"aggregateId\":\"{target.UserId:D}\",\"aggregateVersion\":2{trace}}},"
+            + $"\"payload\":{{\"userId\":\"{target.UserId:D}\",\"deactivatedAt\":\"2026-11-24T12:00:00+00:00\"}}}}";
+        Assert.Multiple(() =>
+        {
+            Assert.That(message.Body, Is.EqualTo(expected));
+            Assert.That(message.EventType, Is.EqualTo("UserDeactivated"));
+            Assert.That(message.CorrelationId, Is.EqualTo("unit-correlation"));
+            Assert.That(message.TraceParent, Is.EqualTo(traceParent));
+            Assert.That(message.OccurredAt, Is.EqualTo(f.Clock.Now));
+            Assert.That(message.NextAttemptAt, Is.EqualTo(f.Clock.Now));
+        });
+    }
 }
