@@ -1,6 +1,6 @@
 using Vairas.UserManagement.Business.Interfaces;
-using Vairas.UserManagement.Persistance;
-using Vairas.UserManagement.Persistance.DataAccess;
+using Vairas.UserManagement.Persistence;
+using Vairas.UserManagement.Persistence.DataAccess;
 
 namespace Vairas.UserManagement.Configuration;
 

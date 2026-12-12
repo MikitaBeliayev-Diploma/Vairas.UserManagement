@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql.NameTranslation;
 using Vairas.UserManagement.Domain.Entities;
 
-namespace Vairas.UserManagement.Persistance.DataAccess;
+namespace Vairas.UserManagement.Persistence.DataAccess;
 
 public static class DatabaseOptions
 {

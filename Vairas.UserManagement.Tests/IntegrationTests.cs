@@ -5,8 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using NUnit.Framework;
 using Vairas.UserManagement.Domain.Entities;
-using Vairas.UserManagement.Persistance;
-using Vairas.UserManagement.Persistance.DataAccess;
+using Vairas.UserManagement.Persistence;
+using Vairas.UserManagement.Persistence.DataAccess;
 
 namespace Vairas.UserManagement.Tests;
 

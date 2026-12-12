@@ -7,9 +7,9 @@ using Vairas.UserManagement.Business;
 using Vairas.UserManagement.Business.Interfaces;
 using Vairas.UserManagement.Business.Models;
 using Vairas.UserManagement.Domain.Entities;
-using Vairas.UserManagement.Persistance.DataAccess;
+using Vairas.UserManagement.Persistence.DataAccess;
 
-namespace Vairas.UserManagement.Persistance;
+namespace Vairas.UserManagement.Persistence;
 
 public sealed class ProfileStore(VairasDbContext db) : IProfileStore
 {

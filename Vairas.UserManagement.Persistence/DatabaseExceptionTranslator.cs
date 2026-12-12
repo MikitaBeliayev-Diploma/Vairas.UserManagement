@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Vairas.UserManagement.Business.Exceptions;
 
-namespace Vairas.UserManagement.Persistance;
+namespace Vairas.UserManagement.Persistence;
 
 /// <summary>
 /// Translates provider-specific failures to application exceptions at the persistence boundary, so the API layer never

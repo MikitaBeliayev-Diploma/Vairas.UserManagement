@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Vairas.UserManagement.Domain.Entities;
 
-namespace Vairas.UserManagement.Persistance.DataAccess;
+namespace Vairas.UserManagement.Persistence.DataAccess;
 
 public sealed class VairasDbContext(DbContextOptions<VairasDbContext> options) : DbContext(options)
 {

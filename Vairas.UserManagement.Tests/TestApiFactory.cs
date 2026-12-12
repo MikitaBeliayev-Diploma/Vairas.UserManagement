@@ -10,7 +10,7 @@ using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Vairas.UserManagement.Business.Options;
 using Vairas.UserManagement.Configuration.Options;
-using Vairas.UserManagement.Persistance.DataAccess;
+using Vairas.UserManagement.Persistence.DataAccess;
 
 namespace Vairas.UserManagement.Tests;
 

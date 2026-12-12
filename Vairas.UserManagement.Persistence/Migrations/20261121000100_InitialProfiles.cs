@@ -1,9 +1,9 @@
 using System.Reflection;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
-using Vairas.UserManagement.Persistance.DataAccess;
+using Vairas.UserManagement.Persistence.DataAccess;
 
-namespace Vairas.UserManagement.Persistance.Migrations;
+namespace Vairas.UserManagement.Persistence.Migrations;
 
 [DbContext(typeof(VairasDbContext))]
 [Migration("20261121000100_InitialProfiles")]

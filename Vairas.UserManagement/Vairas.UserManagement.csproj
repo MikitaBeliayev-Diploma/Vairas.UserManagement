@@ -26,7 +26,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Vairas.UserManagement.Business\Vairas.UserManagement.Business.csproj" />
-    <ProjectReference Include="..\Vairas.UserManagement.Persistance\Vairas.UserManagement.Persistance.csproj" />
+    <ProjectReference Include="..\Vairas.UserManagement.Persistence\Vairas.UserManagement.Persistence.csproj" />
   </ItemGroup>
 
 </Project>

@@ -11,7 +11,7 @@ Management owns memberships and invitation authority.
 | `Vairas.UserManagement` | HTTP API: controllers, `Configuration/Configure*`, security, dependency clients, outbox worker |
 | `Vairas.UserManagement.Business` | Application services, validation, dependency contracts |
 | `Vairas.UserManagement.Domain` | Profiles, operation outcomes, outbox records |
-| `Vairas.UserManagement.Persistance` | PostgreSQL mappings, transactions, advisory locks, migrations |
+| `Vairas.UserManagement.Persistence` | PostgreSQL mappings, transactions, advisory locks, migrations |
 | `Vairas.UserManagement.Tests` | NUnit tests with PostgreSQL Testcontainers and loopback HTTP doubles |
 
 ## Dependencies

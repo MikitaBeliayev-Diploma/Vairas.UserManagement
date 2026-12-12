@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Vairas.UserManagement.Domain.Entities;
 
-namespace Vairas.UserManagement.Persistance.DataAccess;
+namespace Vairas.UserManagement.Persistence.DataAccess;
 
 public static partial class ModelConfiguration
 {

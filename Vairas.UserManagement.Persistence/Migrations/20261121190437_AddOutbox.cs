@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Vairas.UserManagement.Persistance.Migrations;
+namespace Vairas.UserManagement.Persistence.Migrations;
 
 public partial class AddOutbox : Migration
 {
