@@ -5,10 +5,10 @@ public static class ConfigureOpenApi
     public static IServiceCollection AddOpenApiDocument(this IServiceCollection services) =>
         services.AddOpenApi(options => options.AddDocumentTransformer<ApiDocumentTransformer>());
 
-    /// <summary>The OpenAPI document is served only by local Development and Testing hosts.</summary>
+    /// <summary>The OpenAPI document is served everywhere except production.</summary>
     public static WebApplication MapOpenApiDocument(this WebApplication app)
     {
-        if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
+        if (!app.Environment.IsProduction())
         {
             app.MapOpenApi();
         }

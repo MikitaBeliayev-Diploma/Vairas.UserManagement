@@ -5,10 +5,14 @@ using Vairas.UserManagement.Domain.Constants;
 using Vairas.UserManagement.Middleware;
 using Vairas.UserManagement.Persistence;
 
+const string ConnectionStringName = "UserManagement";
+
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.AddJsonLogging();
 
-builder.Services.AddBusiness().AddPersistence(builder.Configuration).AddApi(builder.Configuration);
+var connectionString = builder.Configuration.GetConnectionString(ConnectionStringName)
+    ?? throw new InvalidOperationException($"Connection string '{ConnectionStringName}' is not configured.");
+builder.Services.AddBusiness().AddPersistence(connectionString).AddApi(builder.Configuration);
 
 var app = builder.Build();
 
@@ -22,7 +26,7 @@ app.UseStatusCodePages(context =>
     )
 );
 app.UseAuthentication();
-app.Use((http, next) => Vairas.Delegation.ReadPreviewDelegation.EnforceAsync(http, next, "user-management"));
+app.UseMiddleware<ReadPreviewDelegationMiddleware>();
 app.UseAuthorization();
 app.MapControllers();
 app.MapOpenApiDocument();
