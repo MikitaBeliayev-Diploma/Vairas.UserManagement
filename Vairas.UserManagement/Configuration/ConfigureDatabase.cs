@@ -1,6 +1,7 @@
 using Vairas.UserManagement.Business.Interfaces;
 using Vairas.UserManagement.Persistence;
 using Vairas.UserManagement.Persistence.DataAccess;
+using Vairas.UserManagement.Persistence.Repositories;
 
 namespace Vairas.UserManagement.Configuration;
 
@@ -16,8 +17,11 @@ public static class ConfigureDatabase
     {
         var connection = configuration.GetConnectionString("UserManagement") ?? LocalRuntimeConnection;
         services.AddDbContext<VairasDbContext>(options => options.UseVairasPostgres(connection));
-        services.AddScoped<IProfileStore, ProfileStore>();
-        services.AddScoped<IOutboxStore, OutboxStore>();
+        services.AddScoped<IUserProfileRepository, UserProfileRepository>();
+        services.AddScoped<IRoleProfileRepository, RoleProfileRepository>();
+        services.AddScoped<IProfileOperationRepository, ProfileOperationRepository>();
+        services.AddScoped<IOutboxRepository, OutboxRepository>();
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
         return services;
     }
 }

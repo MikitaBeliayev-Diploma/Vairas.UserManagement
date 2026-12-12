@@ -9,7 +9,11 @@ using Vairas.UserManagement.Domain.Entities;
 namespace Vairas.UserManagement.Business.Services;
 
 public sealed partial class ProfilesService(
-    IProfileStore store,
+    IUserProfileRepository users,
+    IRoleProfileRepository roles,
+    IProfileOperationRepository operations,
+    IOutboxRepository outbox,
+    IUnitOfWork unitOfWork,
     IAuthSessionValidator sessions,
     ISchoolAuthorityClient schools,
     ProfileAccessOptions access,
@@ -20,7 +24,7 @@ public sealed partial class ProfilesService(
     public async Task<UserProfileResult> GetMyAsync(ActorContext actor, CancellationToken ct)
     {
         var validUntil = await sessions.ValidateAsync(actor, ct);
-        var user = await store.FindIdentityAsync(actor.IdentityId, ct) ?? throw ServiceErrors.Missing();
+        var user = await users.FindByIdentityIdAsync(actor.IdentityId, ct) ?? throw ServiceErrors.Missing();
         EnsureActive(user);
         var result = new UserProfileResult(
             user.UserId,
@@ -32,9 +36,9 @@ public sealed partial class ProfilesService(
             user.Revision,
             user.CreatedAt,
             user.UpdatedAt,
-            await store.FindRoleIdAsync(ProfileKind.Student, user.UserId, ct),
-            await store.FindRoleIdAsync(ProfileKind.Teacher, user.UserId, ct),
-            await store.FindRoleIdAsync(ProfileKind.Administrator, user.UserId, ct)
+            await roles.FindIdAsync(ProfileKind.Student, user.UserId, ct),
+            await roles.FindIdAsync(ProfileKind.Teacher, user.UserId, ct),
+            await roles.FindIdAsync(ProfileKind.Administrator, user.UserId, ct)
         );
         if (validUntil <= clock.GetUtcNow())
         {
@@ -57,21 +61,21 @@ public sealed partial class ProfilesService(
         return id.HasValue ? new(kind, id.Value, user.UserId, true) : throw ServiceErrors.Missing();
     }
 
-    public Task<UserProfile?> FindUserAsync(Guid userId, CancellationToken ct) => store.FindUserAsync(userId, ct);
+    public Task<UserProfile?> FindUserAsync(Guid userId, CancellationToken ct) => users.FindByIdAsync(userId, ct);
 
     public async Task<RoleProfileResult> FindRoleAsync(ProfileKind kind, Guid profileId, CancellationToken ct) =>
-        await store.FindRoleAsync(kind, profileId, ct) ?? throw ServiceErrors.Missing();
+        await roles.FindAsync(kind, profileId, ct) ?? throw ServiceErrors.Missing();
 
     public async Task<UserRoleProfilesResult> FindRoleProfilesAsync(Guid userId, CancellationToken ct)
     {
-        var user = await store.FindUserAsync(userId, ct) ?? throw ServiceErrors.Missing();
+        var user = await users.FindByIdAsync(userId, ct) ?? throw ServiceErrors.Missing();
         return new(
             user.UserId,
             user.Status,
             user.Revision,
-            await store.FindRoleIdAsync(ProfileKind.Student, userId, ct),
-            await store.FindRoleIdAsync(ProfileKind.Teacher, userId, ct),
-            await store.FindRoleIdAsync(ProfileKind.Administrator, userId, ct)
+            await roles.FindIdAsync(ProfileKind.Student, userId, ct),
+            await roles.FindIdAsync(ProfileKind.Teacher, userId, ct),
+            await roles.FindIdAsync(ProfileKind.Administrator, userId, ct)
         );
     }
 
@@ -88,7 +92,7 @@ public sealed partial class ProfilesService(
             throw ServiceErrors.Invalid();
         }
 
-        return store.FindNamesAsync(ids, ct);
+        return users.FindNamesAsync(ids, ct);
     }
 
     public Task<OperationReceipt> CreateUserAsync(

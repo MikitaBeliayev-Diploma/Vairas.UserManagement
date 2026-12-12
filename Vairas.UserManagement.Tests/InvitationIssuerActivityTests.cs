@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using Vairas.UserManagement.Business.Interfaces;
 using Vairas.UserManagement.Business.Models;
 using Vairas.UserManagement.Domain.Entities;
 
@@ -18,7 +19,7 @@ public sealed class InvitationIssuerActivityTests
 
         Assert.That(Business.ThrowsBusinessAsync(() => f.Execute(command)).HttpStatus(), Is.EqualTo(403));
         Assert.That(f.Store.Operations, Is.Empty);
-        Assert.That(await f.Store.FindRoleIdAsync(Role(kind), f.Store.Users.First().UserId, default), Is.Null);
+        Assert.That(await f.Store.FindIdAsync(Role(kind), f.Store.Users.First().UserId, default), Is.Null);
         Assert.That(f.Store.Commits, Is.Zero);
     }
 
@@ -55,7 +56,7 @@ public sealed class InvitationIssuerActivityTests
         Assert.That(userLocks, Is.EqualTo(userLocks.Order(StringComparer.Ordinal).ToArray()));
         Assert.That(userLocks, Does.Contain($"user:{issuer.UserId:D}"));
         Assert.That(f.Store.Commits, Is.Zero);
-        Assert.That(await f.Store.FindRoleIdAsync(ProfileKind.Teacher, f.Store.Users.First().UserId, default), Is.Null);
+        Assert.That(await f.Store.FindIdAsync(ProfileKind.Teacher, f.Store.Users.First().UserId, default), Is.Null);
     }
 
     [Test]
@@ -65,7 +66,7 @@ public sealed class InvitationIssuerActivityTests
         var issuer = f.AddUser(actor: false);
         f.Schools.Reply = r => r with { IssuerUserId = issuer.UserId };
         var receipt = await f.Execute(command);
-        (await f.Store.FindUserAsync(issuer.UserId, default))!.Status = UserStatus.Inactive;
+        (await ((IUserProfileRepository)f.Store).FindByIdAsync(issuer.UserId, default))!.Status = UserStatus.Inactive;
         Assert.That(await f.Execute(command), Is.EqualTo(receipt));
         Assert.That(f.Store.Operations, Has.Count.EqualTo(1));
         var again = await f.Execute(command with { OperationId = Guid.NewGuid() });

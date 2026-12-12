@@ -4,10 +4,12 @@ using Vairas.UserManagement.Business.Models;
 using Vairas.UserManagement.Domain.Entities;
 using Vairas.UserManagement.Persistence.DataAccess;
 
-namespace Vairas.UserManagement.Persistence;
+namespace Vairas.UserManagement.Persistence.Repositories;
 
-public sealed class OutboxStore(VairasDbContext db, TimeProvider clock) : IOutboxStore
+public sealed class OutboxRepository(VairasDbContext db, TimeProvider clock) : IOutboxRepository
 {
+    public void Add(OutboxMessage message) => db.Outbox.Add(message);
+
     public async Task<OutboxBacklog> GetBacklogAsync(CancellationToken ct) =>
         await db
             .Outbox.Where(x => x.PublishedAt == null)

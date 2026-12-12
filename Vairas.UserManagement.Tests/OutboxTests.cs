@@ -57,7 +57,7 @@ public sealed class OutboxTests
     public async Task WorkerAcknowledgesOnlySuccessfulPublication(bool fail)
     {
         var message = Message;
-        var store = new Mock<IOutboxStore>();
+        var store = new Mock<IOutboxRepository>();
         store.Setup(x => x.ClaimAsync(It.IsAny<TimeSpan>(), It.IsAny<CancellationToken>())).ReturnsAsync(message);
         var publisher = new Mock<IEventPublisher>();
         publisher

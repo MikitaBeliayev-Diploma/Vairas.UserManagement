@@ -41,7 +41,7 @@ public sealed class OutboxWorker(
                 {
                     using var scope = scopes.CreateScope();
                     var state = await scope
-                        .ServiceProvider.GetRequiredService<IOutboxStore>()
+                        .ServiceProvider.GetRequiredService<IOutboxRepository>()
                         .GetBacklogAsync(stoppingToken);
                     Volatile.Write(ref pendingCount, state.Pending);
                     Volatile.Write(
@@ -79,7 +79,7 @@ public sealed class OutboxWorker(
     public async Task<bool> DispatchOnceAsync(CancellationToken ct)
     {
         using var scope = scopes.CreateScope();
-        var store = scope.ServiceProvider.GetRequiredService<IOutboxStore>();
+        var store = scope.ServiceProvider.GetRequiredService<IOutboxRepository>();
         var message = await store.ClaimAsync(TimeSpan.FromMinutes(2), ct);
         if (message is null)
         {

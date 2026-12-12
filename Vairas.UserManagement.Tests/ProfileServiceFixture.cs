@@ -27,7 +27,18 @@ internal sealed class ProfileServiceFixture
     {
         Schools = new(Clock);
         Sessions.ValidUntil = Clock.Now.AddMinutes(5);
-        Service = new(Store, Sessions, Schools, Access, Clock, new ProfileCommandValidator());
+        Service = new(
+            Store,
+            Store,
+            Store,
+            Store,
+            Store,
+            Sessions,
+            Schools,
+            Access,
+            Clock,
+            new ProfileCommandValidator()
+        );
     }
 
     public UserProfile AddUser(bool actor = true, UserStatus status = UserStatus.Active)

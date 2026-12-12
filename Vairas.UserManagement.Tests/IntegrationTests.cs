@@ -7,6 +7,7 @@ using NUnit.Framework;
 using Vairas.UserManagement.Domain.Entities;
 using Vairas.UserManagement.Persistence;
 using Vairas.UserManagement.Persistence.DataAccess;
+using Vairas.UserManagement.Persistence.Repositories;
 
 namespace Vairas.UserManagement.Tests;
 
@@ -468,7 +469,7 @@ public sealed class IntegrationTests
             }
         );
         await db.SaveChangesAsync();
-        var store = new OutboxStore(db, TimeProvider.System);
+        var store = new OutboxRepository(db, TimeProvider.System);
         Assert.That((await store.GetBacklogAsync(default)).Pending, Is.EqualTo(1));
         var first = await store.ClaimAsync(TimeSpan.FromMinutes(1), default);
         await store.FailAsync(id, first!.LeaseId!.Value, TimeSpan.FromMinutes(1), "PUBLISH_FAILED", default);
@@ -632,7 +633,7 @@ public sealed class IntegrationTests
             }
         );
         await db.SaveChangesAsync();
-        var store = new OutboxStore(db, TimeProvider.System);
+        var store = new OutboxRepository(db, TimeProvider.System);
         var first = await store.ClaimAsync(TimeSpan.Zero, default);
         var second = await store.ClaimAsync(TimeSpan.FromMinutes(1), default);
         Assert.That(second!.EventId, Is.EqualTo(id));

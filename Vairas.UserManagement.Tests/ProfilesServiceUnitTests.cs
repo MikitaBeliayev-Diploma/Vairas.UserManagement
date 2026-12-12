@@ -123,7 +123,7 @@ public sealed class ProfilesServiceUnitTests
         var ids = Enum.GetValues<ProfileKind>().ToDictionary(k => k, _ => Guid.NewGuid());
         foreach (var pair in ids)
         {
-            f.Store.AddRole(pair.Key, pair.Value, user.UserId, f.Clock.Now);
+            f.Store.Add(pair.Key, pair.Value, user.UserId, f.Clock.Now);
         }
 
         var result = await f.Service.GetMyAsync(f.Actor, default);
@@ -145,7 +145,7 @@ public sealed class ProfilesServiceUnitTests
         var f = new ProfileServiceFixture();
         var user = f.AddUser();
         var teacher = Guid.NewGuid();
-        f.Store.AddRole(ProfileKind.Teacher, teacher, user.UserId, f.Clock.Now);
+        f.Store.Add(ProfileKind.Teacher, teacher, user.UserId, f.Clock.Now);
         user.Status = UserStatus.Inactive;
         var result = await f.Service.FindRoleProfilesAsync(user.UserId, default);
         Assert.Multiple(() =>

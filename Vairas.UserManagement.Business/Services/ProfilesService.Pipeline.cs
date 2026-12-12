@@ -30,7 +30,7 @@ public sealed partial class ProfilesService
         var authority = await ResolveAuthorityAsync(command, actor, preliminaryActor, ct);
         RefuseAssistantWrites(actor);
 
-        await using var tx = await store.BeginAsync(ct);
+        await using var tx = await unitOfWork.BeginTransactionAsync(ct);
         await LockAsync(command, actor, preliminaryActor, authority, ct);
         var currentActor = await FindPermittedActorAsync(command, actor, ct);
         var instant = EnsureStillValid(validUntil, authority);
@@ -41,8 +41,8 @@ public sealed partial class ProfilesService
             var context = await CreateContextAsync(command, actor, currentActor, authority, instant, ct);
             var outcome = RejectStaleTarget(context) ?? await apply(context, ct);
             operation = CreateOperation(context, fingerprint, outcome);
-            store.Add(operation);
-            await store.SaveAsync(ct);
+            operations.Add(operation);
+            await unitOfWork.SaveChangesAsync(ct);
         }
 
         await tx.CommitAsync(ct);
@@ -56,7 +56,7 @@ public sealed partial class ProfilesService
         CancellationToken ct
     )
     {
-        var profile = await store.FindIdentityAsync(actor.IdentityId, ct);
+        var profile = await users.FindByIdentityIdAsync(actor.IdentityId, ct);
         if (profile is not null)
         {
             EnsureActive(profile);
@@ -92,7 +92,7 @@ public sealed partial class ProfilesService
     /// <summary>The recorded operation with this ID, if any. The same ID with different arguments is a conflict.</summary>
     private async Task<ProfileOperation?> FindRecordedAsync(Guid operationId, string fingerprint, CancellationToken ct)
     {
-        var operation = await store.FindOperationAsync(operationId, ct);
+        var operation = await operations.FindByIdAsync(operationId, ct);
         if (operation is not null && operation.RequestFingerprint != fingerprint)
         {
             throw new ConflictException("IDEMPOTENCY_KEY_REUSED", "The operation ID is already in use.");
@@ -183,7 +183,7 @@ public sealed partial class ProfilesService
         CancellationToken ct
     )
     {
-        await store.LockAsync($"operation:{command.OperationId:D}", ct);
+        await unitOfWork.LockAsync($"operation:{command.OperationId:D}", ct);
         var keys = new List<string> { $"identity:{actor.IdentityId:D}" };
         if (preliminaryActor is not null)
         {
@@ -202,7 +202,7 @@ public sealed partial class ProfilesService
 
         foreach (var key in keys.Distinct().Order(StringComparer.Ordinal))
         {
-            await store.LockAsync(key, ct);
+            await unitOfWork.LockAsync(key, ct);
         }
     }
 
@@ -238,7 +238,7 @@ public sealed partial class ProfilesService
         // PostgreSQL timestamptz stores microseconds. First response and replay must agree exactly.
         var now = instant.AddTicks(-(instant.Ticks % 10));
         var user = command.TargetUserId.HasValue
-            ? await store.FindUserAsync(command.TargetUserId.Value, ct)
+            ? await users.FindByIdAsync(command.TargetUserId.Value, ct)
             : currentActor;
         var userId = user?.UserId
             ?? (command.Kind == ProfileCommandKind.CreateUser ? Guid.NewGuid() : command.TargetUserId!.Value);

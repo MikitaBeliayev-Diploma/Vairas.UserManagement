@@ -4,7 +4,13 @@ using Vairas.UserManagement.Domain.Entities;
 
 namespace Vairas.UserManagement.Tests;
 
-internal sealed class MemoryProfileStore : IProfileStore
+/// <summary>In-memory stand-in for the repositories and the unit of work, with transactional copy-on-begin.</summary>
+internal sealed class MemoryProfileStore
+    : IUserProfileRepository,
+        IRoleProfileRepository,
+        IProfileOperationRepository,
+        IOutboxRepository,
+        IUnitOfWork
 {
     private sealed class State
     {
@@ -77,7 +83,7 @@ internal sealed class MemoryProfileStore : IProfileStore
     public Action? OnBegin;
     public readonly List<string> Locks = [];
 
-    public Task<IProfileTransaction> BeginAsync(CancellationToken ct)
+    public Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken ct)
     {
         if (pending is not null)
         {
@@ -86,7 +92,7 @@ internal sealed class MemoryProfileStore : IProfileStore
 
         OnBegin?.Invoke();
         pending = committed.Clone();
-        return Task.FromResult<IProfileTransaction>(new Transaction(this));
+        return Task.FromResult<IUnitOfWorkTransaction>(new Transaction(this));
     }
 
     public Task LockAsync(string key, CancellationToken ct)
@@ -95,16 +101,16 @@ internal sealed class MemoryProfileStore : IProfileStore
         return Task.CompletedTask;
     }
 
-    public Task<UserProfile?> FindUserAsync(Guid id, CancellationToken ct) =>
+    Task<UserProfile?> IUserProfileRepository.FindByIdAsync(Guid id, CancellationToken ct) =>
         Task.FromResult(Current.Users.GetValueOrDefault(id));
 
-    public Task<UserProfile?> FindIdentityAsync(Guid identityId, CancellationToken ct) =>
+    public Task<UserProfile?> FindByIdentityIdAsync(Guid identityId, CancellationToken ct) =>
         Task.FromResult(Current.Users.Values.SingleOrDefault(x => x.IdentityId == identityId));
 
-    public Task<Guid?> FindRoleIdAsync(ProfileKind kind, Guid userId, CancellationToken ct) =>
+    public Task<Guid?> FindIdAsync(ProfileKind kind, Guid userId, CancellationToken ct) =>
         Task.FromResult(Current.Roles.TryGetValue((kind, userId), out var id) ? (Guid?)id : null);
 
-    public Task<RoleProfileResult?> FindRoleAsync(ProfileKind kind, Guid profileId, CancellationToken ct)
+    public Task<RoleProfileResult?> FindAsync(ProfileKind kind, Guid profileId, CancellationToken ct)
     {
         var role = Current.Roles.SingleOrDefault(x => x.Key.Kind == kind && x.Value == profileId);
         return Task.FromResult(
@@ -119,24 +125,41 @@ internal sealed class MemoryProfileStore : IProfileStore
         );
     }
 
-    public Task<ProfileOperation?> FindOperationAsync(Guid id, CancellationToken ct) =>
+    Task<ProfileOperation?> IProfileOperationRepository.FindByIdAsync(Guid id, CancellationToken ct) =>
         Task.FromResult(Current.Operations.GetValueOrDefault(id));
 
     public void Add(UserProfile profile) => Current.Users.Add(profile.UserId, profile);
 
     public void Update(UserProfile profile) => Current.Users[profile.UserId] = profile;
 
-    public void AddRole(ProfileKind kind, Guid id, Guid userId, DateTimeOffset now) =>
+    public void Add(ProfileKind kind, Guid id, Guid userId, DateTimeOffset now) =>
         Current.Roles.Add((kind, userId), id);
 
     public void Add(ProfileOperation operation) => Current.Operations.Add(operation.OperationId, operation);
 
     public void Add(OutboxMessage message) => Current.Outbox.Add(message);
 
-    public Task SaveAsync(CancellationToken ct) =>
+    public Task SaveChangesAsync(CancellationToken ct) =>
         SaveError is null ? Task.CompletedTask : Task.FromException(SaveError);
 
-    private sealed class Transaction(MemoryProfileStore store) : IProfileTransaction
+    // The outbox worker's side of the repository is exercised against PostgreSQL, not this fake.
+    Task<OutboxBacklog> IOutboxRepository.GetBacklogAsync(CancellationToken ct) => throw new NotSupportedException();
+
+    Task<OutboxMessage?> IOutboxRepository.ClaimAsync(TimeSpan lease, CancellationToken ct) =>
+        throw new NotSupportedException();
+
+    Task IOutboxRepository.CompleteAsync(Guid eventId, Guid leaseId, CancellationToken ct) =>
+        throw new NotSupportedException();
+
+    Task IOutboxRepository.FailAsync(
+        Guid eventId,
+        Guid leaseId,
+        TimeSpan delay,
+        string errorCode,
+        CancellationToken ct
+    ) => throw new NotSupportedException();
+
+    private sealed class Transaction(MemoryProfileStore store) : IUnitOfWorkTransaction
     {
         public Task CommitAsync(CancellationToken ct)
         {

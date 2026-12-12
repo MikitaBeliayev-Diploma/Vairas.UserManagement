@@ -18,7 +18,7 @@ public sealed partial class ProfilesService
         }
 
         var command = context.Command;
-        store.Add(
+        users.Add(
             new UserProfile
             {
                 UserId = context.UserId,
@@ -44,7 +44,7 @@ public sealed partial class ProfilesService
         user.PhoneNumber = command.PhoneNumber;
         user.UpdatedAt = context.Now;
         user.Revision++;
-        store.Update(user);
+        users.Update(user);
         return Task.FromResult(Applied(context, user.Revision));
     }
 
@@ -59,7 +59,7 @@ public sealed partial class ProfilesService
         user.Status = UserStatus.Inactive;
         user.Revision++;
         user.UpdatedAt = context.Now;
-        store.Update(user);
+        users.Update(user);
         AddUserDeactivatedEvent(context, user.Revision);
         return Task.FromResult(Applied(context, user.Revision));
     }
@@ -79,7 +79,7 @@ public sealed partial class ProfilesService
             _ => ProfileKind.Administrator,
         };
         var targetKind = $"{kind}Profile";
-        var existingId = await store.FindRoleIdAsync(kind, context.UserId, ct);
+        var existingId = await roles.FindIdAsync(kind, context.UserId, ct);
         if (existingId.HasValue)
         {
             return new(OperationOutcome.Applied, "ALREADY_EXISTS", targetKind, existingId.Value, null);
@@ -87,7 +87,7 @@ public sealed partial class ProfilesService
 
         await EnsureIssuerActiveAsync(context.Authority, ct);
         var profileId = Guid.NewGuid();
-        store.AddRole(kind, profileId, context.UserId, context.Now);
+        roles.Add(kind, profileId, context.UserId, context.Now);
         return new(OperationOutcome.Applied, "APPLIED", targetKind, profileId, null);
     }
 
@@ -104,7 +104,7 @@ public sealed partial class ProfilesService
 
         var issuer =
             authority.School.IssuerUserId is Guid issuerId && issuerId != Guid.Empty
-                ? await store.FindUserAsync(issuerId, ct)
+                ? await users.FindByIdAsync(issuerId, ct)
                 : null;
         if (issuer is null)
         {
@@ -147,7 +147,7 @@ public sealed partial class ProfilesService
             },
             new JsonSerializerOptions { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull }
         );
-        store.Add(
+        outbox.Add(
             new OutboxMessage
             {
                 EventId = eventId,

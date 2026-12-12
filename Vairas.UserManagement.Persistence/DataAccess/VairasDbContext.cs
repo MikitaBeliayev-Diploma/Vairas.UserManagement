@@ -12,5 +12,9 @@ public sealed class VairasDbContext(DbContextOptions<VairasDbContext> options) :
     public DbSet<ProfileOperation> Operations => Set<ProfileOperation>();
     public DbSet<OutboxMessage> Outbox => Set<OutboxMessage>();
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder) => ModelConfiguration.Configure(modelBuilder);
+    protected override void OnModelCreating(ModelBuilder modelBuilder) =>
+        modelBuilder
+            .HasPostgresEnums()
+            .ApplyConfigurationsFromAssembly(typeof(VairasDbContext).Assembly)
+            .UseSnakeCaseColumnsAndAssignedIdentifiers();
 }
