@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Vairas.UserManagement.Domain.Entities;
+using Vairas.UserManagement.Domain.Metadata;
 
 namespace Vairas.UserManagement.Persistence.Configurations;
 
@@ -8,7 +9,7 @@ public sealed class UserProfileConfiguration : IEntityTypeConfiguration<UserProf
 {
     public void Configure(EntityTypeBuilder<UserProfile> builder)
     {
-        builder.ToTable("user_profile", table =>
+        builder.ToTable(UserProfileMetadata.TableName, table =>
         {
             table.HasCheckConstraint(
                 "um_nonblank_name",
@@ -18,12 +19,12 @@ public sealed class UserProfileConfiguration : IEntityTypeConfiguration<UserProf
             table.HasCheckConstraint("um_nonblank_phone", "phone_number IS NULL OR length(trim(phone_number)) > 0");
             table.HasCheckConstraint("um_profile_revision_time", "revision > 0 AND updated_at >= created_at");
         });
-        builder.HasKey(x => x.UserId).HasName("user_profile_pkey");
-        builder.HasIndex(x => x.IdentityId).IsUnique().HasDatabaseName("user_profile_identity_id_key");
-        builder.Property(x => x.FirstName).HasMaxLength(100);
-        builder.Property(x => x.LastName).HasMaxLength(100);
-        builder.Property(x => x.EmailAddress).HasMaxLength(254);
-        builder.Property(x => x.PhoneNumber).HasMaxLength(32);
+        builder.HasKey(x => x.UserId).HasName(UserProfileMetadata.PrimaryKeyName);
+        builder.HasIndex(x => x.IdentityId).IsUnique().HasDatabaseName(UserProfileMetadata.IdentityIdUniqueConstraint);
+        builder.Property(x => x.FirstName).HasMaxLength(UserProfileMetadata.FirstNameMaxLength);
+        builder.Property(x => x.LastName).HasMaxLength(UserProfileMetadata.LastNameMaxLength);
+        builder.Property(x => x.EmailAddress).HasMaxLength(UserProfileMetadata.EmailAddressMaxLength);
+        builder.Property(x => x.PhoneNumber).HasMaxLength(UserProfileMetadata.PhoneNumberMaxLength);
         builder.Property(x => x.Revision).IsConcurrencyToken().HasDefaultValue(1L);
         builder.Property(x => x.Status).HasDefaultValue(UserStatus.Active);
     }

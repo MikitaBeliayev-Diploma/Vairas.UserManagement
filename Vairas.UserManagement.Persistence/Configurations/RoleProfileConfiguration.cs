@@ -5,19 +5,27 @@ using Vairas.UserManagement.Domain.Entities;
 namespace Vairas.UserManagement.Persistence.Configurations;
 
 /// <summary>Shared mapping of the three role profiles: one row per user, bound to the user profile.</summary>
-public abstract class RoleProfileConfiguration<TRole>(string table, string key) : IEntityTypeConfiguration<TRole>
+public abstract class RoleProfileConfiguration<TRole>(
+    string tableName,
+    string keyProperty,
+    string primaryKeyName,
+    string userIdUniqueConstraint,
+    string userIdForeignKeyName
+) : IEntityTypeConfiguration<TRole>
     where TRole : class
 {
+    private const string UserIdProperty = "UserId";
+
     public void Configure(EntityTypeBuilder<TRole> builder)
     {
-        builder.ToTable(table);
-        builder.HasKey(key).HasName(table + "_pkey");
-        builder.HasIndex("UserId").IsUnique().HasDatabaseName(table + "_user_id_key");
+        builder.ToTable(tableName);
+        builder.HasKey(keyProperty).HasName(primaryKeyName);
+        builder.HasIndex(UserIdProperty).IsUnique().HasDatabaseName(userIdUniqueConstraint);
         builder
             .HasOne<UserProfile>()
             .WithOne()
-            .HasForeignKey<TRole>("UserId")
+            .HasForeignKey<TRole>(UserIdProperty)
             .OnDelete(DeleteBehavior.Restrict)
-            .HasConstraintName(table + "_user_id_fkey");
+            .HasConstraintName(userIdForeignKeyName);
     }
 }

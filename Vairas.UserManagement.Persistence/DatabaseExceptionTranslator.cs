@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Vairas.UserManagement.Domain.Constants;
 using Vairas.UserManagement.Domain.Exceptions;
+using Vairas.UserManagement.Domain.Metadata;
 
 namespace Vairas.UserManagement.Persistence;
 
@@ -20,10 +21,10 @@ public static class DatabaseExceptionTranslator
     // Only demonstrated schema constraints represent expected operation conflicts. Unknown uniqueness is an integrity defect.
     private static readonly HashSet<string> UniqueConflicts = new(StringComparer.Ordinal)
     {
-        "user_profile_identity_id_key",
-        "student_profile_user_id_key",
-        "teacher_profile_user_id_key",
-        "administrator_profile_user_id_key",
+        UserProfileMetadata.IdentityIdUniqueConstraint,
+        StudentProfileMetadata.UserIdUniqueConstraint,
+        TeacherProfileMetadata.UserIdUniqueConstraint,
+        AdministratorProfileMetadata.UserIdUniqueConstraint,
     };
     private static readonly HashSet<string> ExclusionConflicts = new(StringComparer.Ordinal) { };
 

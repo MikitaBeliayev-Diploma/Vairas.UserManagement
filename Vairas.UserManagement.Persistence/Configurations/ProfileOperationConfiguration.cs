@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Vairas.UserManagement.Domain.Entities;
+using Vairas.UserManagement.Domain.Metadata;
 
 namespace Vairas.UserManagement.Persistence.Configurations;
 
@@ -8,7 +9,7 @@ public sealed class ProfileOperationConfiguration : IEntityTypeConfiguration<Pro
 {
     public void Configure(EntityTypeBuilder<ProfileOperation> builder)
     {
-        builder.ToTable("profile_operation", table =>
+        builder.ToTable(ProfileOperationMetadata.TableName, table =>
         {
             table.HasCheckConstraint(
                 "um_accountable_actor",
@@ -26,18 +27,18 @@ public sealed class ProfileOperationConfiguration : IEntityTypeConfiguration<Pro
                 "channel <> 'MCP' OR outcome <> 'Applied' OR confirmation_id IS NOT NULL"
             );
         });
-        builder.HasKey(x => x.OperationId).HasName("profile_operation_pkey");
+        builder.HasKey(x => x.OperationId).HasName(ProfileOperationMetadata.PrimaryKeyName);
         builder.HasIndex(x => new
         {
             x.TargetKind,
             x.TargetId,
             x.RecordedAt,
         });
-        builder.Property(x => x.ActorService).HasMaxLength(120);
-        builder.Property(x => x.AuthorityBasis).HasMaxLength(250);
-        builder.Property(x => x.CommandName).HasMaxLength(80);
-        builder.Property(x => x.TargetKind).HasMaxLength(80);
-        builder.Property(x => x.RequestFingerprint).HasMaxLength(64);
-        builder.Property(x => x.OutcomeCode).HasMaxLength(80);
+        builder.Property(x => x.ActorService).HasMaxLength(ProfileOperationMetadata.ActorServiceMaxLength);
+        builder.Property(x => x.AuthorityBasis).HasMaxLength(ProfileOperationMetadata.AuthorityBasisMaxLength);
+        builder.Property(x => x.CommandName).HasMaxLength(ProfileOperationMetadata.CommandNameMaxLength);
+        builder.Property(x => x.TargetKind).HasMaxLength(ProfileOperationMetadata.TargetKindMaxLength);
+        builder.Property(x => x.RequestFingerprint).HasMaxLength(ProfileOperationMetadata.RequestFingerprintLength);
+        builder.Property(x => x.OutcomeCode).HasMaxLength(ProfileOperationMetadata.OutcomeCodeMaxLength);
     }
 }

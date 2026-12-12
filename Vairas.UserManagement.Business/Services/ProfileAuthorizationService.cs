@@ -5,6 +5,7 @@ using Vairas.UserManagement.Business.Requests;
 using Vairas.UserManagement.Domain.Constants;
 using Vairas.UserManagement.Domain.Entities;
 using Vairas.UserManagement.Domain.Exceptions;
+using Vairas.UserManagement.Domain.Metadata;
 
 namespace Vairas.UserManagement.Business.Services;
 
@@ -16,8 +17,6 @@ public sealed class ProfileAuthorizationService(
     TimeProvider clock
 ) : IProfileAuthorizationService
 {
-    private const int MaxAuthorityBasisLength = 250;
-
     public Task<DateTimeOffset> ValidateSessionAsync(ActorContext actor, CancellationToken ct) =>
         sessions.ValidateAsync(actor, ct);
 
@@ -185,7 +184,7 @@ public sealed class ProfileAuthorizationService(
             || authority.Role != request.Role
             || authority.Bootstrap != request.Bootstrap
             || string.IsNullOrWhiteSpace(authority.AuthorityBasis)
-            || authority.AuthorityBasis.Length > MaxAuthorityBasisLength
+            || authority.AuthorityBasis.Length > ProfileOperationMetadata.AuthorityBasisMaxLength
         )
         {
             throw new ForbiddenException(ErrorCodes.AccessDenied, ErrorMessages.AccessDenied);
