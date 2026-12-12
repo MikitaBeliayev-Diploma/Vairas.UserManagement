@@ -283,12 +283,12 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/PersonName'
+                  $ref: '#/components/schemas/PersonNameResponse'
             text/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/PersonName'
+                  $ref: '#/components/schemas/PersonNameResponse'
         '400':
           description: Invalid JSON, required properties or command arguments (VALIDATION_FAILED).
           content:
@@ -356,10 +356,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserRoleProfilesResult'
+                $ref: '#/components/schemas/UserRoleProfilesResponse'
             text/json:
               schema:
-                $ref: '#/components/schemas/UserRoleProfilesResult'
+                $ref: '#/components/schemas/UserRoleProfilesResponse'
         '401':
           description: Workload authentication required (AUTHENTICATION_REQUIRED).
           content:
@@ -418,10 +418,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/RoleProfileResult'
+                $ref: '#/components/schemas/RoleProfileResponse'
             text/json:
               schema:
-                $ref: '#/components/schemas/RoleProfileResult'
+                $ref: '#/components/schemas/RoleProfileResponse'
         '401':
           description: Workload authentication required (AUTHENTICATION_REQUIRED).
           content:
@@ -492,10 +492,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OperationReceipt'
+                $ref: '#/components/schemas/OperationReceiptResponse'
             text/json:
               schema:
-                $ref: '#/components/schemas/OperationReceipt'
+                $ref: '#/components/schemas/OperationReceiptResponse'
         '400':
           description: Invalid JSON, required properties or command arguments (VALIDATION_FAILED).
           content:
@@ -587,19 +587,19 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OperationReceipt'
+                $ref: '#/components/schemas/OperationReceiptResponse'
             text/json:
               schema:
-                $ref: '#/components/schemas/OperationReceipt'
+                $ref: '#/components/schemas/OperationReceiptResponse'
         '201':
           description: Administrator profile created; operation receipt and Location header.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OperationReceipt'
+                $ref: '#/components/schemas/OperationReceiptResponse'
             text/json:
               schema:
-                $ref: '#/components/schemas/OperationReceipt'
+                $ref: '#/components/schemas/OperationReceiptResponse'
         '400':
           description: Invalid JSON, required properties or command arguments (VALIDATION_FAILED).
           content:
@@ -729,10 +729,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserProfileResult'
+                $ref: '#/components/schemas/UserProfileResponse'
             text/json:
               schema:
-                $ref: '#/components/schemas/UserProfileResult'
+                $ref: '#/components/schemas/UserProfileResponse'
         '401':
           description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY,
             SESSION_INVALID).
@@ -796,10 +796,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OperationReceipt'
+                $ref: '#/components/schemas/OperationReceiptResponse'
             text/json:
               schema:
-                $ref: '#/components/schemas/OperationReceipt'
+                $ref: '#/components/schemas/OperationReceiptResponse'
         '400':
           description: Invalid JSON, required properties or command arguments (VALIDATION_FAILED).
           content:
@@ -876,10 +876,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OperationReceipt'
+                $ref: '#/components/schemas/OperationReceiptResponse'
             text/json:
               schema:
-                $ref: '#/components/schemas/OperationReceipt'
+                $ref: '#/components/schemas/OperationReceiptResponse'
         '400':
           description: Invalid JSON, required properties or command arguments (VALIDATION_FAILED).
           content:
@@ -945,10 +945,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/RoleProfileResult'
+                $ref: '#/components/schemas/RoleProfileResponse'
             text/json:
               schema:
-                $ref: '#/components/schemas/RoleProfileResult'
+                $ref: '#/components/schemas/RoleProfileResponse'
         '401':
           description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY,
             SESSION_INVALID).
@@ -1017,19 +1017,19 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OperationReceipt'
+                $ref: '#/components/schemas/OperationReceiptResponse'
             text/json:
               schema:
-                $ref: '#/components/schemas/OperationReceipt'
+                $ref: '#/components/schemas/OperationReceiptResponse'
         '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OperationReceipt'
+                $ref: '#/components/schemas/OperationReceiptResponse'
             text/json:
               schema:
-                $ref: '#/components/schemas/OperationReceipt'
+                $ref: '#/components/schemas/OperationReceiptResponse'
         '400':
           description: Invalid JSON, required properties or command arguments (VALIDATION_FAILED).
           content:
@@ -1218,7 +1218,7 @@ components:
       enum:
       - Applied
       - Rejected
-    OperationReceipt:
+    OperationReceiptResponse:
       required:
       - operationId
       - outcome
@@ -1251,7 +1251,8 @@ components:
         recordedAt:
           type: string
           format: date-time
-    PersonName:
+      description: Stable command result; the current resource is fetched separately.
+    PersonNameResponse:
       required:
       - userId
       - firstName
@@ -1277,6 +1278,7 @@ components:
           - 'null'
           - string
           format: uuid
+      description: Display name of a user with the role identifiers other services refer to. No contacts or credentials.
     ProfileKind:
       enum:
       - Student
@@ -1310,7 +1312,7 @@ components:
           - string
           format: int64
       description: Personal information for creating or replacing the authenticated profile.
-    RoleProfileResult:
+    RoleProfileResponse:
       required:
       - kind
       - profileId
@@ -1328,6 +1330,7 @@ components:
           format: uuid
         active:
           type: boolean
+      description: Minimal role profile binding; existence does not grant school permissions.
     RoleRequest:
       type: object
       properties:
@@ -1366,7 +1369,8 @@ components:
           items:
             type: string
             format: uuid
-    UserProfileResult:
+      description: Users whose display names are requested; 1 to 500 distinct identifiers.
+    UserProfileResponse:
       required:
       - userId
       - firstName
@@ -1426,7 +1430,8 @@ components:
           - 'null'
           - string
           format: uuid
-    UserRoleProfilesResult:
+      description: The authenticated user's global business profile.
+    UserRoleProfilesResponse:
       required:
       - userId
       - status
@@ -1462,6 +1467,8 @@ components:
           - 'null'
           - string
           format: uuid
+      description: Role identifiers bound to one global user, used by consumers reconciling a deactivation; no contact
+        data.
     UserStatus:
       enum:
       - Active
