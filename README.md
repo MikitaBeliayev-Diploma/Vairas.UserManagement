@@ -8,11 +8,15 @@ Management owns memberships and invitation authority.
 
 | Project | Responsibility |
 |---|---|
-| `Vairas.UserManagement` | HTTP API: controllers, `Configuration/Configure*`, security, dependency clients, outbox worker |
-| `Vairas.UserManagement.Business` | Application services, validation, dependency contracts |
-| `Vairas.UserManagement.Domain` | Profiles, operation outcomes, outbox records |
-| `Vairas.UserManagement.Persistence` | PostgreSQL mappings, transactions, advisory locks, migrations |
+| `Vairas.UserManagement` | HTTP API: `Controllers/`, `Requests/`, `Responses/`, `Mappings/`, `Configuration/Configure*`, security, dependency clients, outbox worker |
+| `Vairas.UserManagement.Business` | `Services/` (`UserProfileService`, `ProfileAuthorizationService`), `Commands/`, `Dtos/`, validation, interfaces of repositories and dependencies |
+| `Vairas.UserManagement.Domain` | Profiles with their behaviour, operation outcomes, outbox records |
+| `Vairas.UserManagement.Persistence` | `Repositories/`, `UnitOfWork` (transactions, advisory locks), `Configurations/` (EF Core mappings), migrations |
 | `Vairas.UserManagement.Tests` | NUnit tests with PostgreSQL Testcontainers and loopback HTTP doubles |
+
+Each layer registers its own services in `DependencyInjection.cs` (`AddBusiness`, `AddPersistence`, `AddApi`). Data
+crosses layers as `Request` → command → entity and back as entity → `Dto` → `Response`. The rules are described in
+`../../Documentation/Backend/CONVENTIONS.md`; this service is their reference implementation.
 
 ## Dependencies
 
