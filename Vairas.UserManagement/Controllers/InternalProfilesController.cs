@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Vairas.UserManagement.Business;
 using Vairas.UserManagement.Business.Interfaces;
+using Vairas.UserManagement.Domain.Constants;
+using Vairas.UserManagement.Domain.Exceptions;
 using Vairas.UserManagement.Mappings;
 using Vairas.UserManagement.Requests;
 using Vairas.UserManagement.Responses;
@@ -18,7 +19,8 @@ public sealed class InternalProfilesController(IUserProfileService profiles, IAc
     [Authorize(Policy = AuthorizationPolicies.StatusRead)]
     public async Task<ActionResult<UserStatusResponse>> Status(Guid userId, CancellationToken ct)
     {
-        var user = await profiles.FindUserAsync(userId, ct) ?? throw BusinessErrors.Missing();
+        var user = await profiles.FindUserAsync(userId, ct)
+            ?? throw new NotFoundException(ErrorCodes.NotFound, ErrorMessages.NotFound);
         return Ok(user.ToStatusResponse());
     }
 
@@ -27,7 +29,8 @@ public sealed class InternalProfilesController(IUserProfileService profiles, IAc
     [Authorize(Policy = AuthorizationPolicies.ContactRead)]
     public async Task<ActionResult<UserContactResponse>> Contact(Guid userId, CancellationToken ct)
     {
-        var user = await profiles.FindUserAsync(userId, ct) ?? throw BusinessErrors.Missing();
+        var user = await profiles.FindUserAsync(userId, ct)
+            ?? throw new NotFoundException(ErrorCodes.NotFound, ErrorMessages.NotFound);
         return Ok(user.ToContactResponse());
     }
 

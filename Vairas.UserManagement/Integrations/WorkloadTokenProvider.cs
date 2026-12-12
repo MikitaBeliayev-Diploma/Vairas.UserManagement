@@ -1,8 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
-using Vairas.UserManagement.Business;
 using Vairas.UserManagement.Configuration.Options;
+using Vairas.UserManagement.Domain.Constants;
+using Vairas.UserManagement.Domain.Exceptions;
 
 namespace Vairas.UserManagement.Integrations;
 
@@ -29,7 +30,10 @@ public sealed class WorkloadTokenProvider(
             var settings = options.Value;
             if (string.IsNullOrWhiteSpace(settings.ClientSecret))
             {
-                throw BusinessErrors.Dependency();
+                throw new ServiceUnavailableException(
+                    ErrorCodes.DependencyUnavailable,
+                    ErrorMessages.DependencyUnavailable
+                );
             }
 
             using var request = new HttpRequestMessage(HttpMethod.Post, settings.TokenEndpoint)
@@ -47,7 +51,10 @@ public sealed class WorkloadTokenProvider(
             using var response = await factory.CreateClient("dependencies").SendAsync(request, ct);
             if (!response.IsSuccessStatusCode)
             {
-                throw BusinessErrors.Dependency();
+                throw new ServiceUnavailableException(
+                    ErrorCodes.DependencyUnavailable,
+                    ErrorMessages.DependencyUnavailable
+                );
             }
 
             var result = await response.Content.ReadFromJsonAsync<TokenResponse>(ct);
@@ -58,7 +65,10 @@ public sealed class WorkloadTokenProvider(
                 || !string.Equals(result.TokenType, "Bearer", StringComparison.OrdinalIgnoreCase)
             )
             {
-                throw BusinessErrors.Dependency();
+                throw new ServiceUnavailableException(
+                    ErrorCodes.DependencyUnavailable,
+                    ErrorMessages.DependencyUnavailable
+                );
             }
 
             token = result.AccessToken;
@@ -70,7 +80,10 @@ public sealed class WorkloadTokenProvider(
                 || ex is OperationCanceledException && !ct.IsCancellationRequested
             )
         {
-            throw BusinessErrors.Dependency();
+            throw new ServiceUnavailableException(
+                ErrorCodes.DependencyUnavailable,
+                ErrorMessages.DependencyUnavailable
+            );
         }
         finally
         {

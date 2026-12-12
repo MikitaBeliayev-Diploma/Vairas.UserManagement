@@ -1,8 +1,8 @@
-namespace Vairas.UserManagement.Business.Exceptions;
+namespace Vairas.UserManagement.Domain.Exceptions;
 
 /// <summary>The resource does not exist or is outside the caller's scope.</summary>
 public sealed class NotFoundException(
     string code,
-    string message = BusinessException.DefaultMessage,
+    string message = VairasBaseException.DefaultMessage,
     Exception? innerException = null
-) : BusinessException(code, message, innerException);
+) : VairasBaseException(code, message, innerException);

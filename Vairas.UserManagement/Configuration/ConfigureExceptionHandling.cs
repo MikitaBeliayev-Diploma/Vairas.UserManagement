@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Vairas.UserManagement.Domain.Constants;
 using Vairas.UserManagement.Middleware;
 
 namespace Vairas.UserManagement.Configuration;
@@ -16,7 +17,7 @@ public static class ConfigureExceptionHandling
                     Title = "The request is invalid.",
                     Instance = context.HttpContext.Request.Path,
                 };
-                problem.Extensions["code"] = "VALIDATION_FAILED";
+                problem.Extensions["code"] = ErrorCodes.ValidationFailed;
                 problem.Extensions["correlationId"] = CorrelationMiddleware.GetId(context.HttpContext);
                 return new BadRequestObjectResult(problem);
             }

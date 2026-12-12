@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Vairas.UserManagement.Configuration.Options;
+using Vairas.UserManagement.Domain.Constants;
 using Vairas.UserManagement.Middleware;
 
 namespace Vairas.UserManagement.Configuration;
@@ -76,9 +77,14 @@ public static class ConfigureAuthentication
                 context.HandleResponse();
                 context.Response.StatusCode = 401;
                 context.Response.Headers.WWWAuthenticate = "Bearer";
-                await context.HttpContext.WriteProblemAsync(401, "AUTHENTICATION_REQUIRED", "Authentication required.");
+                await context.HttpContext.WriteProblemAsync(
+                    401,
+                    ErrorCodes.AuthenticationRequired,
+                    "Authentication required."
+                );
             },
-            OnForbidden = context => context.HttpContext.WriteProblemAsync(403, "ACCESS_DENIED", "Access denied."),
+            OnForbidden = context =>
+                context.HttpContext.WriteProblemAsync(403, ErrorCodes.AccessDenied, "Access denied."),
         };
     }
 }

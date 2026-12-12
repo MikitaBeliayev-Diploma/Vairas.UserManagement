@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Vairas.UserManagement.Business;
 using Vairas.UserManagement.Business.Interfaces;
+using Vairas.UserManagement.Domain.Constants;
+using Vairas.UserManagement.Domain.Exceptions;
 using Vairas.UserManagement.Mappings;
 using Vairas.UserManagement.Requests;
 using Vairas.UserManagement.Responses;
@@ -20,12 +21,12 @@ public sealed class AssistantActorController(IUserProfileService profiles) : Bas
             is not ("school-management" or "scheduling" or "learning-tracking" or "vehicle-management")
         )
         {
-            throw BusinessErrors.Forbidden();
+            throw new ForbiddenException(ErrorCodes.AccessDenied, ErrorMessages.AccessDenied);
         }
 
         if (request.IdentityId == Guid.Empty || request.SessionId == Guid.Empty)
         {
-            throw BusinessErrors.Forbidden();
+            throw new ForbiddenException(ErrorCodes.AccessDenied, ErrorMessages.AccessDenied);
         }
 
         var actor = request.ToActorContext(HttpContext.TraceIdentifier);

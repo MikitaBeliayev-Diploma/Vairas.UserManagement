@@ -1,10 +1,10 @@
 using System.Diagnostics;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
-using Vairas.UserManagement.Business;
-using Vairas.UserManagement.Business.Exceptions;
 using Vairas.UserManagement.Business.Models;
+using Vairas.UserManagement.Domain.Constants;
 using Vairas.UserManagement.Domain.Entities;
+using Vairas.UserManagement.Domain.Exceptions;
 using Vairas.UserManagement.Middleware;
 
 namespace Vairas.UserManagement.Security;
@@ -23,7 +23,7 @@ public sealed class ActorContextFactory : IActorContextFactory
             || sessionId == Guid.Empty
         )
         {
-            throw new UnauthorizedException("INVALID_IDENTITY", "A valid user token with a session is required.");
+            throw new UnauthorizedException(ErrorCodes.InvalidIdentity, ErrorMessages.InvalidIdentity);
         }
 
         var channel = OperationChannel.Web;
@@ -33,10 +33,11 @@ public sealed class ActorContextFactory : IActorContextFactory
             var service = await http.AuthenticateAsync("Workload");
             if (!service.Succeeded)
             {
-                throw BusinessErrors.Forbidden();
+                throw new ForbiddenException(ErrorCodes.AccessDenied, ErrorMessages.AccessDenied);
             }
 
-            workload = service.Principal!.FindFirstValue("sub") ?? throw BusinessErrors.Forbidden();
+            workload = service.Principal!.FindFirstValue("sub")
+                ?? throw new ForbiddenException(ErrorCodes.AccessDenied, ErrorMessages.AccessDenied);
             channel = OperationChannel.Internal;
         }
         return new(identityId, sessionId, workload, channel, CorrelationMiddleware.GetId(http), Activity.Current?.Id);

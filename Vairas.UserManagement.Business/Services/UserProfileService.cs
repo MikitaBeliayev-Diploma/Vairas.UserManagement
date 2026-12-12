@@ -6,7 +6,9 @@ using Vairas.UserManagement.Business.Events;
 using Vairas.UserManagement.Business.Interfaces;
 using Vairas.UserManagement.Business.Mappings;
 using Vairas.UserManagement.Business.Models;
+using Vairas.UserManagement.Domain.Constants;
 using Vairas.UserManagement.Domain.Entities;
+using Vairas.UserManagement.Domain.Exceptions;
 
 namespace Vairas.UserManagement.Business.Services;
 
@@ -32,7 +34,8 @@ public sealed class UserProfileService(
     public async Task<UserProfileDto> GetMyAsync(ActorContext actor, CancellationToken ct)
     {
         var sessionValidUntil = await authorization.ValidateSessionAsync(actor, ct);
-        var user = await users.FindByIdentityIdAsync(actor.IdentityId, ct) ?? throw BusinessErrors.Missing();
+        var user = await users.FindByIdentityIdAsync(actor.IdentityId, ct)
+            ?? throw new NotFoundException(ErrorCodes.NotFound, ErrorMessages.NotFound);
         authorization.EnsureActive(user);
         var result = user.ToProfileDto(
             await roles.FindIdAsync(ProfileKind.Student, user.UserId, ct),
@@ -51,20 +54,24 @@ public sealed class UserProfileService(
             ProfileKind.Student => user.StudentId,
             ProfileKind.Teacher => user.TeacherId,
             ProfileKind.Administrator => user.AdministratorId,
-            _ => throw BusinessErrors.Missing(),
+            _ => throw new NotFoundException(ErrorCodes.NotFound, ErrorMessages.NotFound),
         };
-        return id.HasValue ? new(kind, id.Value, user.UserId, true) : throw BusinessErrors.Missing();
+        return id.HasValue
+            ? new(kind, id.Value, user.UserId, true)
+            : throw new NotFoundException(ErrorCodes.NotFound, ErrorMessages.NotFound);
     }
 
     public async Task<UserDto?> FindUserAsync(Guid userId, CancellationToken ct) =>
         (await users.FindByIdAsync(userId, ct))?.ToDto();
 
     public async Task<RoleProfileDto> FindRoleAsync(ProfileKind kind, Guid profileId, CancellationToken ct) =>
-        await roles.FindAsync(kind, profileId, ct) ?? throw BusinessErrors.Missing();
+        await roles.FindAsync(kind, profileId, ct)
+        ?? throw new NotFoundException(ErrorCodes.NotFound, ErrorMessages.NotFound);
 
     public async Task<UserRoleProfilesDto> FindRoleProfilesAsync(Guid userId, CancellationToken ct)
     {
-        var user = await users.FindByIdAsync(userId, ct) ?? throw BusinessErrors.Missing();
+        var user = await users.FindByIdAsync(userId, ct)
+            ?? throw new NotFoundException(ErrorCodes.NotFound, ErrorMessages.NotFound);
         return user.ToRoleProfilesDto(
             await roles.FindIdAsync(ProfileKind.Student, userId, ct),
             await roles.FindIdAsync(ProfileKind.Teacher, userId, ct),
@@ -81,7 +88,7 @@ public sealed class UserProfileService(
             || userIds.Distinct().Count() != userIds.Count
         )
         {
-            throw BusinessErrors.Invalid();
+            throw new BadRequestException(ErrorCodes.ValidationFailed, ErrorMessages.RequestNotValid);
         }
 
         return users.FindNamesAsync(userIds, ct);
@@ -162,7 +169,7 @@ public sealed class UserProfileService(
         var operation = await operations.FindByIdAsync(operationId, ct);
         if (operation is not null && operation.RequestFingerprint != fingerprint)
         {
-            throw BusinessErrors.IdempotencyKeyReused();
+            throw new ConflictException(ErrorCodes.IdempotencyKeyReused, ErrorMessages.IdempotencyKeyReused);
         }
 
         return operation;

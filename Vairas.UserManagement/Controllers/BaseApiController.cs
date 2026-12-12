@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
-using Vairas.UserManagement.Business;
 using Vairas.UserManagement.Business.Constants;
 using Vairas.UserManagement.Business.Dtos;
+using Vairas.UserManagement.Domain.Constants;
 using Vairas.UserManagement.Domain.Entities;
+using Vairas.UserManagement.Domain.Exceptions;
 using Vairas.UserManagement.Mappings;
 using Vairas.UserManagement.Middleware;
 
@@ -51,6 +52,6 @@ public abstract class BaseApiController : ControllerBase
             "student" => ProfileKind.Student,
             "teacher" => ProfileKind.Teacher,
             "administrator" => ProfileKind.Administrator,
-            _ => throw BusinessErrors.Missing(),
+            _ => throw new NotFoundException(ErrorCodes.NotFound, ErrorMessages.NotFound),
         };
 }

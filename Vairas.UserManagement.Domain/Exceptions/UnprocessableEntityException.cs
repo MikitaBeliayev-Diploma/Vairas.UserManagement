@@ -1,8 +1,8 @@
-namespace Vairas.UserManagement.Business.Exceptions;
+namespace Vairas.UserManagement.Domain.Exceptions;
 
 /// <summary>The request is well formed but violates a business rule.</summary>
 public sealed class UnprocessableEntityException(
     string code,
-    string message = BusinessException.DefaultMessage,
+    string message = VairasBaseException.DefaultMessage,
     Exception? innerException = null
-) : BusinessException(code, message, innerException);
+) : VairasBaseException(code, message, innerException);

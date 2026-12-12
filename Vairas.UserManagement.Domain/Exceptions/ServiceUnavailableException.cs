@@ -1,8 +1,8 @@
-namespace Vairas.UserManagement.Business.Exceptions;
+namespace Vairas.UserManagement.Domain.Exceptions;
 
 /// <summary>A dependency or the database is temporarily unavailable.</summary>
 public sealed class ServiceUnavailableException(
     string code,
-    string message = BusinessException.DefaultMessage,
+    string message = VairasBaseException.DefaultMessage,
     Exception? innerException = null
-) : BusinessException(code, message, innerException);
+) : VairasBaseException(code, message, innerException);

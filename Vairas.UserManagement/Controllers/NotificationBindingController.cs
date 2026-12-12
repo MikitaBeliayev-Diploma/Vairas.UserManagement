@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Vairas.UserManagement.Business;
 using Vairas.UserManagement.Business.Interfaces;
+using Vairas.UserManagement.Domain.Constants;
+using Vairas.UserManagement.Domain.Exceptions;
 using Vairas.UserManagement.Mappings;
 using Vairas.UserManagement.Responses;
 using Vairas.UserManagement.Security;
@@ -15,7 +16,8 @@ public sealed class NotificationBindingController(IUserProfileService profiles) 
     [HttpGet(Name = "getNotificationContactBinding")]
     public async Task<ActionResult<NotificationBindingResponse>> Read(Guid userId, CancellationToken ct)
     {
-        var user = await profiles.FindUserAsync(userId, ct) ?? throw BusinessErrors.Missing();
+        var user = await profiles.FindUserAsync(userId, ct)
+            ?? throw new NotFoundException(ErrorCodes.NotFound, ErrorMessages.NotFound);
         return Ok(user.ToNotificationBindingResponse());
     }
 }

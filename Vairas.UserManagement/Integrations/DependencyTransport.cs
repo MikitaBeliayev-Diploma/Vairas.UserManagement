@@ -1,7 +1,8 @@
 using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Vairas.UserManagement.Business;
+using Vairas.UserManagement.Domain.Constants;
+using Vairas.UserManagement.Domain.Exceptions;
 
 namespace Vairas.UserManagement.Integrations;
 
@@ -30,7 +31,10 @@ public sealed class DependencyTransport(IHttpClientFactory factory, IWorkloadTok
             using var response = await factory.CreateClient("dependencies").SendAsync(message, ct);
             if (!response.IsSuccessStatusCode)
             {
-                throw BusinessErrors.Dependency();
+                throw new ServiceUnavailableException(
+                    ErrorCodes.DependencyUnavailable,
+                    ErrorMessages.DependencyUnavailable
+                );
             }
 
             return await response.Content.ReadFromJsonAsync<TResponse>(
@@ -39,14 +43,21 @@ public sealed class DependencyTransport(IHttpClientFactory factory, IWorkloadTok
                     Converters = { new JsonStringEnumConverter() },
                 },
                 ct
-            ) ?? throw BusinessErrors.Dependency();
+            )
+                ?? throw new ServiceUnavailableException(
+                    ErrorCodes.DependencyUnavailable,
+                    ErrorMessages.DependencyUnavailable
+                );
         }
         catch (Exception ex)
             when (ex is HttpRequestException or JsonException
                 || ex is OperationCanceledException && !ct.IsCancellationRequested
             )
         {
-            throw BusinessErrors.Dependency();
+            throw new ServiceUnavailableException(
+                ErrorCodes.DependencyUnavailable,
+                ErrorMessages.DependencyUnavailable
+            );
         }
     }
 }

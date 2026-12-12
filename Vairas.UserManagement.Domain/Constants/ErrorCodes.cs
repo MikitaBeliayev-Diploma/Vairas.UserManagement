@@ -1,0 +1,21 @@
+namespace Vairas.UserManagement.Domain.Constants;
+
+/// <summary>Machine-readable codes returned in the <c>code</c> field of a problem response.</summary>
+public static class ErrorCodes
+{
+    public const string AccessDenied = "ACCESS_DENIED";
+    public const string AssistantWriteNotSupported = "ASSISTANT_WRITE_NOT_SUPPORTED";
+    public const string AuthenticationRequired = "AUTHENTICATION_REQUIRED";
+    public const string BusinessRuleRejected = "BUSINESS_RULE_REJECTED";
+    public const string DatabaseUnavailable = "DATABASE_UNAVAILABLE";
+    public const string DependencyUnavailable = "DEPENDENCY_UNAVAILABLE";
+    public const string HttpError = "HTTP_ERROR";
+    public const string IdempotencyKeyReused = "IDEMPOTENCY_KEY_REUSED";
+    public const string InternalError = "INTERNAL_ERROR";
+    public const string InvalidIdentity = "INVALID_IDENTITY";
+    public const string NotFound = "NOT_FOUND";
+    public const string ResourceConflict = "RESOURCE_CONFLICT";
+    public const string RevisionConflict = "REVISION_CONFLICT";
+    public const string SessionInvalid = "SESSION_INVALID";
+    public const string ValidationFailed = "VALIDATION_FAILED";
+}

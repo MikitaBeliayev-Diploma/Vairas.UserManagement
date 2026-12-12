@@ -1,7 +1,8 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
-using Vairas.UserManagement.Business.Exceptions;
+using Vairas.UserManagement.Domain.Constants;
+using Vairas.UserManagement.Domain.Exceptions;
 
 namespace Vairas.UserManagement.Middleware;
 
@@ -21,9 +22,9 @@ public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : I
 
         var (status, code, title) = exception switch
         {
-            BusinessException e => (StatusOf(e), e.Code, e.Message),
-            ValidationException => (400, "VALIDATION_FAILED", "The request is invalid."),
-            _ => (500, "INTERNAL_ERROR", "An unexpected error occurred."),
+            VairasBaseException e => (StatusOf(e), e.Code, e.Message),
+            ValidationException => (400, ErrorCodes.ValidationFailed, "The request is invalid."),
+            _ => (500, ErrorCodes.InternalError, "An unexpected error occurred."),
         };
         // Exception messages can contain connection strings or SQL parameter values.
         logger.Log(
@@ -42,7 +43,7 @@ public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : I
         return true;
     }
 
-    private static int StatusOf(BusinessException exception) =>
+    private static int StatusOf(VairasBaseException exception) =>
         exception switch
         {
             BadRequestException => StatusCodes.Status400BadRequest,
