@@ -21,9 +21,9 @@ namespace Vairas.UserManagement.Persistence.Migrations
                 .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "um_channel", new[] { "Web", "MCP", "Internal" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "um_operation_outcome", new[] { "Applied", "Rejected" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "um_user_status", new[] { "Active", "Inactive" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "um_channel", new[] { "internal", "mcp", "web" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "um_operation_outcome", new[] { "applied", "rejected" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "um_user_status", new[] { "active", "inactive" });
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("Vairas.UserManagement.Domain.Entities.AdministratorProfile", b =>
@@ -226,7 +226,7 @@ namespace Vairas.UserManagement.Persistence.Migrations
 
                             t.HasCheckConstraint("um_expected_revision", "expected_revision IS NULL OR expected_revision > 0");
 
-                            t.HasCheckConstraint("um_mcp_write_confirmation", "channel <> 'MCP' OR outcome <> 'Applied' OR confirmation_id IS NOT NULL");
+                            t.HasCheckConstraint("um_mcp_write_confirmation", "channel <> 'mcp' OR outcome <> 'applied' OR confirmation_id IS NOT NULL");
 
                             t.HasCheckConstraint("um_operation_basis", "length(request_fingerprint) = 64 AND length(trim(authority_basis)) > 0 AND length(trim(command_name)) > 0 AND length(trim(target_kind)) > 0 AND length(trim(outcome_code)) > 0");
 

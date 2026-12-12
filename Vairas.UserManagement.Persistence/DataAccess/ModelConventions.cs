@@ -1,7 +1,6 @@
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Npgsql.NameTranslation;
 using Vairas.UserManagement.Domain.Entities;
 
 namespace Vairas.UserManagement.Persistence.DataAccess;
@@ -9,16 +8,6 @@ namespace Vairas.UserManagement.Persistence.DataAccess;
 /// <summary>Rules that apply to the whole model rather than to one entity.</summary>
 public static partial class ModelConventions
 {
-    private static readonly NpgsqlNullNameTranslator EnumNames = new();
-
-    public static ModelBuilder HasPostgresEnums(this ModelBuilder model)
-    {
-        model.HasPostgresEnum<UserStatus>(name: "um_user_status", nameTranslator: EnumNames);
-        model.HasPostgresEnum<OperationOutcome>(name: "um_operation_outcome", nameTranslator: EnumNames);
-        model.HasPostgresEnum<OperationChannel>(name: "um_channel", nameTranslator: EnumNames);
-        return model;
-    }
-
     /// <summary>
     /// Columns are snake_case and identifiers are assigned by the application, never by the database.
     /// Call after every entity is configured: it walks the properties the configurations have discovered.

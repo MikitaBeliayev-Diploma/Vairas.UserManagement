@@ -14,7 +14,6 @@ public sealed class VairasDbContext(DbContextOptions<VairasDbContext> options) :
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder
-            .HasPostgresEnums()
             .ApplyConfigurationsFromAssembly(typeof(VairasDbContext).Assembly)
             .UseSnakeCaseColumnsAndAssignedIdentifiers();
 }

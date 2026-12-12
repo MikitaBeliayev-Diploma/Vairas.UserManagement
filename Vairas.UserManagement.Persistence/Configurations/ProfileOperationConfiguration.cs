@@ -24,7 +24,7 @@ public sealed class ProfileOperationConfiguration : IEntityTypeConfiguration<Pro
             table.HasCheckConstraint("um_confirmation_pair", "(confirmation_id IS NULL) = (confirmed_at IS NULL)");
             table.HasCheckConstraint(
                 "um_mcp_write_confirmation",
-                "channel <> 'MCP' OR outcome <> 'Applied' OR confirmation_id IS NOT NULL"
+                "channel <> 'mcp' OR outcome <> 'applied' OR confirmation_id IS NOT NULL"
             );
         });
         builder.HasKey(x => x.OperationId).HasName(ProfileOperationMetadata.PrimaryKeyName);
