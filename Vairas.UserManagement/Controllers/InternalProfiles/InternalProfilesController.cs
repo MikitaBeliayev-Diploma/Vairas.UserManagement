@@ -2,15 +2,14 @@ namespace Vairas.UserManagement.Controllers.InternalProfiles;
 
 [Route("internal/v1")]
 public sealed class InternalProfilesController(IUserProfileService profiles, IActorContextFactory actors)
-    : BaseApiController
+    : VairasApiBaseController
 {
     /// <summary>Read operational status using a permitted workload identity.</summary>
     [HttpGet("users/{userId:guid}/status")]
     [Authorize(Policy = AuthorizationPolicies.StatusRead)]
     public async Task<ActionResult<UserStatusResponse>> Status(Guid userId, CancellationToken ct)
     {
-        var user = await profiles.FindUserAsync(userId, ct)
-            ?? throw new NotFoundException(ErrorCodes.NotFound, ErrorMessages.NotFound);
+        var user = await profiles.FindUserAsync(userId, ct) ?? throw new NotFoundException();
         return Ok(user.ToStatusResponse());
     }
 
@@ -19,8 +18,7 @@ public sealed class InternalProfilesController(IUserProfileService profiles, IAc
     [Authorize(Policy = AuthorizationPolicies.ContactRead)]
     public async Task<ActionResult<UserContactResponse>> Contact(Guid userId, CancellationToken ct)
     {
-        var user = await profiles.FindUserAsync(userId, ct)
-            ?? throw new NotFoundException(ErrorCodes.NotFound, ErrorMessages.NotFound);
+        var user = await profiles.FindUserAsync(userId, ct) ?? throw new NotFoundException();
         return Ok(user.ToContactResponse());
     }
 
@@ -60,7 +58,7 @@ public sealed class InternalProfilesController(IUserProfileService profiles, IAc
     public async Task<IActionResult> Deactivate(
         Guid userId,
         DeactivateRequest request,
-        [FromHeader(Name = "Idempotency-Key")] Guid operationId,
+        [FromHeader(Name = ApiConstants.IdempotencyKeyHeader)] Guid operationId,
         CancellationToken ct
     )
     {
@@ -75,7 +73,7 @@ public sealed class InternalProfilesController(IUserProfileService profiles, IAc
     public async Task<IActionResult> Bootstrap(
         Guid userId,
         BootstrapRequest request,
-        [FromHeader(Name = "Idempotency-Key")] Guid operationId,
+        [FromHeader(Name = ApiConstants.IdempotencyKeyHeader)] Guid operationId,
         CancellationToken ct
     )
     {

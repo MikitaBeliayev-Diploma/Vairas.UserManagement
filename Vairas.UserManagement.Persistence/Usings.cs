@@ -12,7 +12,6 @@ global using Npgsql;
 global using Vairas.UserManagement.Business.Dtos;
 global using Vairas.UserManagement.Business.Interfaces;
 global using Vairas.UserManagement.Business.Models;
-global using Vairas.UserManagement.Domain.Constants;
 global using Vairas.UserManagement.Domain.Entities;
 global using Vairas.UserManagement.Domain.Exceptions;
 global using Vairas.UserManagement.Domain.Metadata;

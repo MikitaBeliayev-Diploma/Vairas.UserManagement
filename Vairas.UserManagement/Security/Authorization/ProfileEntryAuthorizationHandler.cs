@@ -13,22 +13,22 @@ public sealed class ProfileEntryAuthorizationHandler(IOptions<JwtOptions> settin
             return;
         }
 
-        if (!http.Request.Path.StartsWithSegments("/internal"))
+        if (!http.Request.Path.StartsWithSegments(ApiConstants.InternalRoutePrefix))
         {
-            if ((await http.AuthenticateAsync("User")).Succeeded)
+            if ((await http.AuthenticateAsync(SecurityConstants.UserScheme)).Succeeded)
             {
                 context.Succeed(requirement);
             }
 
             return;
         }
-        var result = await http.AuthenticateAsync("Workload");
+        var result = await http.AuthenticateAsync(SecurityConstants.WorkloadScheme);
         if (!result.Succeeded || result.Principal is null)
         {
             return;
         }
 
-        var client = result.Principal.FindFirstValue("sub");
+        var client = result.Principal.FindFirstValue(SecurityConstants.SubjectClaim);
         // An internal route must name its scope; a policy without one grants nothing to a workload.
         if (requirement.Scope is not { } required)
         {
@@ -36,7 +36,7 @@ public sealed class ProfileEntryAuthorizationHandler(IOptions<JwtOptions> settin
         }
 
         var scopes = result
-            .Principal.FindAll("scope")
+            .Principal.FindAll(SecurityConstants.ScopeClaim)
             .SelectMany(x => x.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries));
         if (
             client is not null

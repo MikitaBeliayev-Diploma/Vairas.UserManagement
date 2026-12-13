@@ -1,12 +1,8 @@
 namespace Vairas.UserManagement.Domain.Exceptions;
 
 /// <summary>
-/// An expected application error: a stable machine-readable <see cref="Code"/> and a message that is safe to show to a client.
-/// The HTTP status is chosen by the API layer from the category type, never carried by the exception.
+/// An expected application error with a message that is safe to show to a client. The type says what went wrong;
+/// the HTTP status and the machine-readable code are chosen from it by the API layer.
 /// </summary>
-public abstract class VairasBaseException(string code, string message, Exception? innerException = null)
-    : Exception(message, innerException)
-{
-    public const string DefaultMessage = "The operation could not be completed.";
-    public string Code { get; } = code;
-}
+public abstract class VairasBaseException(string message, Exception? innerException = null)
+    : Exception(message, innerException);

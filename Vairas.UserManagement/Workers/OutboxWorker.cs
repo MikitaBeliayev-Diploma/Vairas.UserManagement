@@ -6,17 +6,23 @@ public sealed class OutboxWorker(
     ILogger<OutboxWorker> logger
 ) : BackgroundService
 {
-    public static readonly ActivitySource Activities = new("Vairas.UserManagement");
-    private static readonly Meter Meter = new("Vairas.UserManagement");
-    private static readonly Counter<long> Published = Meter.CreateCounter<long>("outbox.published");
-    private static readonly Counter<long> Failures = Meter.CreateCounter<long>("outbox.failures");
+    public static readonly ActivitySource Activities = new(TelemetryConstants.SourceName);
+    private static readonly Meter Meter = new(TelemetryConstants.SourceName);
+    private static readonly Counter<long> Published = Meter.CreateCounter<long>(
+        TelemetryConstants.OutboxPublishedCounter
+    );
+    private static readonly Counter<long> Failures = Meter.CreateCounter<long>(
+        TelemetryConstants.OutboxFailuresCounter
+    );
     private static long pendingCount;
     private static double oldestAge;
-    private static readonly ObservableGauge<long> Pending = Meter.CreateObservableGauge("outbox.pending", () =>
-        Volatile.Read(ref pendingCount)
+    private static readonly ObservableGauge<long> Pending = Meter.CreateObservableGauge(
+        TelemetryConstants.OutboxPendingGauge,
+        () => Volatile.Read(ref pendingCount)
     );
-    private static readonly ObservableGauge<double> Oldest = Meter.CreateObservableGauge("outbox.oldest.seconds", () =>
-        Volatile.Read(ref oldestAge)
+    private static readonly ObservableGauge<double> Oldest = Meter.CreateObservableGauge(
+        TelemetryConstants.OutboxOldestSecondsGauge,
+        () => Volatile.Read(ref oldestAge)
     );
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -80,8 +86,12 @@ public sealed class OutboxWorker(
             return false;
         }
 
-        using var activity = Activities.StartActivity("outbox.publish", ActivityKind.Producer, message.TraceParent);
-        activity?.SetTag("messaging.message.id", message.EventId.ToString());
+        using var activity = Activities.StartActivity(
+            TelemetryConstants.OutboxPublishActivity,
+            ActivityKind.Producer,
+            message.TraceParent
+        );
+        activity?.SetTag(TelemetryConstants.MessageIdTag, message.EventId.ToString());
         try
         {
             await scope.ServiceProvider.GetRequiredService<IEventPublisher>().PublishAsync(message, ct);

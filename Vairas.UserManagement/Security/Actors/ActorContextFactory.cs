@@ -4,31 +4,31 @@ public sealed class ActorContextFactory : IActorContextFactory
 {
     public async Task<ActorContext> CreateAsync(HttpContext http, CancellationToken ct)
     {
-        var user = await http.AuthenticateAsync("User");
+        var user = await http.AuthenticateAsync(SecurityConstants.UserScheme);
         if (
             !user.Succeeded
             || user.Principal is null
-            || !Guid.TryParse(user.Principal.FindFirstValue("sub"), out var identityId)
+            || !Guid.TryParse(user.Principal.FindFirstValue(SecurityConstants.SubjectClaim), out var identityId)
             || identityId == Guid.Empty
-            || !Guid.TryParse(user.Principal.FindFirstValue("sid"), out var sessionId)
+            || !Guid.TryParse(user.Principal.FindFirstValue(SecurityConstants.SessionIdClaim), out var sessionId)
             || sessionId == Guid.Empty
         )
         {
-            throw new UnauthorizedException(ErrorCodes.InvalidIdentity, ErrorMessages.InvalidIdentity);
+            throw new InvalidIdentityException();
         }
 
         var channel = OperationChannel.Web;
         string? workload = null;
-        if (http.Request.Path.StartsWithSegments("/internal"))
+        if (http.Request.Path.StartsWithSegments(ApiConstants.InternalRoutePrefix))
         {
-            var service = await http.AuthenticateAsync("Workload");
+            var service = await http.AuthenticateAsync(SecurityConstants.WorkloadScheme);
             if (!service.Succeeded)
             {
-                throw new ForbiddenException(ErrorCodes.AccessDenied, ErrorMessages.AccessDenied);
+                throw new ForbiddenException();
             }
 
-            workload = service.Principal!.FindFirstValue("sub")
-                ?? throw new ForbiddenException(ErrorCodes.AccessDenied, ErrorMessages.AccessDenied);
+            workload = service.Principal!.FindFirstValue(SecurityConstants.SubjectClaim)
+                ?? throw new ForbiddenException();
             channel = OperationChannel.Internal;
         }
         return new(identityId, sessionId, workload, channel, CorrelationMiddleware.GetId(http), Activity.Current?.Id);

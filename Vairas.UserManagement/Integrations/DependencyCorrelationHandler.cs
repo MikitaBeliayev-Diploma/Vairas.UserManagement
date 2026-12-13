@@ -10,10 +10,13 @@ public sealed class DependencyCorrelationHandler(IHttpContextAccessor contexts) 
     {
         // HttpClientFactory pools handlers: never capture a request's context in a field
         // or modify shared DefaultRequestHeaders.
-        request.Headers.Remove("X-Correlation-ID");
+        request.Headers.Remove(ApiConstants.CorrelationIdHeader);
         if (contexts.HttpContext is { } context)
         {
-            request.Headers.TryAddWithoutValidation("X-Correlation-ID", CorrelationMiddleware.GetId(context));
+            request.Headers.TryAddWithoutValidation(
+                ApiConstants.CorrelationIdHeader,
+                CorrelationMiddleware.GetId(context)
+            );
         }
 
         return base.SendAsync(request, cancellationToken);

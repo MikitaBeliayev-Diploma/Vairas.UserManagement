@@ -15,10 +15,7 @@ public sealed class ProfileAuthorizationService(
     {
         if (sessionValidUntil <= clock.GetUtcNow())
         {
-            throw new ServiceUnavailableException(
-                ErrorCodes.DependencyUnavailable,
-                ErrorMessages.DependencyUnavailable
-            );
+            throw new DependencyUnavailableException();
         }
     }
 
@@ -26,7 +23,7 @@ public sealed class ProfileAuthorizationService(
     {
         if (!user.IsActive)
         {
-            throw new ForbiddenException(ErrorCodes.AccessDenied, ErrorMessages.AccessDenied);
+            throw new ForbiddenException();
         }
     }
 
@@ -44,7 +41,7 @@ public sealed class ProfileAuthorizationService(
 
         if (command.Kind != ProfileCommandKind.CreateUser && profile is null)
         {
-            throw new ForbiddenException(ErrorCodes.AccessDenied, ErrorMessages.AccessDenied);
+            throw new ForbiddenException();
         }
 
         return profile;
@@ -54,7 +51,7 @@ public sealed class ProfileAuthorizationService(
     {
         if (IsPrivileged(command.Kind) && !access.PlatformOperatorIdentityIds.Contains(actor.IdentityId))
         {
-            throw new ForbiddenException(ErrorCodes.AccessDenied, ErrorMessages.AccessDenied);
+            throw new ForbiddenException();
         }
 
         if (
@@ -62,7 +59,7 @@ public sealed class ProfileAuthorizationService(
             && (actor.Workload is null || !access.BootstrapWorkloads.Contains(actor.Workload, StringComparer.Ordinal))
         )
         {
-            throw new ForbiddenException(ErrorCodes.AccessDenied, ErrorMessages.AccessDenied);
+            throw new ForbiddenException();
         }
     }
 
@@ -88,10 +85,7 @@ public sealed class ProfileAuthorizationService(
     {
         if (actor.Channel == OperationChannel.MCP)
         {
-            throw new UnprocessableEntityException(
-                ErrorCodes.AssistantWriteNotSupported,
-                ErrorMessages.AssistantWriteNotSupported
-            );
+            throw new AssistantWriteNotSupportedException();
         }
     }
 
@@ -105,10 +99,7 @@ public sealed class ProfileAuthorizationService(
         var instant = clock.GetUtcNow();
         if (authority.School is not null && authority.School.ValidUntil <= instant)
         {
-            throw new ServiceUnavailableException(
-                ErrorCodes.DependencyUnavailable,
-                ErrorMessages.DependencyUnavailable
-            );
+            throw new DependencyUnavailableException();
         }
 
         return instant;
@@ -131,7 +122,7 @@ public sealed class ProfileAuthorizationService(
                 : null;
         if (issuer is null)
         {
-            throw new ForbiddenException(ErrorCodes.AccessDenied, ErrorMessages.AccessDenied);
+            throw new ForbiddenException();
         }
 
         EnsureActive(issuer);
@@ -178,7 +169,7 @@ public sealed class ProfileAuthorizationService(
             || authority.AuthorityBasis.Length > ProfileOperationMetadata.AuthorityBasisMaxLength
         )
         {
-            throw new ForbiddenException(ErrorCodes.AccessDenied, ErrorMessages.AccessDenied);
+            throw new ForbiddenException();
         }
 
         return new(authority.AuthorityBasis, authority);

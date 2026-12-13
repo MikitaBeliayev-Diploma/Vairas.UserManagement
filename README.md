@@ -8,10 +8,10 @@ Management owns memberships and invitation authority.
 
 | Project | Responsibility |
 |---|---|
-| `Vairas.UserManagement` | HTTP API: `Controllers/<Feature>/` with its `Requests/` and `Responses/`, `Mappings/`, `Configuration/Configure*`, `Middleware/`, security, dependency clients, outbox worker |
+| `Vairas.UserManagement` | HTTP API: `Controllers/<Feature>/` with its `Requests/` and `Responses/`, `Mappings/`, `Constants/`, `Configuration/*Configuration`, `Utils/`, `Middleware/`, security, dependency clients, outbox worker |
 | `Vairas.UserManagement.Business` | `Services/` (`UserProfileService`, `ProfileAuthorizationService`), `Commands/`, `Dtos/`, validation, interfaces of repositories and dependencies |
 | `Vairas.UserManagement.Domain` | Profiles with their behaviour, operation outcomes, outbox records, `Exceptions/`, `Metadata/` (limits and database names shared by validation and mapping), error codes |
-| `Vairas.UserManagement.Persistence` | `Repositories/`, `UnitOfWork` (transactions, advisory locks), `Configurations/` (EF Core mappings), migrations |
+| `Vairas.UserManagement.Persistence` | `Repositories/`, `UnitOfWork` (transactions, advisory locks), `EntityTypeConfigurations/` (EF Core mappings), migrations |
 | `Vairas.UserManagement.Tests` | NUnit tests with PostgreSQL Testcontainers and loopback HTTP doubles |
 
 Each layer registers its own services in `DependencyInjection.cs` (`AddBusiness`, `AddPersistence`, `AddApi`). Data
@@ -25,7 +25,7 @@ optionally a Service Bus broker for the `UserDeactivated` outbox. Local origin `
 
 ## Essential configuration
 
-Options are bound and validated at startup (`Configuration/ConfigureOptions.cs`). Use `__` in environment variables.
+Options are bound and validated at startup (`Configuration/OptionsConfiguration.cs`). Use `__` in environment variables.
 
 | Section | Notes |
 |---|---|

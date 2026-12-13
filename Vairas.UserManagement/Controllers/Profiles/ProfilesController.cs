@@ -2,7 +2,8 @@ namespace Vairas.UserManagement.Controllers.Profiles;
 
 [Route("api/v1/users/me")]
 [Authorize(Policy = AuthorizationPolicies.ProfileEntry)]
-public sealed class ProfilesController(IUserProfileService profiles, IActorContextFactory actors) : BaseApiController
+public sealed class ProfilesController(IUserProfileService profiles, IActorContextFactory actors)
+    : VairasApiBaseController
 {
     /// <summary>Read the current user's global profile and role bindings.</summary>
     [HttpGet]
@@ -18,7 +19,7 @@ public sealed class ProfilesController(IUserProfileService profiles, IActorConte
     [ProducesResponseType<OperationReceiptResponse>(201)]
     public async Task<IActionResult> Create(
         ProfileRequest request,
-        [FromHeader(Name = "Idempotency-Key")] Guid operationId,
+        [FromHeader(Name = ApiConstants.IdempotencyKeyHeader)] Guid operationId,
         CancellationToken ct
     )
     {
@@ -32,7 +33,7 @@ public sealed class ProfilesController(IUserProfileService profiles, IActorConte
     [ProducesResponseType<OperationReceiptResponse>(200)]
     public async Task<IActionResult> Update(
         ProfileRequest request,
-        [FromHeader(Name = "Idempotency-Key")] Guid operationId,
+        [FromHeader(Name = ApiConstants.IdempotencyKeyHeader)] Guid operationId,
         CancellationToken ct
     )
     {
@@ -58,7 +59,7 @@ public sealed class ProfilesController(IUserProfileService profiles, IActorConte
     public async Task<IActionResult> CreateRole(
         string role,
         RoleRequest request,
-        [FromHeader(Name = "Idempotency-Key")] Guid operationId,
+        [FromHeader(Name = ApiConstants.IdempotencyKeyHeader)] Guid operationId,
         CancellationToken ct
     )
     {

@@ -1,30 +1,28 @@
 namespace Vairas.UserManagement.Integrations;
 
 public sealed class AuthSessionClient(
-    DependencyTransport transport,
+    HttpClient http,
+    IWorkloadTokenProvider tokens,
     IOptions<DependencyOptions> options,
     TimeProvider clock
-) : IAuthSessionValidator
+) : DependencyClient(http, tokens), IAuthSessionValidator
 {
     public async Task<DateTimeOffset> ValidateAsync(ActorContext actor, CancellationToken ct)
     {
-        var result = await transport.PostAsync<SessionValidationRequest, SessionValidationResult>(
+        var result = await PostAsync<SessionValidationRequest, SessionValidationResult>(
             options.Value.AuthBaseUrl,
-            "internal/v1/sessions/validate",
+            IntegrationConstants.SessionValidationPath,
             new(actor.IdentityId, actor.SessionId),
             ct
         );
         if (result.ValidUntil <= clock.GetUtcNow())
         {
-            throw new ServiceUnavailableException(
-                ErrorCodes.DependencyUnavailable,
-                ErrorMessages.DependencyUnavailable
-            );
+            throw new DependencyUnavailableException();
         }
 
         if (!result.Active || result.IdentityId != actor.IdentityId || result.SessionId != actor.SessionId)
         {
-            throw new UnauthorizedException(ErrorCodes.SessionInvalid, ErrorMessages.SessionInvalid);
+            throw new SessionInvalidException();
         }
         // A lock wait may not extend an old admission decision indefinitely.
         return result.ValidUntil < clock.GetUtcNow().AddSeconds(30)

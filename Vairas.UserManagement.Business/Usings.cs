@@ -14,7 +14,6 @@ global using Vairas.UserManagement.Business.Models;
 global using Vairas.UserManagement.Business.Options;
 global using Vairas.UserManagement.Business.Requests;
 global using Vairas.UserManagement.Business.Services;
-global using Vairas.UserManagement.Domain.Constants;
 global using Vairas.UserManagement.Domain.Entities;
 global using Vairas.UserManagement.Domain.Exceptions;
 global using Vairas.UserManagement.Domain.Metadata;

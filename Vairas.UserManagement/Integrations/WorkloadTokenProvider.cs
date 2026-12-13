@@ -23,10 +23,7 @@ public sealed class WorkloadTokenProvider(
             var settings = options.Value;
             if (string.IsNullOrWhiteSpace(settings.ClientSecret))
             {
-                throw new ServiceUnavailableException(
-                    ErrorCodes.DependencyUnavailable,
-                    ErrorMessages.DependencyUnavailable
-                );
+                throw new DependencyUnavailableException();
             }
 
             using var request = new HttpRequestMessage(HttpMethod.Post, settings.TokenEndpoint)
@@ -41,13 +38,12 @@ public sealed class WorkloadTokenProvider(
                     }
                 ),
             };
-            using var response = await factory.CreateClient("dependencies").SendAsync(request, ct);
+            using var response = await factory
+                .CreateClient(IntegrationConstants.DependenciesClientName)
+                .SendAsync(request, ct);
             if (!response.IsSuccessStatusCode)
             {
-                throw new ServiceUnavailableException(
-                    ErrorCodes.DependencyUnavailable,
-                    ErrorMessages.DependencyUnavailable
-                );
+                throw new DependencyUnavailableException();
             }
 
             var result = await response.Content.ReadFromJsonAsync<TokenResponse>(ct);
@@ -55,13 +51,10 @@ public sealed class WorkloadTokenProvider(
                 result is null
                 || string.IsNullOrWhiteSpace(result.AccessToken)
                 || result.ExpiresIn <= 30
-                || !string.Equals(result.TokenType, "Bearer", StringComparison.OrdinalIgnoreCase)
+                || !string.Equals(result.TokenType, SecurityConstants.BearerScheme, StringComparison.OrdinalIgnoreCase)
             )
             {
-                throw new ServiceUnavailableException(
-                    ErrorCodes.DependencyUnavailable,
-                    ErrorMessages.DependencyUnavailable
-                );
+                throw new DependencyUnavailableException();
             }
 
             token = result.AccessToken;
@@ -73,10 +66,7 @@ public sealed class WorkloadTokenProvider(
                 || ex is OperationCanceledException && !ct.IsCancellationRequested
             )
         {
-            throw new ServiceUnavailableException(
-                ErrorCodes.DependencyUnavailable,
-                ErrorMessages.DependencyUnavailable
-            );
+            throw new DependencyUnavailableException();
         }
         finally
         {

@@ -8,13 +8,13 @@ public sealed class CorrelationMiddleware(RequestDelegate next)
 
     public async Task InvokeAsync(HttpContext http)
     {
-        var input = http.Request.Headers["X-Correlation-ID"].ToString();
+        var input = http.Request.Headers[ApiConstants.CorrelationIdHeader].ToString();
         var id =
             input.Length is > 0 and <= 128 && input.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.')
                 ? input
                 : Guid.NewGuid().ToString("N");
         http.Items[ItemKey] = id;
-        http.Response.Headers["X-Correlation-ID"] = id;
+        http.Response.Headers[ApiConstants.CorrelationIdHeader] = id;
         await next(http);
     }
 }

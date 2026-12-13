@@ -22,8 +22,7 @@ public sealed class UserProfileService(
     public async Task<UserProfileDto> GetMyAsync(ActorContext actor, CancellationToken ct)
     {
         var sessionValidUntil = await authorization.ValidateSessionAsync(actor, ct);
-        var user = await users.FindByIdentityIdAsync(actor.IdentityId, ct)
-            ?? throw new NotFoundException(ErrorCodes.NotFound, ErrorMessages.NotFound);
+        var user = await users.FindByIdentityIdAsync(actor.IdentityId, ct) ?? throw new NotFoundException();
         authorization.EnsureActive(user);
         var result = user.ToProfileDto(
             await roles.FindIdAsync(ProfileKind.Student, user.UserId, ct),
@@ -42,24 +41,20 @@ public sealed class UserProfileService(
             ProfileKind.Student => user.StudentId,
             ProfileKind.Teacher => user.TeacherId,
             ProfileKind.Administrator => user.AdministratorId,
-            _ => throw new NotFoundException(ErrorCodes.NotFound, ErrorMessages.NotFound),
+            _ => throw new NotFoundException(),
         };
-        return id.HasValue
-            ? new(kind, id.Value, user.UserId, true)
-            : throw new NotFoundException(ErrorCodes.NotFound, ErrorMessages.NotFound);
+        return id.HasValue ? new(kind, id.Value, user.UserId, true) : throw new NotFoundException();
     }
 
     public async Task<UserDto?> FindUserAsync(Guid userId, CancellationToken ct) =>
         (await users.FindByIdAsync(userId, ct))?.ToDto();
 
     public async Task<RoleProfileDto> FindRoleAsync(ProfileKind kind, Guid profileId, CancellationToken ct) =>
-        await roles.FindAsync(kind, profileId, ct)
-        ?? throw new NotFoundException(ErrorCodes.NotFound, ErrorMessages.NotFound);
+        await roles.FindAsync(kind, profileId, ct) ?? throw new NotFoundException();
 
     public async Task<UserRoleProfilesDto> FindRoleProfilesAsync(Guid userId, CancellationToken ct)
     {
-        var user = await users.FindByIdAsync(userId, ct)
-            ?? throw new NotFoundException(ErrorCodes.NotFound, ErrorMessages.NotFound);
+        var user = await users.FindByIdAsync(userId, ct) ?? throw new NotFoundException();
         return user.ToRoleProfilesDto(
             await roles.FindIdAsync(ProfileKind.Student, userId, ct),
             await roles.FindIdAsync(ProfileKind.Teacher, userId, ct),
@@ -76,7 +71,7 @@ public sealed class UserProfileService(
             || userIds.Distinct().Count() != userIds.Count
         )
         {
-            throw new BadRequestException(ErrorCodes.ValidationFailed, ErrorMessages.RequestNotValid);
+            throw new BadRequestException();
         }
 
         return users.FindNamesAsync(userIds, ct);
@@ -157,7 +152,7 @@ public sealed class UserProfileService(
         var operation = await operations.FindByIdAsync(operationId, ct);
         if (operation is not null && operation.RequestFingerprint != fingerprint)
         {
-            throw new ConflictException(ErrorCodes.IdempotencyKeyReused, ErrorMessages.IdempotencyKeyReused);
+            throw new IdempotencyKeyReusedException();
         }
 
         return operation;

@@ -18,7 +18,7 @@ public sealed class SchoolAdmissionReplayTests
         Assert.Multiple(() =>
         {
             Assert.That(error.HttpStatus(), Is.EqualTo(503));
-            Assert.That(error.Code, Is.EqualTo("DEPENDENCY_UNAVAILABLE"));
+            Assert.That(error.ToErrorCode(), Is.EqualTo("DEPENDENCY_UNAVAILABLE"));
             Assert.That(f.Store.Commits, Is.EqualTo(commits));
             Assert.That(f.Store.Operations.Single().OperationId, Is.EqualTo(receipt.OperationId));
         });

@@ -370,7 +370,7 @@ public sealed class ProfilesServiceUnitTests
     {
         var error = Business.ThrowsBusinessAsync(async () => await action());
         Assert.That(error.HttpStatus(), Is.EqualTo(status));
-        Assert.That(error.Code, Is.EqualTo(code));
+        Assert.That(error.ToErrorCode(), Is.EqualTo(code));
     }
 
     // Other services read this event from the bus: property names, their order and the omission of an

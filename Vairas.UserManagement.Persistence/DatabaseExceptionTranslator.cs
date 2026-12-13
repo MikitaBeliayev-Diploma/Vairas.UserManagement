@@ -31,7 +31,7 @@ public static class DatabaseExceptionTranslator
 
         if (exception is DbUpdateConcurrencyException)
         {
-            return new ConflictException(ErrorCodes.RevisionConflict, ErrorMessages.RevisionConflict, exception);
+            return new RevisionConflictException(innerException: exception);
         }
 
         var postgres =
@@ -42,33 +42,21 @@ public static class DatabaseExceptionTranslator
             {
                 PostgresErrorCodes.UniqueViolation
                     when postgres.ConstraintName is { } unique && UniqueConflicts.Contains(unique) =>
-                    new ConflictException(ErrorCodes.ResourceConflict, ErrorMessages.ResourceConflict, exception),
+                    new ConflictException(innerException: exception),
                 PostgresErrorCodes.SerializationFailure
                 or PostgresErrorCodes.DeadlockDetected
-                or PostgresErrorCodes.LockNotAvailable => new ServiceUnavailableException(
-                    ErrorCodes.DatabaseUnavailable,
-                    ErrorMessages.DatabaseUnavailable,
-                    exception
-                ),
+                or PostgresErrorCodes.LockNotAvailable => new DatabaseUnavailableException(innerException: exception),
                 PostgresErrorCodes.ForeignKeyViolation
                 or PostgresErrorCodes.CheckViolation
                     when postgres.ConstraintName is { } name && BusinessConstraints.Contains(name) =>
-                    new ConflictException(
-                        ErrorCodes.BusinessRuleRejected,
-                        ErrorMessages.BusinessRuleRejected,
-                        exception
-                    ),
+                    new BusinessRuleRejectedException(innerException: exception),
                 _ => new PersistenceFailureException(postgres.SqlState, postgres.ConstraintName, exception),
             };
         }
 
         if (exception is NpgsqlException { IsTransient: true })
         {
-            return new ServiceUnavailableException(
-                ErrorCodes.DatabaseUnavailable,
-                ErrorMessages.DatabaseUnavailable,
-                exception
-            );
+            return new DatabaseUnavailableException(innerException: exception);
         }
 
         if (exception is DbUpdateException)
