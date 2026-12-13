@@ -15,7 +15,7 @@ public sealed class ProfileAuthorizationService(
     {
         if (sessionValidUntil <= clock.GetUtcNow())
         {
-            throw new DependencyUnavailableException();
+            throw new ServiceUnavailableException();
         }
     }
 
@@ -85,7 +85,7 @@ public sealed class ProfileAuthorizationService(
     {
         if (actor.Channel == OperationChannel.MCP)
         {
-            throw new AssistantWriteNotSupportedException();
+            throw new UnprocessableEntityException(ErrorMessages.AssistantWriteNotSupported);
         }
     }
 
@@ -99,7 +99,7 @@ public sealed class ProfileAuthorizationService(
         var instant = clock.GetUtcNow();
         if (authority.School is not null && authority.School.ValidUntil <= instant)
         {
-            throw new DependencyUnavailableException();
+            throw new ServiceUnavailableException();
         }
 
         return instant;

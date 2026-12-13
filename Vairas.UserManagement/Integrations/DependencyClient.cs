@@ -2,7 +2,7 @@ namespace Vairas.UserManagement.Integrations;
 
 /// <summary>
 /// Base of the typed clients that call another Vairas service: sends JSON with the workload token and turns every
-/// transport failure into <see cref="DependencyUnavailableException"/>, so callers never see HTTP details.
+/// transport failure into <see cref="ServiceUnavailableException"/>, so callers never see HTTP details.
 /// </summary>
 public abstract class DependencyClient(HttpClient http, IWorkloadTokenProvider tokens)
 {
@@ -31,18 +31,18 @@ public abstract class DependencyClient(HttpClient http, IWorkloadTokenProvider t
             using var response = await http.SendAsync(message, ct);
             if (!response.IsSuccessStatusCode)
             {
-                throw new DependencyUnavailableException();
+                throw new ServiceUnavailableException();
             }
 
             return await response.Content.ReadFromJsonAsync<TResponse>(Json, ct)
-                ?? throw new DependencyUnavailableException();
+                ?? throw new ServiceUnavailableException();
         }
         catch (Exception ex)
             when (ex is HttpRequestException or JsonException
                 || ex is OperationCanceledException && !ct.IsCancellationRequested
             )
         {
-            throw new DependencyUnavailableException();
+            throw new ServiceUnavailableException();
         }
     }
 }

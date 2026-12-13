@@ -17,12 +17,12 @@ public sealed class AuthSessionClient(
         );
         if (result.ValidUntil <= clock.GetUtcNow())
         {
-            throw new DependencyUnavailableException();
+            throw new ServiceUnavailableException();
         }
 
         if (!result.Active || result.IdentityId != actor.IdentityId || result.SessionId != actor.SessionId)
         {
-            throw new SessionInvalidException();
+            throw new UnauthorizedException(ErrorMessages.SessionInvalid);
         }
         // A lock wait may not extend an old admission decision indefinitely.
         return result.ValidUntil < clock.GetUtcNow().AddSeconds(30)

@@ -152,7 +152,7 @@ public sealed class UserProfileService(
         var operation = await operations.FindByIdAsync(operationId, ct);
         if (operation is not null && operation.RequestFingerprint != fingerprint)
         {
-            throw new IdempotencyKeyReusedException();
+            throw new ConflictException(ErrorMessages.IdempotencyKeyReused);
         }
 
         return operation;

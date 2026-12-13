@@ -14,7 +14,7 @@ public sealed class ActorContextFactory : IActorContextFactory
             || sessionId == Guid.Empty
         )
         {
-            throw new InvalidIdentityException();
+            throw new UnauthorizedException(ErrorMessages.InvalidIdentity);
         }
 
         var channel = OperationChannel.Web;

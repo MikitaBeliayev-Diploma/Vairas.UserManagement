@@ -43,6 +43,7 @@ global using Vairas.UserManagement.Controllers.InternalProfiles.Responses;
 global using Vairas.UserManagement.Controllers.NotificationBinding.Responses;
 global using Vairas.UserManagement.Controllers.Profiles.Requests;
 global using Vairas.UserManagement.Controllers.Profiles.Responses;
+global using Vairas.UserManagement.Domain.Constants;
 global using Vairas.UserManagement.Domain.Entities;
 global using Vairas.UserManagement.Domain.Exceptions;
 global using Vairas.UserManagement.HealthChecks;

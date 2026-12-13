@@ -1,6 +1,6 @@
 namespace Vairas.UserManagement.Utils;
 
-/// <summary>What an expected error means over HTTP. The exception type is the only input.</summary>
+/// <summary>What an expected error means over HTTP. One status and one code per exception type; the message says what exactly happened.</summary>
 public static class ExceptionExtensions
 {
     public static int ToStatusCode(this VairasBaseException exception) =>
@@ -20,18 +20,12 @@ public static class ExceptionExtensions
         exception switch
         {
             BadRequestException => ApiErrorCodes.ValidationFailed,
-            InvalidIdentityException => ApiErrorCodes.InvalidIdentity,
-            SessionInvalidException => ApiErrorCodes.SessionInvalid,
+            UnauthorizedException => ApiErrorCodes.AuthenticationRequired,
             ForbiddenException => ApiErrorCodes.AccessDenied,
             NotFoundException => ApiErrorCodes.NotFound,
-            // The specific conflicts come first: they derive from ConflictException.
-            RevisionConflictException => ApiErrorCodes.RevisionConflict,
-            IdempotencyKeyReusedException => ApiErrorCodes.IdempotencyKeyReused,
-            BusinessRuleRejectedException => ApiErrorCodes.BusinessRuleRejected,
             ConflictException => ApiErrorCodes.ResourceConflict,
-            AssistantWriteNotSupportedException => ApiErrorCodes.AssistantWriteNotSupported,
-            DependencyUnavailableException => ApiErrorCodes.DependencyUnavailable,
-            DatabaseUnavailableException => ApiErrorCodes.DatabaseUnavailable,
+            UnprocessableEntityException => ApiErrorCodes.BusinessRuleRejected,
+            ServiceUnavailableException => ApiErrorCodes.DependencyUnavailable,
             _ => ApiErrorCodes.InternalError,
         };
 }

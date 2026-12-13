@@ -31,7 +31,7 @@ public static class DatabaseExceptionTranslator
 
         if (exception is DbUpdateConcurrencyException)
         {
-            return new RevisionConflictException(innerException: exception);
+            return new ConflictException(ErrorMessages.RevisionConflict, exception);
         }
 
         var postgres =
@@ -45,18 +45,21 @@ public static class DatabaseExceptionTranslator
                     new ConflictException(innerException: exception),
                 PostgresErrorCodes.SerializationFailure
                 or PostgresErrorCodes.DeadlockDetected
-                or PostgresErrorCodes.LockNotAvailable => new DatabaseUnavailableException(innerException: exception),
+                or PostgresErrorCodes.LockNotAvailable => new ServiceUnavailableException(
+                    ErrorMessages.DatabaseUnavailable,
+                    exception
+                ),
                 PostgresErrorCodes.ForeignKeyViolation
                 or PostgresErrorCodes.CheckViolation
                     when postgres.ConstraintName is { } name && BusinessConstraints.Contains(name) =>
-                    new BusinessRuleRejectedException(innerException: exception),
+                    new ConflictException(ErrorMessages.BusinessRuleRejected, exception),
                 _ => new PersistenceFailureException(postgres.SqlState, postgres.ConstraintName, exception),
             };
         }
 
         if (exception is NpgsqlException { IsTransient: true })
         {
-            return new DatabaseUnavailableException(innerException: exception);
+            return new ServiceUnavailableException(ErrorMessages.DatabaseUnavailable, exception);
         }
 
         if (exception is DbUpdateException)

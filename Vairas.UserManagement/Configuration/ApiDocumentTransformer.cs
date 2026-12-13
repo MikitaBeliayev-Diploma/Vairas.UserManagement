@@ -244,7 +244,7 @@ public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer
             "400" => "Invalid JSON, required properties or command arguments (VALIDATION_FAILED).",
             "401" => workloadRead
                 ? "Workload authentication required (AUTHENTICATION_REQUIRED)."
-                : "Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).",
+                : "Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED).",
             "403" => workloadRead
                 ? "Workload scope or local client allowlist rejected (ACCESS_DENIED)."
                 : "Access policy or current business authority rejected (ACCESS_DENIED).",
@@ -256,8 +256,8 @@ public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer
             "500" =>
                 "Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.",
             "503" => workloadRead
-                ? "Owned database unavailable (DATABASE_UNAVAILABLE)."
-                : "Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).",
+                ? "Owned database unavailable (DEPENDENCY_UNAVAILABLE)."
+                : "Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE).",
             _ => throw new ArgumentOutOfRangeException(nameof(status)),
         };
     }

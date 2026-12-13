@@ -5,6 +5,7 @@ public static class ErrorMessages
 {
     public const string AccessDenied = "Access denied.";
     public const string AssistantWriteNotSupported = "Profile changes are not available through the assistant.";
+    public const string AuthenticationRequired = "Authentication required.";
     public const string BusinessRuleRejected = "The command violates a business rule.";
     public const string DatabaseUnavailable = "The database is unavailable.";
     public const string DependencyUnavailable = "A required dependency is unavailable.";

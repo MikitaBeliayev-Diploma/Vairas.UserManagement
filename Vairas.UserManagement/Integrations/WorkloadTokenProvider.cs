@@ -23,7 +23,7 @@ public sealed class WorkloadTokenProvider(
             var settings = options.Value;
             if (string.IsNullOrWhiteSpace(settings.ClientSecret))
             {
-                throw new DependencyUnavailableException();
+                throw new ServiceUnavailableException();
             }
 
             using var request = new HttpRequestMessage(HttpMethod.Post, settings.TokenEndpoint)
@@ -43,7 +43,7 @@ public sealed class WorkloadTokenProvider(
                 .SendAsync(request, ct);
             if (!response.IsSuccessStatusCode)
             {
-                throw new DependencyUnavailableException();
+                throw new ServiceUnavailableException();
             }
 
             var result = await response.Content.ReadFromJsonAsync<TokenResponse>(ct);
@@ -54,7 +54,7 @@ public sealed class WorkloadTokenProvider(
                 || !string.Equals(result.TokenType, SecurityConstants.BearerScheme, StringComparison.OrdinalIgnoreCase)
             )
             {
-                throw new DependencyUnavailableException();
+                throw new ServiceUnavailableException();
             }
 
             token = result.AccessToken;
@@ -66,7 +66,7 @@ public sealed class WorkloadTokenProvider(
                 || ex is OperationCanceledException && !ct.IsCancellationRequested
             )
         {
-            throw new DependencyUnavailableException();
+            throw new ServiceUnavailableException();
         }
         finally
         {

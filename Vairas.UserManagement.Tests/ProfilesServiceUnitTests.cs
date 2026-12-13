@@ -79,7 +79,7 @@ public sealed class ProfilesServiceUnitTests
         f.AddUser();
         var command = f.Command();
         await f.Execute(command);
-        Error(() => f.Execute(command with { FirstName = "Different" }), 409, "IDEMPOTENCY_KEY_REUSED");
+        Error(() => f.Execute(command with { FirstName = "Different" }), 409, "RESOURCE_CONFLICT");
         Assert.That(f.Store.Users.Single().Revision, Is.EqualTo(2));
     }
 
@@ -362,7 +362,7 @@ public sealed class ProfilesServiceUnitTests
         var f = new ProfileServiceFixture();
         f.AddUser();
         f.Actor = f.Actor with { Channel = OperationChannel.MCP };
-        Error(() => f.Execute(f.Command()), 422, "ASSISTANT_WRITE_NOT_SUPPORTED");
+        Error(() => f.Execute(f.Command()), 422, "BUSINESS_RULE_REJECTED");
         Assert.That(f.Store.Operations, Is.Empty);
     }
 
