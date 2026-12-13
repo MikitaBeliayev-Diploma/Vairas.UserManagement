@@ -1,16 +1,10 @@
 # EF migrations are generated code.
 **/Migrations/**
 
-# Shared security policy files: byte-identical copies of Vairas.McpServer/security,
-# checked by Vairas.McpServer/scripts/sync-policy.py. Format the master copy, then sync.
-**/Security/DelegatedContext.cs
-**/Security/ReadPreviewDelegation.cs
-**/Security/LessonAction.cs
-**/Security/LessonActionBinding.cs
-**/Security/LessonActionReceipt.cs
-**/Security/LessonActions.cs
-**/Security/LessonAuthorization.cs
-**/Security/LessonAuthorizationQuery.cs
+# Shared security policy files: copies of Vairas.McpServer/security that may differ from the source only in their
+# namespace line, checked by Vairas.McpServer/scripts/sync-policy.py. Format the master copy, then sync.
+**/Security/Delegation/**
+**/Security/ConfirmedActions/**
 
 # Only C# sources are formatted.
 *.csproj
