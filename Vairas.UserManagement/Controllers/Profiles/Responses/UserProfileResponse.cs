@@ -1,5 +1,3 @@
-using Vairas.UserManagement.Domain.Entities;
-
 namespace Vairas.UserManagement.Controllers.Profiles.Responses;
 
 /// <summary>The authenticated user's global business profile.</summary>

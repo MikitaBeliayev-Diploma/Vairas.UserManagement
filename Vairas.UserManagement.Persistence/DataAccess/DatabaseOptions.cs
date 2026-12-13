@@ -1,6 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-using Vairas.UserManagement.Domain.Entities;
-
 namespace Vairas.UserManagement.Persistence.DataAccess;
 
 public static class DatabaseOptions

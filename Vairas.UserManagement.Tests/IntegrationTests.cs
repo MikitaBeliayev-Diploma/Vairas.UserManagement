@@ -1,13 +1,3 @@
-using System.Net;
-using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Npgsql;
-using NUnit.Framework;
-using Vairas.UserManagement.Domain.Entities;
-using Vairas.UserManagement.Persistence.DataAccess;
-using Vairas.UserManagement.Persistence.Repositories;
-
 namespace Vairas.UserManagement.Tests;
 
 [TestFixture]

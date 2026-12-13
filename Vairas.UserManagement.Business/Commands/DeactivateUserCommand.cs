@@ -1,5 +1,3 @@
-using Vairas.UserManagement.Business.Models;
-
 namespace Vairas.UserManagement.Business.Commands;
 
 /// <summary>Globally deactivates a user at the expected revision. Platform operators only.</summary>

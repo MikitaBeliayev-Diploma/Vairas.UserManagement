@@ -1,9 +1,3 @@
-using Vairas.UserManagement.Business.Dtos;
-using Vairas.UserManagement.Business.Models;
-using Vairas.UserManagement.Business.Options;
-using Vairas.UserManagement.Business.Services;
-using Vairas.UserManagement.Domain.Entities;
-
 namespace Vairas.UserManagement.Tests;
 
 // Ports only: these tests do not construct a DbContext, HTTP client, or database fixture.

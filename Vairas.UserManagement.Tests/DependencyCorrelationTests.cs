@@ -1,10 +1,3 @@
-using System.Collections.Concurrent;
-using System.Net;
-using Microsoft.AspNetCore.Http;
-using NUnit.Framework;
-using Vairas.UserManagement.Integrations;
-using Vairas.UserManagement.Middleware;
-
 namespace Vairas.UserManagement.Tests;
 
 [TestFixture, Category("Unit")]

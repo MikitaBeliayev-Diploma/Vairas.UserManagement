@@ -1,5 +1,3 @@
-using Vairas.UserManagement.Security.Delegation;
-
 namespace Vairas.UserManagement.Middleware;
 
 /// <summary>

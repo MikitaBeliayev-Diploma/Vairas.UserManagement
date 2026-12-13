@@ -1,7 +1,3 @@
-using Microsoft.Extensions.Options;
-using Vairas.UserManagement.Business.Options;
-using Vairas.UserManagement.Configuration.Options;
-
 namespace Vairas.UserManagement.Configuration;
 
 /// <summary>Binds and validates every strongly typed options section; invalid required settings fail at startup.</summary>

@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace Vairas.UserManagement.Configuration;
 
 public static class ConfigureJsonSerialization

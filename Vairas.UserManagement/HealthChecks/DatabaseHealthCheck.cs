@@ -1,7 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
-using Vairas.UserManagement.Persistence.DataAccess;
-
 namespace Vairas.UserManagement.HealthChecks;
 
 /// <summary>

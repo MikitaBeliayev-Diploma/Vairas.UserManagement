@@ -1,5 +1,3 @@
-using Vairas.UserManagement.Business.Models;
-
 namespace Vairas.UserManagement.Business.Interfaces;
 
 public interface IAuthSessionValidator

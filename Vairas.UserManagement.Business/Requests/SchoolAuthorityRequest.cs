@@ -1,5 +1,3 @@
-using Vairas.UserManagement.Domain.Entities;
-
 namespace Vairas.UserManagement.Business.Requests;
 
 public sealed record SchoolAuthorityRequest(

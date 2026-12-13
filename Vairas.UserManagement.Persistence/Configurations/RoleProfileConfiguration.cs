@@ -1,7 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Vairas.UserManagement.Domain.Entities;
-
 namespace Vairas.UserManagement.Persistence.Configurations;
 
 /// <summary>Shared mapping of the three role profiles: one row per user, bound to the user profile.</summary>

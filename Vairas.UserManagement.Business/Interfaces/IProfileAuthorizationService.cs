@@ -1,6 +1,3 @@
-using Vairas.UserManagement.Business.Models;
-using Vairas.UserManagement.Domain.Entities;
-
 namespace Vairas.UserManagement.Business.Interfaces;
 
 /// <summary>Decides whether an actor may read or change profiles. Every refusal is thrown as an exception.</summary>

@@ -1,9 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-using Npgsql;
-using Vairas.UserManagement.Domain.Constants;
-using Vairas.UserManagement.Domain.Exceptions;
-using Vairas.UserManagement.Domain.Metadata;
-
 namespace Vairas.UserManagement.Persistence;
 
 /// <summary>

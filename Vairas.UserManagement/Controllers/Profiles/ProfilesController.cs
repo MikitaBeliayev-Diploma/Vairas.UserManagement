@@ -1,13 +1,3 @@
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using Vairas.UserManagement.Business.Interfaces;
-using Vairas.UserManagement.Controllers.Common.Responses;
-using Vairas.UserManagement.Controllers.Profiles.Requests;
-using Vairas.UserManagement.Controllers.Profiles.Responses;
-using Vairas.UserManagement.Mappings;
-using Vairas.UserManagement.Security.Actors;
-using Vairas.UserManagement.Security.Authorization;
-
 namespace Vairas.UserManagement.Controllers.Profiles;
 
 [Route("api/v1/users/me")]

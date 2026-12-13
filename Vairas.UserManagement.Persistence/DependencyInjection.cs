@@ -1,8 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
-using Vairas.UserManagement.Business.Interfaces;
-using Vairas.UserManagement.Persistence.DataAccess;
-using Vairas.UserManagement.Persistence.Repositories;
-
 namespace Vairas.UserManagement.Persistence;
 
 public static class DependencyInjection

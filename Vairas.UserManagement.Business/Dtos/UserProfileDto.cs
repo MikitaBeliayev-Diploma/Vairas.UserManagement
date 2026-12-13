@@ -1,5 +1,3 @@
-using Vairas.UserManagement.Domain.Entities;
-
 namespace Vairas.UserManagement.Business.Dtos;
 
 /// <summary>The authenticated user's global business profile.</summary>

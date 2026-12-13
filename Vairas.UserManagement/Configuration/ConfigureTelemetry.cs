@@ -1,7 +1,3 @@
-using OpenTelemetry.Metrics;
-using OpenTelemetry.Resources;
-using OpenTelemetry.Trace;
-
 namespace Vairas.UserManagement.Configuration;
 
 public static class ConfigureTelemetry

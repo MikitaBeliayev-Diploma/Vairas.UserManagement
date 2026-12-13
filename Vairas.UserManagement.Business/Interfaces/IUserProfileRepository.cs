@@ -1,6 +1,3 @@
-using Vairas.UserManagement.Business.Dtos;
-using Vairas.UserManagement.Domain.Entities;
-
 namespace Vairas.UserManagement.Business.Interfaces;
 
 public interface IUserProfileRepository

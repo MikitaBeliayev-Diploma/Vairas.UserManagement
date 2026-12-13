@@ -1,8 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
-using Vairas.UserManagement.Business.Models;
-using Vairas.UserManagement.Domain.Entities;
-
 namespace Vairas.UserManagement.Business.Events;
 
 /// <summary>Builds the outbox message announcing that a user was deactivated.</summary>

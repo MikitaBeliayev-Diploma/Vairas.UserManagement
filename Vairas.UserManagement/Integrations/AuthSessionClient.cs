@@ -1,10 +1,3 @@
-using Microsoft.Extensions.Options;
-using Vairas.UserManagement.Business.Interfaces;
-using Vairas.UserManagement.Business.Models;
-using Vairas.UserManagement.Configuration.Options;
-using Vairas.UserManagement.Domain.Constants;
-using Vairas.UserManagement.Domain.Exceptions;
-
 namespace Vairas.UserManagement.Integrations;
 
 public sealed class AuthSessionClient(

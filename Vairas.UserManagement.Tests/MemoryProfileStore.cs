@@ -1,8 +1,3 @@
-using Vairas.UserManagement.Business.Dtos;
-using Vairas.UserManagement.Business.Interfaces;
-using Vairas.UserManagement.Business.Models;
-using Vairas.UserManagement.Domain.Entities;
-
 namespace Vairas.UserManagement.Tests;
 
 /// <summary>In-memory stand-in for the repositories and the unit of work, with transactional copy-on-begin.</summary>

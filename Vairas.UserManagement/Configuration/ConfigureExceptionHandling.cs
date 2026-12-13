@@ -1,7 +1,3 @@
-using Microsoft.AspNetCore.Mvc;
-using Vairas.UserManagement.Domain.Constants;
-using Vairas.UserManagement.Middleware;
-
 namespace Vairas.UserManagement.Configuration;
 
 public static class ConfigureExceptionHandling

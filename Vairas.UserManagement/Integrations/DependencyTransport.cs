@@ -1,9 +1,3 @@
-using System.Net.Http.Headers;
-using System.Text.Json;
-using System.Text.Json.Serialization;
-using Vairas.UserManagement.Domain.Constants;
-using Vairas.UserManagement.Domain.Exceptions;
-
 namespace Vairas.UserManagement.Integrations;
 
 public sealed class DependencyTransport(IHttpClientFactory factory, IWorkloadTokenProvider tokens)

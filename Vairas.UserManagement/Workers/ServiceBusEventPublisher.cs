@@ -1,9 +1,3 @@
-using Azure.Messaging.ServiceBus;
-using Microsoft.Extensions.Options;
-using Vairas.UserManagement.Business.Interfaces;
-using Vairas.UserManagement.Configuration.Options;
-using Vairas.UserManagement.Domain.Entities;
-
 namespace Vairas.UserManagement.Workers;
 
 public sealed class ServiceBusEventPublisher : IEventPublisher, IAsyncDisposable

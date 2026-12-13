@@ -1,12 +1,3 @@
-using Vairas.UserManagement.Business.Interfaces;
-using Vairas.UserManagement.Business.Models;
-using Vairas.UserManagement.Business.Options;
-using Vairas.UserManagement.Business.Requests;
-using Vairas.UserManagement.Domain.Constants;
-using Vairas.UserManagement.Domain.Entities;
-using Vairas.UserManagement.Domain.Exceptions;
-using Vairas.UserManagement.Domain.Metadata;
-
 namespace Vairas.UserManagement.Business.Services;
 
 public sealed class ProfileAuthorizationService(

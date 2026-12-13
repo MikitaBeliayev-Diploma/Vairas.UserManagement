@@ -1,5 +1,3 @@
-using Vairas.UserManagement.Domain.Entities;
-
 namespace Vairas.UserManagement.Controllers.Common.Responses;
 
 /// <summary>Stable command result; the current resource is fetched separately.</summary>

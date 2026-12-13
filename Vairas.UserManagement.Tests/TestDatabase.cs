@@ -1,7 +1,3 @@
-using System.Reflection;
-using Npgsql;
-using Testcontainers.PostgreSql;
-
 namespace Vairas.UserManagement.Tests;
 
 /// <summary>Docker by default, or isolated databases in an explicitly supplied disposable test cluster.</summary>

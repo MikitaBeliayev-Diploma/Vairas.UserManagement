@@ -1,5 +1,3 @@
-using Vairas.UserManagement.Domain.Entities;
-
 namespace Vairas.UserManagement.Business.Dtos;
 
 /// <summary>Stable command result; the current resource is fetched separately.</summary>

@@ -1,5 +1,3 @@
-using Vairas.UserManagement.Middleware;
-
 namespace Vairas.UserManagement.Integrations;
 
 /// <summary>Propagates the normalized request ID at send time, including token acquisition.</summary>

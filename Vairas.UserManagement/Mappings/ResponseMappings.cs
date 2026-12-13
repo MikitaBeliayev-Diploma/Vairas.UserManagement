@@ -1,11 +1,3 @@
-using Vairas.UserManagement.Business.Dtos;
-using Vairas.UserManagement.Controllers.AssistantActor.Responses;
-using Vairas.UserManagement.Controllers.Common.Responses;
-using Vairas.UserManagement.Controllers.DocumentProfile.Responses;
-using Vairas.UserManagement.Controllers.InternalProfiles.Responses;
-using Vairas.UserManagement.Controllers.NotificationBinding.Responses;
-using Vairas.UserManagement.Controllers.Profiles.Responses;
-
 namespace Vairas.UserManagement.Mappings;
 
 /// <summary>Business DTO to HTTP response. The response types own the JSON contract.</summary>

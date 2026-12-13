@@ -1,5 +1,3 @@
-using Microsoft.Extensions.Options;
-
 namespace Vairas.UserManagement.Configuration.Options;
 
 /// <summary>A disabled outbox needs no broker credentials; topic and polling interval are always checked.</summary>

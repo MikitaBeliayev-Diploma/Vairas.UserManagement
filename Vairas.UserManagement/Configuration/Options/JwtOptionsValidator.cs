@@ -1,5 +1,3 @@
-using Microsoft.Extensions.Options;
-
 namespace Vairas.UserManagement.Configuration.Options;
 
 public sealed class JwtOptionsValidator : IValidateOptions<JwtOptions>

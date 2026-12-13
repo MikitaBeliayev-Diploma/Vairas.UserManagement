@@ -1,7 +1,3 @@
-using FluentValidation;
-using Vairas.UserManagement.Business.Models;
-using Vairas.UserManagement.Domain.Metadata;
-
 namespace Vairas.UserManagement.Business.Services;
 
 public sealed class ProfileCommandValidator : AbstractValidator<ProfileCommand>

@@ -1,10 +1,3 @@
-using System.Net.Http.Headers;
-using System.Net.Http.Json;
-using System.Security.Cryptography;
-using Microsoft.EntityFrameworkCore;
-using Npgsql;
-using Vairas.UserManagement.Persistence.DataAccess;
-
 namespace Vairas.UserManagement.Tests;
 
 public sealed class TestEnvironment : IAsyncDisposable

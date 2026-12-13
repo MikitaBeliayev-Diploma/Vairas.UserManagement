@@ -1,5 +1,3 @@
-using Vairas.UserManagement.Business.Models;
-
 namespace Vairas.UserManagement.Business.Commands;
 
 /// <summary>Replaces the caller's personal information at the expected revision.</summary>

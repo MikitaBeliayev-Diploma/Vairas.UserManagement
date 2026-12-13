@@ -1,9 +1,3 @@
-using System.Security.Claims;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.Extensions.Options;
-using Vairas.UserManagement.Configuration.Options;
-
 namespace Vairas.UserManagement.Security.Authorization;
 
 public sealed class ProfileEntryAuthorizationHandler(IOptions<JwtOptions> settings)

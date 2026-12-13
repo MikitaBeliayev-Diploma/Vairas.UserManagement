@@ -1,10 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
-using Microsoft.Extensions.Options;
-using Vairas.UserManagement.Configuration.Options;
-using Vairas.UserManagement.Domain.Constants;
-using Vairas.UserManagement.Domain.Exceptions;
-
 namespace Vairas.UserManagement.Integrations;
 
 public sealed class WorkloadTokenProvider(

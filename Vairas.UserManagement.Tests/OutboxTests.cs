@@ -1,14 +1,3 @@
-using Azure.Messaging.ServiceBus;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
-using Moq;
-using NUnit.Framework;
-using Vairas.UserManagement.Business.Interfaces;
-using Vairas.UserManagement.Configuration.Options;
-using Vairas.UserManagement.Domain.Entities;
-using Vairas.UserManagement.Workers;
-
 namespace Vairas.UserManagement.Tests;
 
 [TestFixture, Category("Unit")]

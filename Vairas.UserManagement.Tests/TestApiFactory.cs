@@ -1,17 +1,3 @@
-using System.Security.Cryptography;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.IdentityModel.Protocols;
-using Microsoft.IdentityModel.Protocols.OpenIdConnect;
-using Vairas.UserManagement.Business.Options;
-using Vairas.UserManagement.Configuration.Options;
-using Vairas.UserManagement.Persistence.DataAccess;
-
 namespace Vairas.UserManagement.Tests;
 
 public sealed class TestApiFactory(string connection, DependencyServer server, Guid operatorIdentity)

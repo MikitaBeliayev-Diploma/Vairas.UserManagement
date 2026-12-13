@@ -1,5 +1,3 @@
-using Vairas.UserManagement.Configuration;
-
 namespace Vairas.UserManagement;
 
 public static class DependencyInjection

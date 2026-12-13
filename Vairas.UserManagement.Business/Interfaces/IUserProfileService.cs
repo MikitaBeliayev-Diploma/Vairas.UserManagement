@@ -1,8 +1,3 @@
-using Vairas.UserManagement.Business.Commands;
-using Vairas.UserManagement.Business.Dtos;
-using Vairas.UserManagement.Business.Models;
-using Vairas.UserManagement.Domain.Entities;
-
 namespace Vairas.UserManagement.Business.Interfaces;
 
 public interface IUserProfileService

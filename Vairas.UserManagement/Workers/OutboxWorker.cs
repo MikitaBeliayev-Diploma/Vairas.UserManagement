@@ -1,9 +1,3 @@
-using System.Diagnostics;
-using System.Diagnostics.Metrics;
-using Microsoft.Extensions.Options;
-using Vairas.UserManagement.Business.Interfaces;
-using Vairas.UserManagement.Configuration.Options;
-
 namespace Vairas.UserManagement.Workers;
 
 public sealed class OutboxWorker(

@@ -1,9 +1,3 @@
-using FluentValidation;
-using Microsoft.Extensions.DependencyInjection;
-using Vairas.UserManagement.Business.Interfaces;
-using Vairas.UserManagement.Business.Models;
-using Vairas.UserManagement.Business.Services;
-
 namespace Vairas.UserManagement.Business;
 
 public static class DependencyInjection

@@ -1,9 +1,3 @@
-using FluentValidation;
-using Microsoft.AspNetCore.Diagnostics;
-using Microsoft.EntityFrameworkCore;
-using Vairas.UserManagement.Domain.Constants;
-using Vairas.UserManagement.Domain.Exceptions;
-
 namespace Vairas.UserManagement.Middleware;
 
 public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : IExceptionHandler

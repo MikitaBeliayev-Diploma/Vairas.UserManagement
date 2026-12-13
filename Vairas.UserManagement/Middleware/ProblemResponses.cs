@@ -1,6 +1,3 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-
 namespace Vairas.UserManagement.Middleware;
 
 public static class ProblemResponses

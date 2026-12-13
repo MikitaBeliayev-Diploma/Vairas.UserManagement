@@ -1,12 +1,3 @@
-using Microsoft.AspNetCore.Mvc;
-using Vairas.UserManagement.Business.Constants;
-using Vairas.UserManagement.Business.Dtos;
-using Vairas.UserManagement.Domain.Constants;
-using Vairas.UserManagement.Domain.Entities;
-using Vairas.UserManagement.Domain.Exceptions;
-using Vairas.UserManagement.Mappings;
-using Vairas.UserManagement.Middleware;
-
 namespace Vairas.UserManagement.Controllers;
 
 /// <summary>

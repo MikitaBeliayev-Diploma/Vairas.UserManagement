@@ -1,5 +1,3 @@
-using Vairas.UserManagement.Business.Models;
-
 namespace Vairas.UserManagement.Business.Commands;
 
 /// <summary>Creates the profile bound to the authenticated identity. A revision must not be supplied.</summary>

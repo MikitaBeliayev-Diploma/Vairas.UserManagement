@@ -1,6 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Design;
-
 namespace Vairas.UserManagement.Persistence.DataAccess;
 
 public sealed class VairasDbContextFactory : IDesignTimeDbContextFactory<VairasDbContext>

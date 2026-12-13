@@ -1,12 +1,3 @@
-using System.Diagnostics;
-using System.Security.Claims;
-using Microsoft.AspNetCore.Authentication;
-using Vairas.UserManagement.Business.Models;
-using Vairas.UserManagement.Domain.Constants;
-using Vairas.UserManagement.Domain.Entities;
-using Vairas.UserManagement.Domain.Exceptions;
-using Vairas.UserManagement.Middleware;
-
 namespace Vairas.UserManagement.Security.Actors;
 
 public sealed class ActorContextFactory : IActorContextFactory

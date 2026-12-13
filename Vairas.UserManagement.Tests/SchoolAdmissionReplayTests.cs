@@ -1,6 +1,3 @@
-using NUnit.Framework;
-using Vairas.UserManagement.Business.Models;
-
 namespace Vairas.UserManagement.Tests;
 
 [TestFixture, Category("Unit")]

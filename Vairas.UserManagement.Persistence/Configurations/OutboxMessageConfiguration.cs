@@ -1,8 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Vairas.UserManagement.Domain.Entities;
-using Vairas.UserManagement.Domain.Metadata;
-
 namespace Vairas.UserManagement.Persistence.Configurations;
 
 public sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<OutboxMessage>

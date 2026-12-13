@@ -1,5 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-
 namespace Vairas.UserManagement.Middleware;
 
 public sealed class CorrelationMiddleware(RequestDelegate next)

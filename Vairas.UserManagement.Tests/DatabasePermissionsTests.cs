@@ -1,7 +1,3 @@
-using System.Net;
-using Npgsql;
-using NUnit.Framework;
-
 namespace Vairas.UserManagement.Tests;
 
 [TestFixture, Category("Integration"), NonParallelizable]

@@ -1,5 +1,3 @@
-using Vairas.UserManagement.Domain.Entities;
-
 namespace Vairas.UserManagement.Business.Dtos;
 
 /// <summary>A user profile as other services may read it, without the role identifiers.</summary>

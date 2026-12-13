@@ -1,5 +1,3 @@
-using Vairas.UserManagement.Business.Models;
-
 namespace Vairas.UserManagement.Business.Commands;
 
 /// <summary>Makes a user the first administrator of a school. Platform operators on a bootstrap workload only.</summary>

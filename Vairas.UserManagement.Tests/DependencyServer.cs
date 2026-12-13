@@ -1,18 +1,3 @@
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text.Json.Serialization;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Hosting.Server;
-using Microsoft.AspNetCore.Hosting.Server.Features;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.IdentityModel.Tokens;
-using Vairas.UserManagement.Business.Models;
-using Vairas.UserManagement.Business.Requests;
-using Vairas.UserManagement.Integrations;
-
 namespace Vairas.UserManagement.Tests;
 
 public sealed class DependencyServer : IAsyncDisposable

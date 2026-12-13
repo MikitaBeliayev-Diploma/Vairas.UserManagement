@@ -1,6 +1,3 @@
-using Microsoft.AspNetCore.OpenApi;
-using Microsoft.OpenApi;
-
 namespace Vairas.UserManagement.Configuration;
 
 public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer

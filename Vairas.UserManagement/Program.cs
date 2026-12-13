@@ -1,10 +1,3 @@
-using Vairas.UserManagement;
-using Vairas.UserManagement.Business;
-using Vairas.UserManagement.Configuration;
-using Vairas.UserManagement.Domain.Constants;
-using Vairas.UserManagement.Middleware;
-using Vairas.UserManagement.Persistence;
-
 const string ConnectionStringName = "UserManagement";
 
 var builder = WebApplication.CreateBuilder(args);

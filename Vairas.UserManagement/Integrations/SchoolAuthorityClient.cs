@@ -1,9 +1,3 @@
-using Microsoft.Extensions.Options;
-using Vairas.UserManagement.Business.Interfaces;
-using Vairas.UserManagement.Business.Models;
-using Vairas.UserManagement.Business.Requests;
-using Vairas.UserManagement.Configuration.Options;
-
 namespace Vairas.UserManagement.Integrations;
 
 public sealed class SchoolAuthorityClient(DependencyTransport transport, IOptions<DependencyOptions> options)
