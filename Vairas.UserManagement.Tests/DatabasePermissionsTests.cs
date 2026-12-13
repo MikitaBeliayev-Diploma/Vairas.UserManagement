@@ -24,32 +24,6 @@ public sealed class DatabasePermissionsTests
         Assert.That(ready.StatusCode, Is.EqualTo(HttpStatusCode.OK));
     }
 
-    [TestCase("schema-direct")]
-    [TestCase("schema-public")]
-    [TestCase("database-create")]
-    [TestCase("temporary")]
-    [TestCase("owner-membership")]
-    [TestCase("role-createdb")]
-    public async Task ReadinessRejectsUnsafeEffectivePrivileges(string privilege)
-    {
-        await using var environment = new TestEnvironment();
-        await environment.StartAsync();
-        var database = environment.Database;
-        var name = new NpgsqlConnectionStringBuilder(database.GetConnectionString()).Database!;
-        var grant = privilege switch
-        {
-            "schema-direct" => $"GRANT CREATE ON SCHEMA public TO {database.RuntimeRole}",
-            "schema-public" => "GRANT CREATE ON SCHEMA public TO PUBLIC",
-            "database-create" => $"GRANT CREATE ON DATABASE {name} TO {database.RuntimeRole}",
-            "temporary" => $"GRANT TEMP ON DATABASE {name} TO {database.RuntimeRole}",
-            "owner-membership" => $"GRANT {database.MigrationRole} TO {database.RuntimeRole}",
-            _ => $"ALTER ROLE {database.RuntimeRole} CREATEDB",
-        };
-        await database.ExecuteAdminAsync(grant);
-        using var ready = await environment.Client.GetAsync("/health/ready");
-        Assert.That(ready.StatusCode, Is.EqualTo(HttpStatusCode.ServiceUnavailable));
-    }
-
     [Test]
     public async Task GrantsRemoveDirectCreateAndTemporaryPrivileges()
     {

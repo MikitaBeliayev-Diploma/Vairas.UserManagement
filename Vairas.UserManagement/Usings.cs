@@ -46,7 +46,6 @@ global using Vairas.UserManagement.Controllers.Profiles.Responses;
 global using Vairas.UserManagement.Domain.Constants;
 global using Vairas.UserManagement.Domain.Entities;
 global using Vairas.UserManagement.Domain.Exceptions;
-global using Vairas.UserManagement.HealthChecks;
 global using Vairas.UserManagement.Integrations;
 global using Vairas.UserManagement.Mappings;
 global using Vairas.UserManagement.Middleware;
