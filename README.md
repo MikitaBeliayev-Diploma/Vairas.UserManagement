@@ -8,9 +8,9 @@ Management owns memberships and invitation authority.
 
 | Project | Responsibility |
 |---|---|
-| `Vairas.UserManagement` | HTTP API: `Controllers/`, `Requests/`, `Responses/`, `Mappings/`, `Configuration/Configure*`, security, dependency clients, outbox worker |
+| `Vairas.UserManagement` | HTTP API: `Controllers/<Feature>/` with its `Requests/` and `Responses/`, `Mappings/`, `Configuration/Configure*`, `Middleware/`, security, dependency clients, outbox worker |
 | `Vairas.UserManagement.Business` | `Services/` (`UserProfileService`, `ProfileAuthorizationService`), `Commands/`, `Dtos/`, validation, interfaces of repositories and dependencies |
-| `Vairas.UserManagement.Domain` | Profiles with their behaviour, operation outcomes, outbox records |
+| `Vairas.UserManagement.Domain` | Profiles with their behaviour, operation outcomes, outbox records, `Exceptions/`, `Metadata/` (limits and database names shared by validation and mapping), error codes |
 | `Vairas.UserManagement.Persistence` | `Repositories/`, `UnitOfWork` (transactions, advisory locks), `Configurations/` (EF Core mappings), migrations |
 | `Vairas.UserManagement.Tests` | NUnit tests with PostgreSQL Testcontainers and loopback HTTP doubles |
 
