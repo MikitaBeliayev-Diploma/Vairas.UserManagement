@@ -1,4 +1,4 @@
-namespace Vairas.UserManagement.Tests;
+namespace Vairas.UserManagement.Tests.Infrastructure;
 
 public sealed class TestEnvironment : IAsyncDisposable
 {

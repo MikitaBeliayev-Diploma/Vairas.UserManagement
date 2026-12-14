@@ -1,4 +1,4 @@
-namespace Vairas.UserManagement.Tests;
+namespace Vairas.UserManagement.Tests.Infrastructure;
 
 /// <summary>Docker by default, or isolated databases in an explicitly supplied disposable test cluster.</summary>
 public sealed class TestDatabase : IAsyncDisposable

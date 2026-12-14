@@ -1,4 +1,4 @@
-namespace Vairas.UserManagement.Tests;
+namespace Vairas.UserManagement.Tests.Workers;
 
 [TestFixture, Category("Unit")]
 public sealed class OutboxTests

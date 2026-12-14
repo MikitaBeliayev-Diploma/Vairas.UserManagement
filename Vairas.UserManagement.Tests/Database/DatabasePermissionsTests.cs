@@ -1,4 +1,4 @@
-namespace Vairas.UserManagement.Tests;
+namespace Vairas.UserManagement.Tests.Database;
 
 [TestFixture, Category("Integration"), NonParallelizable]
 public sealed class DatabasePermissionsTests

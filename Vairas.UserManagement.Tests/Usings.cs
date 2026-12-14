@@ -45,5 +45,6 @@ global using Vairas.UserManagement.Integrations;
 global using Vairas.UserManagement.Middleware;
 global using Vairas.UserManagement.Persistence.DataAccess;
 global using Vairas.UserManagement.Persistence.Repositories;
+global using Vairas.UserManagement.Tests.Infrastructure;
 global using Vairas.UserManagement.Utils;
 global using Vairas.UserManagement.Workers;

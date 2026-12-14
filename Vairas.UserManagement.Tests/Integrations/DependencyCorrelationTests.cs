@@ -1,4 +1,4 @@
-namespace Vairas.UserManagement.Tests;
+namespace Vairas.UserManagement.Tests.Integrations;
 
 [TestFixture, Category("Unit")]
 public sealed class DependencyCorrelationTests
