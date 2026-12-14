@@ -12,7 +12,9 @@ Management owns memberships and invitation authority.
 | `Vairas.UserManagement.Business` | `Services/` (`UserProfileService`, `ProfileAuthorizationService`), `Commands/`, `Dtos/`, validation, interfaces of repositories and dependencies |
 | `Vairas.UserManagement.Domain` | Profiles with their behaviour, operation outcomes, outbox records, `Exceptions/`, `Metadata/` (limits and database names shared by validation and mapping), error codes |
 | `Vairas.UserManagement.Persistence` | `Repositories/`, `UnitOfWork` (transactions, advisory locks), `EntityTypeConfigurations/` (EF Core mappings), migrations |
-| `Vairas.UserManagement.Tests` | NUnit tests with PostgreSQL Testcontainers and loopback HTTP doubles |
+| `Vairas.UserManagement.Domain.Tests` | Unit tests of the entities |
+| `Vairas.UserManagement.Business.Tests` | Unit tests of the services, validation and mappings; repositories and outgoing clients are Moq mocks, no connections |
+| `Vairas.UserManagement.Tests` | Tests of the API project: integration tests over HTTP against PostgreSQL in a Testcontainers container (`Api/`, `Database/`), plus unit tests of its own classes |
 
 Each layer registers its own services in `DependencyInjection.cs` (`AddBusiness`, `AddPersistence`, `AddApi`). Data
 crosses layers as `Request` → command → entity and back as entity → `Dto` → `Response`. The rules are described in
@@ -47,8 +49,11 @@ migrations are applied with `dotnet ef database update` by the migration role, n
 ## Tests
 
 ```powershell
-dotnet test Vairas.UserManagement.slnx          # Docker required for PostgreSQL tests
-./scripts/verify.ps1 -SkipIntegration           # unit tests with the coverage gate
+dotnet test Vairas.UserManagement.slnx                 # everything; Docker required for the integration tests
+dotnet test Vairas.UserManagement.Domain.Tests         # unit tests, no Docker
+dotnet test Vairas.UserManagement.Business.Tests       # unit tests, no Docker
+./scripts/verify.ps1 -SkipIntegration                  # all unit tests with the Business coverage gate (70%)
+./scripts/verify.ps1                                   # the same plus the integration tests
 ```
 
 API export: `api/`. Extended notes, validation reports and evidence: `../../Documentation/Communication/Api/user-management.openapi.yaml` (published contract) and `../../Documentation/Database/user-management/` (database).
