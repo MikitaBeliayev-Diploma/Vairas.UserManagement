@@ -9,7 +9,10 @@ public sealed class SharedTestEnvironment
 {
     private static readonly Lazy<Task<TestEnvironment>> Environment = new(StartAsync);
 
-    public static Task<TestEnvironment> GetAsync() => Environment.Value;
+    public static Task<TestEnvironment> GetAsync()
+    {
+        return Environment.Value;
+    }
 
     [OneTimeTearDown]
     public async Task Stop()

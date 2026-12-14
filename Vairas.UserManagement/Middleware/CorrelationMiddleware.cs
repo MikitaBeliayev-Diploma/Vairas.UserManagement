@@ -4,7 +4,10 @@ public sealed class CorrelationMiddleware(RequestDelegate next)
 {
     public const string ItemKey = "Vairas.CorrelationId";
 
-    public static string GetId(HttpContext http) => http.Items[ItemKey]?.ToString() ?? http.TraceIdentifier;
+    public static string GetId(HttpContext http)
+    {
+        return http.Items[ItemKey]?.ToString() ?? http.TraceIdentifier;
+    }
 
     public async Task InvokeAsync(HttpContext http)
     {

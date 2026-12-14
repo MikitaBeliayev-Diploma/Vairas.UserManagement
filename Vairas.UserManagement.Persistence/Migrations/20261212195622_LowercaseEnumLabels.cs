@@ -11,7 +11,9 @@ namespace Vairas.UserManagement.Persistence.Migrations;
 /// </summary>
 public partial class LowercaseEnumLabels : Migration
 {
-    protected override void Up(MigrationBuilder migrationBuilder) => migrationBuilder.Sql("""
+    protected override void Up(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.Sql("""
         ALTER TYPE um_user_status RENAME VALUE 'Active' TO 'active';
         ALTER TYPE um_user_status RENAME VALUE 'Inactive' TO 'inactive';
         ALTER TYPE um_operation_outcome RENAME VALUE 'Applied' TO 'applied';
@@ -20,8 +22,11 @@ public partial class LowercaseEnumLabels : Migration
         ALTER TYPE um_channel RENAME VALUE 'MCP' TO 'mcp';
         ALTER TYPE um_channel RENAME VALUE 'Internal' TO 'internal';
         """);
+    }
 
-    protected override void Down(MigrationBuilder migrationBuilder) => migrationBuilder.Sql("""
+    protected override void Down(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.Sql("""
         ALTER TYPE um_user_status RENAME VALUE 'active' TO 'Active';
         ALTER TYPE um_user_status RENAME VALUE 'inactive' TO 'Inactive';
         ALTER TYPE um_operation_outcome RENAME VALUE 'applied' TO 'Applied';
@@ -30,4 +35,5 @@ public partial class LowercaseEnumLabels : Migration
         ALTER TYPE um_channel RENAME VALUE 'mcp' TO 'MCP';
         ALTER TYPE um_channel RENAME VALUE 'internal' TO 'Internal';
         """);
+    }
 }

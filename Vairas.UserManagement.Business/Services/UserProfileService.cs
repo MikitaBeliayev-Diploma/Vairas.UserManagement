@@ -43,11 +43,15 @@ public sealed class UserProfileService(
         return id.HasValue ? new(kind, id.Value, user.UserId, true) : throw new NotFoundException();
     }
 
-    public async Task<UserDto?> FindUserAsync(Guid userId, CancellationToken ct) =>
-        (await users.FindByIdAsync(userId, ct))?.ToDto();
+    public async Task<UserDto?> FindUserAsync(Guid userId, CancellationToken ct)
+    {
+        return (await users.FindByIdAsync(userId, ct))?.ToDto();
+    }
 
-    public async Task<RoleProfileDto> FindRoleAsync(ProfileKind kind, Guid profileId, CancellationToken ct) =>
-        await roles.FindAsync(kind, profileId, ct) ?? throw new NotFoundException();
+    public async Task<RoleProfileDto> FindRoleAsync(ProfileKind kind, Guid profileId, CancellationToken ct)
+    {
+        return await roles.FindAsync(kind, profileId, ct) ?? throw new NotFoundException();
+    }
 
     public async Task<UserRoleProfilesDto> FindRoleProfilesAsync(Guid userId, CancellationToken ct)
     {
@@ -78,31 +82,46 @@ public sealed class UserProfileService(
         CreateUserCommand command,
         ActorContext actor,
         CancellationToken ct
-    ) => RunAsync(command.ToProfileCommand(), actor, ApplyCreateUser, ct);
+    )
+    {
+        return RunAsync(command.ToProfileCommand(), actor, ApplyCreateUser, ct);
+    }
 
     public Task<OperationReceiptDto> UpdateUserAsync(
         UpdateUserCommand command,
         ActorContext actor,
         CancellationToken ct
-    ) => RunAsync(command.ToProfileCommand(), actor, ApplyUpdateUser, ct);
+    )
+    {
+        return RunAsync(command.ToProfileCommand(), actor, ApplyUpdateUser, ct);
+    }
 
     public Task<OperationReceiptDto> DeactivateUserAsync(
         DeactivateUserCommand command,
         ActorContext actor,
         CancellationToken ct
-    ) => RunAsync(command.ToProfileCommand(), actor, ApplyDeactivateUser, ct);
+    )
+    {
+        return RunAsync(command.ToProfileCommand(), actor, ApplyDeactivateUser, ct);
+    }
 
     public Task<OperationReceiptDto> CreateRoleProfileAsync(
         CreateRoleProfileCommand command,
         ActorContext actor,
         CancellationToken ct
-    ) => RunAsync(command.ToProfileCommand(), actor, ApplyCreateRoleProfileAsync, ct);
+    )
+    {
+        return RunAsync(command.ToProfileCommand(), actor, ApplyCreateRoleProfileAsync, ct);
+    }
 
     public Task<OperationReceiptDto> BootstrapAdministratorAsync(
         BootstrapAdministratorCommand command,
         ActorContext actor,
         CancellationToken ct
-    ) => RunAsync(command.ToProfileCommand(), actor, ApplyCreateRoleProfileAsync, ct);
+    )
+    {
+        return RunAsync(command.ToProfileCommand(), actor, ApplyCreateRoleProfileAsync, ct);
+    }
 
     /// <summary>
     /// The steps shared by every command. Their order decides which error a caller sees first and must not change:
@@ -306,8 +325,13 @@ public sealed class UserProfileService(
         ProfileCommandContext context,
         long? resultingRevision,
         string code = OutcomeCodes.Applied
-    ) => new(OperationOutcome.Applied, code, TargetKinds.UserProfile, context.UserId, resultingRevision);
+    )
+    {
+        return new(OperationOutcome.Applied, code, TargetKinds.UserProfile, context.UserId, resultingRevision);
+    }
 
-    private static CommandOutcome Rejected(ProfileCommandContext context, string code) =>
-        new(OperationOutcome.Rejected, code, TargetKinds.UserProfile, context.UserId, null);
+    private static CommandOutcome Rejected(ProfileCommandContext context, string code)
+    {
+        return new(OperationOutcome.Rejected, code, TargetKinds.UserProfile, context.UserId, null);
+    }
 }

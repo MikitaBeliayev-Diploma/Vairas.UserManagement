@@ -13,17 +13,22 @@ public sealed class UserProfileRepository(VairasDbContext db) : IUserProfileRepo
         nameof(UserProfile.UpdatedAt),
     ];
 
-    public Task<UserProfile?> FindByIdAsync(Guid userId, CancellationToken ct) =>
-        db.Users.AsNoTracking().SingleOrDefaultAsync(x => x.UserId == userId, ct);
+    public Task<UserProfile?> FindByIdAsync(Guid userId, CancellationToken ct)
+    {
+        return db.Users.AsNoTracking().SingleOrDefaultAsync(x => x.UserId == userId, ct);
+    }
 
-    public Task<UserProfile?> FindByIdentityIdAsync(Guid identityId, CancellationToken ct) =>
-        db.Users.AsNoTracking().SingleOrDefaultAsync(x => x.IdentityId == identityId, ct);
+    public Task<UserProfile?> FindByIdentityIdAsync(Guid identityId, CancellationToken ct)
+    {
+        return db.Users.AsNoTracking().SingleOrDefaultAsync(x => x.IdentityId == identityId, ct);
+    }
 
     public async Task<IReadOnlyList<PersonNameDto>> FindNamesAsync(
         IReadOnlyCollection<Guid> userIds,
         CancellationToken ct
-    ) =>
-        await (
+    )
+    {
+        return await (
             from user in db.Users.AsNoTracking()
             where userIds.Contains(user.UserId)
             select new PersonNameDto(
@@ -34,8 +39,12 @@ public sealed class UserProfileRepository(VairasDbContext db) : IUserProfileRepo
                 db.Teachers.Where(x => x.UserId == user.UserId).Select(x => (Guid?)x.TeacherId).FirstOrDefault()
             )
         ).ToListAsync(ct);
+    }
 
-    public void Add(UserProfile profile) => db.Users.Add(profile);
+    public void Add(UserProfile profile)
+    {
+        db.Users.Add(profile);
+    }
 
     /// <summary>
     /// Profiles are read without tracking, so the changed one is attached here. The revision is the concurrency

@@ -6,11 +6,13 @@ public sealed class SchoolAuthorityClient(
     IOptions<DependencyOptions> options
 ) : DependencyClient(http, tokens), ISchoolAuthorityClient
 {
-    public Task<SchoolAuthorityResult> ValidateAsync(SchoolAuthorityRequest request, CancellationToken ct) =>
-        PostAsync<SchoolAuthorityRequest, SchoolAuthorityResult>(
+    public Task<SchoolAuthorityResult> ValidateAsync(SchoolAuthorityRequest request, CancellationToken ct)
+    {
+        return PostAsync<SchoolAuthorityRequest, SchoolAuthorityResult>(
             options.Value.SchoolBaseUrl,
             IntegrationConstants.ProfileProvisioningValidationPath,
             request,
             ct
         );
+    }
 }

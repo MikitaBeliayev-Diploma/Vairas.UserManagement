@@ -8,8 +8,10 @@ public sealed class ProfileAuthorizationService(
     TimeProvider clock
 ) : IProfileAuthorizationService
 {
-    public Task<DateTimeOffset> ValidateSessionAsync(ActorContext actor, CancellationToken ct) =>
-        sessions.ValidateAsync(actor, ct);
+    public Task<DateTimeOffset> ValidateSessionAsync(ActorContext actor, CancellationToken ct)
+    {
+        return sessions.ValidateAsync(actor, ct);
+    }
 
     public void EnsureSessionStillValid(DateTimeOffset sessionValidUntil)
     {
@@ -128,17 +130,21 @@ public sealed class ProfileAuthorizationService(
         EnsureActive(issuer);
     }
 
-    private static bool IsPrivileged(ProfileCommandKind kind) =>
-        kind is ProfileCommandKind.Deactivate or ProfileCommandKind.BootstrapAdministrator;
+    private static bool IsPrivileged(ProfileCommandKind kind)
+    {
+        return kind is ProfileCommandKind.Deactivate or ProfileCommandKind.BootstrapAdministrator;
+    }
 
-    private static ProfileKind? StaffRoleOf(ProfileCommandKind kind) =>
-        kind switch
+    private static ProfileKind? StaffRoleOf(ProfileCommandKind kind)
+    {
+        return kind switch
         {
             ProfileCommandKind.CreateTeacher => ProfileKind.Teacher,
             ProfileCommandKind.CreateAdministrator or ProfileCommandKind.BootstrapAdministrator =>
                 ProfileKind.Administrator,
             _ => null,
         };
+    }
 
     /// <summary>School must confirm the invitation or bootstrap for exactly this request, field by field.</summary>
     private async Task<CommandAuthority> RequestSchoolAuthorityAsync(

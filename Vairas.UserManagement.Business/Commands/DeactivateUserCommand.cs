@@ -8,8 +8,9 @@ public sealed record DeactivateUserCommand
     public long? ExpectedRevision { get; init; }
     public string? Reason { get; init; }
 
-    internal ProfileCommand ToProfileCommand() =>
-        new()
+    internal ProfileCommand ToProfileCommand()
+    {
+        return new()
         {
             OperationId = OperationId,
             Kind = ProfileCommandKind.Deactivate,
@@ -17,4 +18,5 @@ public sealed record DeactivateUserCommand
             ExpectedRevision = ExpectedRevision,
             Reason = Reason,
         };
+    }
 }

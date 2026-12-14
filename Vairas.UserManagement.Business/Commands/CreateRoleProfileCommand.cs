@@ -11,8 +11,9 @@ public sealed record CreateRoleProfileCommand
     public Guid? SchoolId { get; init; }
     public Guid? InvitationId { get; init; }
 
-    internal ProfileCommand ToProfileCommand() =>
-        new()
+    internal ProfileCommand ToProfileCommand()
+    {
+        return new()
         {
             OperationId = OperationId,
             Kind = Role switch
@@ -24,4 +25,5 @@ public sealed record CreateRoleProfileCommand
             SchoolId = SchoolId,
             InvitationId = InvitationId,
         };
+    }
 }

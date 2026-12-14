@@ -11,7 +11,9 @@ namespace Vairas.UserManagement.Persistence.Migrations;
 /// </summary>
 public partial class EnumsAsText : Migration
 {
-    protected override void Up(MigrationBuilder migrationBuilder) => migrationBuilder.Sql("""
+    protected override void Up(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.Sql("""
         ALTER TABLE profile_operation DROP CONSTRAINT um_mcp_write_confirmation;
         ALTER TABLE user_profile ALTER COLUMN status DROP DEFAULT;
 
@@ -36,8 +38,11 @@ public partial class EnumsAsText : Migration
         DROP TYPE um_operation_outcome;
         DROP TYPE um_channel;
         """);
+    }
 
-    protected override void Down(MigrationBuilder migrationBuilder) => migrationBuilder.Sql("""
+    protected override void Down(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.Sql("""
         CREATE TYPE um_user_status AS ENUM ('active', 'inactive');
         CREATE TYPE um_operation_outcome AS ENUM ('applied', 'rejected');
         CREATE TYPE um_channel AS ENUM ('web', 'mcp', 'internal');
@@ -54,4 +59,5 @@ public partial class EnumsAsText : Migration
         ALTER TABLE profile_operation ADD CONSTRAINT um_mcp_write_confirmation
             CHECK (channel <> 'mcp' OR outcome <> 'applied' OR confirmation_id IS NOT NULL);
         """);
+    }
 }

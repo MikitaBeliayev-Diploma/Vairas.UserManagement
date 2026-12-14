@@ -192,8 +192,9 @@ public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer
         return Task.CompletedTask;
     }
 
-    private static OpenApiResponse ReceiptResponse(OpenApiDocument document, string description) =>
-        new()
+    private static OpenApiResponse ReceiptResponse(OpenApiDocument document, string description)
+    {
+        return new()
         {
             Description = description,
             Content = new Dictionary<string, OpenApiMediaType>
@@ -205,6 +206,7 @@ public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer
                 ["text/json"] = new() { Schema = new OpenApiSchemaReference("OperationReceiptResponse", document) },
             },
         };
+    }
 
     private static IEnumerable<string> ErrorStatuses(string path, HttpMethod method)
     {

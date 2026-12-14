@@ -7,8 +7,9 @@ public static class DependencyInjection
     /// handling, authentication and authorization, outgoing HTTP clients, the message broker, health checks and
     /// telemetry. Each concern keeps its own *Configuration class in <c>Configuration/</c>.
     /// </summary>
-    public static IServiceCollection AddApi(this IServiceCollection services, IConfiguration configuration) =>
-        services
+    public static IServiceCollection AddApi(this IServiceCollection services, IConfiguration configuration)
+    {
+        return services
             .AddUserManagementOptions(configuration)
             .AddJsonSerialization()
             .AddOpenApiDocument()
@@ -19,4 +20,5 @@ public static class DependencyInjection
             .AddMessageBroker()
             .AddServiceHealthChecks()
             .AddServiceTelemetry(configuration);
+    }
 }

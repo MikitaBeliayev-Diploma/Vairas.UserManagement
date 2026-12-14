@@ -11,7 +11,10 @@ public abstract class VairasApiBaseController : ControllerBase
     protected string CorrelationId => CorrelationMiddleware.GetId(HttpContext);
 
     /// <summary>The value of a claim of the authenticated caller, or null when the token does not carry it.</summary>
-    protected string? ReadClaimValue(string claimType) => User.FindFirst(claimType)?.Value;
+    protected string? ReadClaimValue(string claimType)
+    {
+        return User.FindFirst(claimType)?.Value;
+    }
 
     /// <summary>
     /// Turns a command receipt into the HTTP answer: a rejection is a problem, a first creation is 201 and
@@ -43,12 +46,14 @@ public abstract class VairasApiBaseController : ControllerBase
         return create && receipt.Code != OutcomeCodes.AlreadyExists ? Created(location, response) : Ok(response);
     }
 
-    protected static ProfileKind ParseProfileKind(string role) =>
-        role.ToLowerInvariant() switch
+    protected static ProfileKind ParseProfileKind(string role)
+    {
+        return role.ToLowerInvariant() switch
         {
             "student" => ProfileKind.Student,
             "teacher" => ProfileKind.Teacher,
             "administrator" => ProfileKind.Administrator,
             _ => throw new NotFoundException(),
         };
+    }
 }

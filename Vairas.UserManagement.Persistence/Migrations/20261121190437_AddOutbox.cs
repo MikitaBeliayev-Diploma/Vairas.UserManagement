@@ -6,7 +6,9 @@ namespace Vairas.UserManagement.Persistence.Migrations;
 
 public partial class AddOutbox : Migration
 {
-    protected override void Up(MigrationBuilder migrationBuilder) => migrationBuilder.Sql("""
+    protected override void Up(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.Sql("""
         CREATE TABLE outbox_message (
             event_id uuid PRIMARY KEY NOT NULL,
             aggregate_id uuid NOT NULL,
@@ -28,5 +30,10 @@ public partial class AddOutbox : Migration
         CREATE INDEX "IX_outbox_message_next_attempt_at_occurred_at"
             ON outbox_message(next_attempt_at, occurred_at) WHERE published_at IS NULL;
         """);
-    protected override void Down(MigrationBuilder migrationBuilder) => migrationBuilder.DropTable("outbox_message");
+    }
+
+    protected override void Down(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.DropTable("outbox_message");
+    }
 }

@@ -2,8 +2,9 @@ namespace Vairas.UserManagement.Business.Mappings;
 
 public static class UserProfileMappings
 {
-    public static UserDto ToDto(this UserProfile user) =>
-        new(
+    public static UserDto ToDto(this UserProfile user)
+    {
+        return new(
             user.UserId,
             user.IdentityId,
             user.FirstName,
@@ -15,14 +16,16 @@ public static class UserProfileMappings
             user.CreatedAt,
             user.UpdatedAt
         );
+    }
 
     public static UserProfileDto ToProfileDto(
         this UserProfile user,
         Guid? studentId,
         Guid? teacherId,
         Guid? administratorId
-    ) =>
-        new(
+    )
+    {
+        return new(
             user.UserId,
             user.FirstName,
             user.LastName,
@@ -36,11 +39,15 @@ public static class UserProfileMappings
             teacherId,
             administratorId
         );
+    }
 
     public static UserRoleProfilesDto ToRoleProfilesDto(
         this UserProfile user,
         Guid? studentId,
         Guid? teacherId,
         Guid? administratorId
-    ) => new(user.UserId, user.Status, user.Revision, studentId, teacherId, administratorId);
+    )
+    {
+        return new(user.UserId, user.Status, user.Revision, studentId, teacherId, administratorId);
+    }
 }

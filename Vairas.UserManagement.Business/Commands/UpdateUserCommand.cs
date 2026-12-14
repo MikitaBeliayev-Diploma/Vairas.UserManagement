@@ -10,8 +10,9 @@ public sealed record UpdateUserCommand
     public string? PhoneNumber { get; init; }
     public long? ExpectedRevision { get; init; }
 
-    internal ProfileCommand ToProfileCommand() =>
-        new()
+    internal ProfileCommand ToProfileCommand()
+    {
+        return new()
         {
             OperationId = OperationId,
             Kind = ProfileCommandKind.UpdateUser,
@@ -21,4 +22,5 @@ public sealed record UpdateUserCommand
             PhoneNumber = PhoneNumber,
             ExpectedRevision = ExpectedRevision,
         };
+    }
 }

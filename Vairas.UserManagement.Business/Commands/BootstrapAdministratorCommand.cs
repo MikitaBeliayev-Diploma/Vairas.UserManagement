@@ -7,12 +7,14 @@ public sealed record BootstrapAdministratorCommand
     public required Guid TargetUserId { get; init; }
     public required Guid SchoolId { get; init; }
 
-    internal ProfileCommand ToProfileCommand() =>
-        new()
+    internal ProfileCommand ToProfileCommand()
+    {
+        return new()
         {
             OperationId = OperationId,
             Kind = ProfileCommandKind.BootstrapAdministrator,
             TargetUserId = TargetUserId,
             SchoolId = SchoolId,
         };
+    }
 }

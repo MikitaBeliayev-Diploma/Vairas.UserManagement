@@ -114,18 +114,23 @@ public abstract class ProfileServiceTestBase
     }
 
     /// <summary>The journal already holds this operation, as it does when a command is sent again.</summary>
-    protected void GivenRecorded(ProfileOperation operation) =>
+    protected void GivenRecorded(ProfileOperation operation)
+    {
         Operations
             .Setup(x => x.FindByIdAsync(operation.OperationId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(operation);
+    }
 
-    protected void GivenSessionValidUntil(DateTimeOffset validUntil) =>
+    protected void GivenSessionValidUntil(DateTimeOffset validUntil)
+    {
         Sessions
             .Setup(x => x.ValidateAsync(It.IsAny<ActorContext>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(validUntil);
+    }
 
     /// <summary>School confirms exactly what it was asked, for one minute; <paramref name="change"/> alters the reply.</summary>
-    protected void GivenSchoolReplies(Func<SchoolAuthorityResult, SchoolAuthorityResult> change) =>
+    protected void GivenSchoolReplies(Func<SchoolAuthorityResult, SchoolAuthorityResult> change)
+    {
         Schools
             .Setup(x => x.ValidateAsync(It.IsAny<SchoolAuthorityRequest>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(
@@ -145,6 +150,7 @@ public abstract class ProfileServiceTestBase
                         )
                     )
             );
+    }
 
     /// <summary>The actor is a platform operator calling from a workload that may bootstrap administrators.</summary>
     protected void GivenBootstrapOperator(string workload = "bootstrap")
@@ -155,11 +161,13 @@ public abstract class ProfileServiceTestBase
     }
 
     /// <summary>Something else changes the state after the checks made before the transaction.</summary>
-    protected void WhenTransactionBegins(Action change) =>
+    protected void WhenTransactionBegins(Action change)
+    {
         UnitOfWork
             .Setup(x => x.BeginTransactionAsync(It.IsAny<CancellationToken>()))
             .Callback(change)
             .ReturnsAsync(Transaction.Object);
+    }
 
     /// <summary>An active acting user and a staff-role command of the given kind that School would confirm.</summary>
     protected (UserProfile User, ProfileCommand Command) GivenStaffCommand(ProfileCommandKind kind)
@@ -174,11 +182,14 @@ public abstract class ProfileServiceTestBase
         return (user, Command(kind) with { TargetUserId = user.UserId });
     }
 
-    protected void VerifyCommitted(Times times) =>
+    protected void VerifyCommitted(Times times)
+    {
         Transaction.Verify(x => x.CommitAsync(It.IsAny<CancellationToken>()), times);
+    }
 
-    protected static ProfileCommand Command(ProfileCommandKind kind = ProfileCommandKind.UpdateUser) =>
-        new()
+    protected static ProfileCommand Command(ProfileCommandKind kind = ProfileCommandKind.UpdateUser)
+    {
+        return new()
         {
             OperationId = Guid.NewGuid(),
             Kind = kind,
@@ -195,10 +206,12 @@ public abstract class ProfileServiceTestBase
                 ? Guid.NewGuid()
                 : null,
         };
+    }
 
     /// <summary>Runs the command through the public service method that owns its kind.</summary>
-    protected Task<OperationReceiptDto> Execute(ProfileCommand command) =>
-        command.Kind switch
+    protected Task<OperationReceiptDto> Execute(ProfileCommand command)
+    {
+        return command.Kind switch
         {
             ProfileCommandKind.CreateUser => Service.CreateUserAsync(
                 new()
@@ -264,4 +277,5 @@ public abstract class ProfileServiceTestBase
                 default
             ),
         };
+    }
 }

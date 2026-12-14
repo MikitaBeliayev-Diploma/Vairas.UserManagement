@@ -16,8 +16,10 @@ public sealed class ProfileCommandValidatorTests
     [TestCase("")]
     [TestCase(" ")]
     [TestCase("\t")]
-    public void RejectsBlankNames(string name) =>
+    public void RejectsBlankNames(string name)
+    {
         Assert.That(new ProfileCommandValidator().Validate(Command with { FirstName = name }).IsValid, Is.False);
+    }
 
     [Test]
     public void RequiresRevisionAndRoleInvitation()

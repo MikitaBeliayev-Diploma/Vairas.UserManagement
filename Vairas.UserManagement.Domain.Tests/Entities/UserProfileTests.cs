@@ -5,8 +5,9 @@ public sealed class UserProfileTests
 {
     private static readonly DateTimeOffset Created = new(2026, 11, 24, 12, 0, 0, TimeSpan.Zero);
 
-    private static UserProfile NewProfile(UserStatus status = UserStatus.Active) =>
-        new()
+    private static UserProfile NewProfile(UserStatus status = UserStatus.Active)
+    {
+        return new()
         {
             UserId = Guid.NewGuid(),
             IdentityId = Guid.NewGuid(),
@@ -18,6 +19,7 @@ public sealed class UserProfileTests
             CreatedAt = Created,
             UpdatedAt = Created,
         };
+    }
 
     [Test]
     public void NewProfileIsActiveAtItsFirstRevision()

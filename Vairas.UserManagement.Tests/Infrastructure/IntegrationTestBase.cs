@@ -9,10 +9,16 @@ public abstract class IntegrationTestBase
     protected TestEnvironment Env { get; private set; } = null!;
 
     [OneTimeSetUp]
-    public async Task Start() => Env = await SharedTestEnvironment.GetAsync();
+    public async Task Start()
+    {
+        Env = await SharedTestEnvironment.GetAsync();
+    }
 
     [SetUp]
-    public Task Reset() => Env.ResetAsync();
+    public Task Reset()
+    {
+        return Env.ResetAsync();
+    }
 
     protected async Task<Guid> CreateUser(string? token = null)
     {
@@ -27,8 +33,9 @@ public abstract class IntegrationTestBase
         return json.RootElement.GetProperty("targetId").GetGuid();
     }
 
-    protected static object Update(long revision = 1, string name = "Changed") =>
-        new
+    protected static object Update(long revision = 1, string name = "Changed")
+    {
+        return new
         {
             firstName = name,
             lastName = "User",
@@ -36,4 +43,5 @@ public abstract class IntegrationTestBase
             phoneNumber = "+37000000000",
             expectedRevision = revision,
         };
+    }
 }

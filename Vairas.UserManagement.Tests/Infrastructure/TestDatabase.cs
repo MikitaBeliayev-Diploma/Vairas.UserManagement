@@ -23,14 +23,19 @@ public sealed class TestDatabase : IAsyncDisposable
             Password = "test-only",
         }.ConnectionString;
 
-    public string GetConnectionString() => connection;
+    public string GetConnectionString()
+    {
+        return connection;
+    }
 
-    public Task SetOutboxReadAsync(bool allowed) =>
-        ExecuteAsync(
+    public Task SetOutboxReadAsync(bool allowed)
+    {
+        return ExecuteAsync(
             MigrationConnection,
             (allowed ? "GRANT SELECT ON outbox_message TO " : "REVOKE SELECT ON outbox_message FROM ")
                 + new NpgsqlCommandBuilder().QuoteIdentifier(RuntimeRole)
         );
+    }
 
     public async Task StartAsync(bool prepareSchema = true)
     {
@@ -58,12 +63,20 @@ public sealed class TestDatabase : IAsyncDisposable
         }
     }
 
-    public Task ExecuteAdminAsync(string sql) => ExecuteAsync(connection, sql);
+    public Task ExecuteAdminAsync(string sql)
+    {
+        return ExecuteAsync(connection, sql);
+    }
 
-    public Task ExecuteMigrationAsync(string sql) => ExecuteAsync(MigrationConnection, sql);
+    public Task ExecuteMigrationAsync(string sql)
+    {
+        return ExecuteAsync(MigrationConnection, sql);
+    }
 
-    public async Task ApplyRuntimeGrantsAsync() =>
+    public async Task ApplyRuntimeGrantsAsync()
+    {
         await ExecuteMigrationAsync(await ResourceAsync("DatabaseRoles.sql"));
+    }
 
     private async Task<string> ResourceAsync(string name)
     {

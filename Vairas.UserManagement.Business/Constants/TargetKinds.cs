@@ -5,5 +5,8 @@ public static class TargetKinds
 {
     public const string UserProfile = "UserProfile";
 
-    public static string RoleProfile(ProfileKind kind) => $"{kind}Profile";
+    public static string RoleProfile(ProfileKind kind)
+    {
+        return $"{kind}Profile";
+    }
 }

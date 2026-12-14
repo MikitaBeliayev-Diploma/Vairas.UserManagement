@@ -76,8 +76,9 @@ public sealed class TestEnvironment : IAsyncDisposable
         return Client.SendAsync(message);
     }
 
-    public Task<HttpResponseMessage> CreateAsync(Guid? op = null, string? token = null) =>
-        SendAsync(
+    public Task<HttpResponseMessage> CreateAsync(Guid? op = null, string? token = null)
+    {
+        return SendAsync(
             HttpMethod.Post,
             "/api/v1/users/me",
             new
@@ -90,9 +91,12 @@ public sealed class TestEnvironment : IAsyncDisposable
             op ?? Guid.NewGuid(),
             token
         );
+    }
 
-    public string Workload(string client, string scope) =>
-        Dependencies.Token(client, "vairas-user-management-internal", scope);
+    public string Workload(string client, string scope)
+    {
+        return Dependencies.Token(client, "vairas-user-management-internal", scope);
+    }
 
     public async ValueTask DisposeAsync()
     {

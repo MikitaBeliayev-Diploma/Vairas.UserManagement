@@ -2,15 +2,20 @@ namespace Vairas.UserManagement.Persistence.Repositories;
 
 public sealed class OutboxRepository(VairasDbContext db, TimeProvider clock) : IOutboxRepository
 {
-    public void Add(OutboxMessage message) => db.Outbox.Add(message);
+    public void Add(OutboxMessage message)
+    {
+        db.Outbox.Add(message);
+    }
 
-    public async Task<OutboxBacklog> GetBacklogAsync(CancellationToken ct) =>
-        await db
+    public async Task<OutboxBacklog> GetBacklogAsync(CancellationToken ct)
+    {
+        return await db
             .Outbox.Where(x => x.PublishedAt == null)
             .GroupBy(_ => 1)
             .Select(group => new OutboxBacklog(group.LongCount(), group.Min(x => x.OccurredAt)))
             .SingleOrDefaultAsync(ct)
-        ?? new(0, null);
+            ?? new(0, null);
+    }
 
     public async Task<OutboxMessage?> ClaimAsync(TimeSpan lease, CancellationToken ct)
     {

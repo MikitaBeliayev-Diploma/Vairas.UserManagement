@@ -7,8 +7,9 @@ public static class ProfileOperationMappings
         this ProfileCommandContext context,
         string fingerprint,
         CommandOutcome outcome
-    ) =>
-        new()
+    )
+    {
+        return new()
         {
             OperationId = context.Command.OperationId,
             ActorUserId = context.CurrentActor?.UserId ?? context.UserId,
@@ -27,9 +28,11 @@ public static class ProfileOperationMappings
             RecordedAt = context.Now,
             Reason = context.Command.Reason,
         };
+    }
 
-    public static OperationReceiptDto ToReceiptDto(this ProfileOperation operation) =>
-        new(
+    public static OperationReceiptDto ToReceiptDto(this ProfileOperation operation)
+    {
+        return new(
             operation.OperationId,
             operation.Outcome,
             operation.OutcomeCode,
@@ -38,4 +41,5 @@ public static class ProfileOperationMappings
             operation.ResultingRevision,
             operation.RecordedAt
         );
+    }
 }

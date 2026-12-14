@@ -6,10 +6,16 @@ public sealed class DependencyCorrelationIntegrationTests
     private readonly TestEnvironment env = new();
 
     [OneTimeSetUp]
-    public Task Start() => env.StartAsync();
+    public Task Start()
+    {
+        return env.StartAsync();
+    }
 
     [OneTimeTearDown]
-    public async Task Stop() => await env.DisposeAsync();
+    public async Task Stop()
+    {
+        await env.DisposeAsync();
+    }
 
     [Test]
     public async Task ApiPropagatesNormalizedCorrelationThroughTokenAuthAndSchoolClients()

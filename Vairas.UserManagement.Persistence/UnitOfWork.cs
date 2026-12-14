@@ -2,8 +2,10 @@ namespace Vairas.UserManagement.Persistence;
 
 public sealed class UnitOfWork(VairasDbContext db) : IUnitOfWork
 {
-    public async Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken ct) =>
-        new UnitOfWorkTransaction(await db.Database.BeginTransactionAsync(ct));
+    public async Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken ct)
+    {
+        return new UnitOfWorkTransaction(await db.Database.BeginTransactionAsync(ct));
+    }
 
     /// <summary>
     /// Takes a PostgreSQL advisory lock on a hash of the key. The lock belongs to the transaction and is released
@@ -20,5 +22,8 @@ public sealed class UnitOfWork(VairasDbContext db) : IUnitOfWork
         await db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({id})", ct);
     }
 
-    public Task SaveChangesAsync(CancellationToken ct) => db.SaveChangesAsync(ct);
+    public Task SaveChangesAsync(CancellationToken ct)
+    {
+        return db.SaveChangesAsync(ct);
+    }
 }

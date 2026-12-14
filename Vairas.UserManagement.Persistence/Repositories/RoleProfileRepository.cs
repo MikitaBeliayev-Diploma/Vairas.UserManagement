@@ -2,8 +2,9 @@ namespace Vairas.UserManagement.Persistence.Repositories;
 
 public sealed class RoleProfileRepository(VairasDbContext db) : IRoleProfileRepository
 {
-    public Task<Guid?> FindIdAsync(ProfileKind kind, Guid userId, CancellationToken ct) =>
-        kind switch
+    public Task<Guid?> FindIdAsync(ProfileKind kind, Guid userId, CancellationToken ct)
+    {
+        return kind switch
         {
             ProfileKind.Student => db
                 .Students.Where(x => x.UserId == userId)
@@ -19,9 +20,11 @@ public sealed class RoleProfileRepository(VairasDbContext db) : IRoleProfileRepo
                 .SingleOrDefaultAsync(ct),
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
         };
+    }
 
-    public Task<RoleProfileDto?> FindAsync(ProfileKind kind, Guid profileId, CancellationToken ct) =>
-        kind switch
+    public Task<RoleProfileDto?> FindAsync(ProfileKind kind, Guid profileId, CancellationToken ct)
+    {
+        return kind switch
         {
             ProfileKind.Student => (
                 from role in db.Students
@@ -43,6 +46,7 @@ public sealed class RoleProfileRepository(VairasDbContext db) : IRoleProfileRepo
             ).SingleOrDefaultAsync(ct),
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
         };
+    }
 
     public void Add(ProfileKind kind, Guid profileId, Guid userId, DateTimeOffset createdAt)
     {

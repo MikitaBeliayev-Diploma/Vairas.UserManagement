@@ -9,5 +9,8 @@ public sealed class ReadPreviewDelegationMiddleware(RequestDelegate next)
     /// <summary>The name under which the shared policy knows this service.</summary>
     private const string ServiceName = "user-management";
 
-    public Task InvokeAsync(HttpContext http) => ReadPreviewDelegation.EnforceAsync(http, next, ServiceName);
+    public Task InvokeAsync(HttpContext http)
+    {
+        return ReadPreviewDelegation.EnforceAsync(http, next, ServiceName);
+    }
 }
