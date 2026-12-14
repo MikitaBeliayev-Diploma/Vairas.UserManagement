@@ -63,7 +63,7 @@ public sealed class OutboxWorker(
             }
             catch (Exception ex)
             {
-                logger.LogError("Outbox polling failed: {ExceptionType}", ex.GetType().Name);
+                logger.LogError(ex, "Outbox polling failed");
             }
             try
             {
@@ -105,7 +105,7 @@ public sealed class OutboxWorker(
         catch (Exception ex)
         {
             Failures.Add(1);
-            logger.LogWarning("Outbox event {EventId} failed: {ExceptionType}", message.EventId, ex.GetType().Name);
+            logger.LogWarning(ex, "Outbox event {EventId} failed", message.EventId);
             var seconds = Math.Min(300, Math.Pow(2, Math.Min(message.Attempts, 8))) + Random.Shared.NextDouble();
             await store.FailAsync(
                 message.EventId,

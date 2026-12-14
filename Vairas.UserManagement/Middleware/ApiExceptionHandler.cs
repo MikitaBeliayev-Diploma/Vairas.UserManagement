@@ -28,12 +28,12 @@ public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : I
                 ApiConstants.UnexpectedErrorTitle
             ),
         };
-        // Exception messages can contain connection strings or SQL parameter values.
+        // The whole exception goes to the log; the client only ever sees the status, the code and the title.
         logger.Log(
             status >= 500 ? LogLevel.Error : LogLevel.Warning,
-            "Request failed: {Code}, {ExceptionType}, correlation {CorrelationId}",
+            exception,
+            "Request failed: {Code}, correlation {CorrelationId}",
             code,
-            exception.GetType().Name,
             CorrelationMiddleware.GetId(http)
         );
         var errors = exception is ValidationException v

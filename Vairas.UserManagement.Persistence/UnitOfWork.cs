@@ -20,6 +20,5 @@ public sealed class UnitOfWork(VairasDbContext db) : IUnitOfWork
         await db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({id})", ct);
     }
 
-    public Task SaveChangesAsync(CancellationToken ct) =>
-        DatabaseExceptionTranslator.GuardAsync(() => db.SaveChangesAsync(ct));
+    public Task SaveChangesAsync(CancellationToken ct) => db.SaveChangesAsync(ct);
 }
