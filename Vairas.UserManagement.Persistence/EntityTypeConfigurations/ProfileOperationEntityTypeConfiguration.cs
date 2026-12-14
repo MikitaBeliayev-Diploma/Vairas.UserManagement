@@ -23,12 +23,14 @@ public sealed class ProfileOperationEntityTypeConfiguration : IEntityTypeConfigu
             );
         });
         builder.HasKey(x => x.OperationId).HasName(ProfileOperationMetadata.PrimaryKeyName);
-        builder.HasIndex(x => new
-        {
-            x.TargetKind,
-            x.TargetId,
-            x.RecordedAt,
-        });
+        builder
+            .HasIndex(x => new
+            {
+                x.TargetKind,
+                x.TargetId,
+                x.RecordedAt,
+            })
+            .HasDatabaseName(ProfileOperationMetadata.TargetIndexName);
         builder.Property(x => x.ActorService).HasMaxLength(ProfileOperationMetadata.ActorServiceMaxLength);
         builder.Property(x => x.AuthorityBasis).HasMaxLength(ProfileOperationMetadata.AuthorityBasisMaxLength);
         builder.Property(x => x.CommandName).HasMaxLength(ProfileOperationMetadata.CommandNameMaxLength);

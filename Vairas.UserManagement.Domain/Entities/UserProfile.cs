@@ -2,8 +2,8 @@ namespace Vairas.UserManagement.Domain.Entities;
 
 public sealed class UserProfile
 {
-    public Guid UserId { get; init; }
-    public Guid IdentityId { get; init; }
+    public required Guid UserId { get; init; }
+    public required Guid IdentityId { get; init; }
     public required string FirstName { get; set; }
     public required string LastName { get; set; }
     public string? EmailAddress { get; set; }

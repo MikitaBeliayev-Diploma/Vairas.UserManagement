@@ -2,7 +2,7 @@ namespace Vairas.UserManagement.Domain.Entities;
 
 public sealed class ProfileOperation
 {
-    public Guid OperationId { get; init; }
+    public required Guid OperationId { get; init; }
     public Guid? ActorUserId { get; init; }
     public string? ActorService { get; init; }
     public Guid? RequestingSchoolId { get; init; }
@@ -10,7 +10,7 @@ public sealed class ProfileOperation
     public OperationChannel Channel { get; init; }
     public required string CommandName { get; init; }
     public required string TargetKind { get; init; }
-    public Guid TargetId { get; init; }
+    public required Guid TargetId { get; init; }
     public long? ExpectedRevision { get; init; }
     public long? ResultingRevision { get; init; }
     public required string RequestFingerprint { get; init; }

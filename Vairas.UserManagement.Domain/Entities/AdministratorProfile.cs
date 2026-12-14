@@ -2,7 +2,7 @@
 
 public sealed class AdministratorProfile
 {
-    public Guid AdministratorId { get; init; }
-    public Guid UserId { get; init; }
+    public required Guid AdministratorId { get; init; }
+    public required Guid UserId { get; init; }
     public DateTimeOffset CreatedAt { get; init; }
 }

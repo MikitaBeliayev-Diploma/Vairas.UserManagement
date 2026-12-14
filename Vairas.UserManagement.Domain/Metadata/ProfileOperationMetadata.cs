@@ -5,6 +5,7 @@ public static class ProfileOperationMetadata
 {
     public const string TableName = "profile_operation";
     public const string PrimaryKeyName = "profile_operation_pkey";
+    public const string TargetIndexName = "IX_profile_operation_target_kind_target_id_recorded_at";
 
     public const int ActorServiceMaxLength = 120;
     public const int AuthorityBasisMaxLength = 250;
