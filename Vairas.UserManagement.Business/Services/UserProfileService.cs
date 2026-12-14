@@ -16,9 +16,6 @@ public sealed class UserProfileService(
 {
     private const int MaxNamesPerRequest = 500;
 
-    /// <summary>What one command changes once it is admitted and its locks are held.</summary>
-    private delegate Task<CommandOutcome> ProfileOperationHandler(ProfileCommandContext context, CancellationToken ct);
-
     public async Task<UserProfileDto> GetMyAsync(ActorContext actor, CancellationToken ct)
     {
         var sessionValidUntil = await authorization.ValidateSessionAsync(actor, ct);

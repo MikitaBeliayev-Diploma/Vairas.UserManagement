@@ -3,30 +3,11 @@ namespace Vairas.UserManagement.Tests.Integrations;
 [TestFixture, Category("Unit")]
 public sealed class DependencyCorrelationTests
 {
-    private sealed class CaptureHandler : HttpMessageHandler
-    {
-        public ConcurrentDictionary<string, string> Captured { get; } = new();
-
-        protected override Task<HttpResponseMessage> SendAsync(
-            HttpRequestMessage request,
-            CancellationToken cancellationToken
-        )
-        {
-            Captured[request.RequestUri!.AbsolutePath] = request.Headers.TryGetValues(
-                "X-Correlation-ID",
-                out var values
-            )
-                ? values.Single()
-                : "";
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
-        }
-    }
-
     [Test]
     public async Task PooledHandlerReadsEachRequestContextAndDoesNotLeakToBackgroundRequests()
     {
         var contexts = new HttpContextAccessor();
-        var capture = new CaptureHandler();
+        var capture = new CorrelationCaptureHandler();
         using var client = new HttpClient(new DependencyCorrelationHandler(contexts) { InnerHandler = capture });
         foreach (var id in new[] { "request.one", "request.two" })
         {
@@ -45,7 +26,7 @@ public sealed class DependencyCorrelationTests
     public async Task ConcurrentRequestsOnOneHandlerKeepTheirOwnCorrelationIds()
     {
         var contexts = new HttpContextAccessor();
-        var capture = new CaptureHandler();
+        var capture = new CorrelationCaptureHandler();
         using var client = new HttpClient(new DependencyCorrelationHandler(contexts) { InnerHandler = capture });
         var start = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         async Task Send(string id)
@@ -76,7 +57,7 @@ public sealed class DependencyCorrelationTests
     {
         var contexts = new HttpContextAccessor { HttpContext = new DefaultHttpContext() };
         contexts.HttpContext.Request.Headers["X-Correlation-ID"] = inbound;
-        var capture = new CaptureHandler();
+        var capture = new CorrelationCaptureHandler();
         using var client = new HttpClient(new DependencyCorrelationHandler(contexts) { InnerHandler = capture });
         var middleware = new CorrelationMiddleware(async _ =>
         {

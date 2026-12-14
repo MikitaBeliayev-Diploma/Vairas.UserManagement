@@ -46,7 +46,7 @@ public sealed class WorkloadTokenProvider(
                 throw new ServiceUnavailableException();
             }
 
-            var result = await response.Content.ReadFromJsonAsync<TokenResponse>(ct);
+            var result = await response.Content.ReadFromJsonAsync<WorkloadTokenResponse>(ct);
             if (
                 result is null
                 || string.IsNullOrWhiteSpace(result.AccessToken)
@@ -75,10 +75,4 @@ public sealed class WorkloadTokenProvider(
     }
 
     public void Dispose() => gate.Dispose();
-
-    private sealed record TokenResponse(
-        [property: JsonPropertyName("access_token")] string AccessToken,
-        [property: JsonPropertyName("token_type")] string TokenType,
-        [property: JsonPropertyName("expires_in")] int ExpiresIn
-    );
 }
