@@ -16,5 +16,6 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Vairas.UserManagement.Tests" />
+    <InternalsVisibleTo Include="Vairas.UserManagement.Business.Tests" />
   </ItemGroup>
 </Project>

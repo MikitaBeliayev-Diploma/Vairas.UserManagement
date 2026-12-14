@@ -1,6 +1,8 @@
 <Solution>
   <Project Path="Vairas.UserManagement.Tests/Vairas.UserManagement.Tests.csproj" />
+  <Project Path="Vairas.UserManagement.Business.Tests/Vairas.UserManagement.Business.Tests.csproj" />
   <Project Path="Vairas.UserManagement.Business/Vairas.UserManagement.Business.csproj" />
+  <Project Path="Vairas.UserManagement.Domain.Tests/Vairas.UserManagement.Domain.Tests.csproj" />
   <Project Path="Vairas.UserManagement.Domain/Vairas.UserManagement.Domain.csproj" />
   <Project Path="Vairas.UserManagement.Persistence/Vairas.UserManagement.Persistence.csproj" />
   <Project Path="Vairas.UserManagement/Vairas.UserManagement.csproj" />
