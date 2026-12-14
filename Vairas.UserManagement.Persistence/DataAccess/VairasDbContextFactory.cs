@@ -7,7 +7,7 @@ public sealed class VairasDbContextFactory : IDesignTimeDbContextFactory<VairasD
         var connection = Environment.GetEnvironmentVariable("VAIRAS_MIGRATION_CONNECTION")
             ?? "Host=localhost;Database=vairas_user_management;Username=v_user_management_migration";
         var options = new DbContextOptionsBuilder<VairasDbContext>();
-        options.UseVairasPostgres(connection);
+        options.UseNpgsql(connection);
         return new(options.Options);
     }
 }

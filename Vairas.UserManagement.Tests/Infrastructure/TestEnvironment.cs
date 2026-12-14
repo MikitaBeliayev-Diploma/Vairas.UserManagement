@@ -15,7 +15,7 @@ public sealed class TestEnvironment : IAsyncDisposable
         await Database.StartAsync();
         await Dependencies.StartAsync();
         var migrationOptions = new DbContextOptionsBuilder<VairasDbContext>();
-        migrationOptions.UseVairasPostgres(Database.MigrationConnection);
+        migrationOptions.UseNpgsql(Database.MigrationConnection);
         await using (var db = new VairasDbContext(migrationOptions.Options))
         {
             await db.Database.MigrateAsync();
@@ -30,7 +30,7 @@ public sealed class TestEnvironment : IAsyncDisposable
     public VairasDbContext AdminDb()
     {
         var options = new DbContextOptionsBuilder<VairasDbContext>();
-        options.UseVairasPostgres(Database.GetConnectionString());
+        options.UseNpgsql(Database.GetConnectionString());
         return new(options.Options);
     }
 

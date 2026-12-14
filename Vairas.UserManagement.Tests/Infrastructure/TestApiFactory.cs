@@ -10,7 +10,7 @@ public sealed class TestApiFactory(string connection, DependencyServer server, G
         {
             services.RemoveAll<DbContextOptions<VairasDbContext>>();
             services.RemoveAll<Microsoft.EntityFrameworkCore.Infrastructure.IDbContextOptionsConfiguration<VairasDbContext>>();
-            services.AddDbContext<VairasDbContext>(o => o.UseVairasPostgres(connection));
+            services.AddDbContext<VairasDbContext>(o => o.UseNpgsql(connection));
             services.Configure<DependencyOptions>(o =>
             {
                 o.AuthBaseUrl = o.SchoolBaseUrl = server.Url + "/";
