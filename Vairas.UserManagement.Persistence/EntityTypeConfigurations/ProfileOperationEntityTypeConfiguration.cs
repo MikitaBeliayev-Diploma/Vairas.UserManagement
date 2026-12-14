@@ -19,18 +19,18 @@ public sealed class ProfileOperationEntityTypeConfiguration : IEntityTypeConfigu
             table.HasCheckConstraint("um_confirmation_pair", "(confirmation_id IS NULL) = (confirmed_at IS NULL)");
             table.HasCheckConstraint(
                 "um_mcp_write_confirmation",
-                "channel <> 'mcp' OR outcome <> 'applied' OR confirmation_id IS NOT NULL"
+                "channel <> 'MCP' OR outcome <> 'Applied' OR confirmation_id IS NOT NULL"
             );
         });
         builder.HasKey(x => x.OperationId).HasName(ProfileOperationMetadata.PrimaryKeyName);
-        builder
-            .HasIndex(x => new
-            {
-                x.TargetKind,
-                x.TargetId,
-                x.RecordedAt,
-            })
-            .HasDatabaseName(ProfileOperationMetadata.TargetIndexName);
+        builder.HasIndex(x => new
+        {
+            x.TargetKind,
+            x.TargetId,
+            x.RecordedAt,
+        });
+        builder.Property(x => x.Channel).HasConversion<string>();
+        builder.Property(x => x.Outcome).HasConversion<string>();
         builder.Property(x => x.ActorService).HasMaxLength(ProfileOperationMetadata.ActorServiceMaxLength);
         builder.Property(x => x.AuthorityBasis).HasMaxLength(ProfileOperationMetadata.AuthorityBasisMaxLength);
         builder.Property(x => x.CommandName).HasMaxLength(ProfileOperationMetadata.CommandNameMaxLength);

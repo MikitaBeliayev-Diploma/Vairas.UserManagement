@@ -8,7 +8,7 @@ public sealed class SchemaTests : IntegrationTestBase
     {
         await using var db = Env.AdminDb();
         await db.Database.MigrateAsync();
-        Assert.That((await db.Database.GetAppliedMigrationsAsync()).Count(), Is.EqualTo(3));
+        Assert.That((await db.Database.GetAppliedMigrationsAsync()).Count(), Is.EqualTo(4));
         Assert.That(db.Database.HasPendingModelChanges(), Is.False);
         await using var connection = new NpgsqlConnection(Env.Database.GetConnectionString());
         await connection.OpenAsync();

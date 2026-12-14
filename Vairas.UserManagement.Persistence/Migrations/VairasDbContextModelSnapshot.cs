@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using Vairas.UserManagement.Domain.Entities;
 using Vairas.UserManagement.Persistence.DataAccess;
 
 #nullable disable
@@ -21,14 +20,12 @@ namespace Vairas.UserManagement.Persistence.Migrations
                 .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "um_channel", new[] { "internal", "mcp", "web" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "um_operation_outcome", new[] { "applied", "rejected" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "um_user_status", new[] { "active", "inactive" });
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("Vairas.UserManagement.Domain.Entities.AdministratorProfile", b =>
                 {
                     b.Property<Guid>("AdministratorId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("administrator_id");
 
@@ -53,6 +50,7 @@ namespace Vairas.UserManagement.Persistence.Migrations
             modelBuilder.Entity("Vairas.UserManagement.Domain.Entities.OutboxMessage", b =>
                 {
                     b.Property<Guid>("EventId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("event_id");
 
@@ -115,9 +113,11 @@ namespace Vairas.UserManagement.Persistence.Migrations
                         .HasColumnType("character varying(128)")
                         .HasColumnName("trace_parent");
 
-                    b.HasKey("EventId");
+                    b.HasKey("EventId")
+                        .HasName("PK_outbox_message");
 
                     b.HasIndex("NextAttemptAt", "OccurredAt")
+                        .HasDatabaseName("IX_outbox_message_next_attempt_at_occurred_at")
                         .HasFilter("published_at IS NULL");
 
                     b.ToTable("outbox_message", null, t =>
@@ -131,6 +131,7 @@ namespace Vairas.UserManagement.Persistence.Migrations
             modelBuilder.Entity("Vairas.UserManagement.Domain.Entities.ProfileOperation", b =>
                 {
                     b.Property<Guid>("OperationId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("operation_id");
 
@@ -149,8 +150,9 @@ namespace Vairas.UserManagement.Persistence.Migrations
                         .HasColumnType("character varying(250)")
                         .HasColumnName("authority_basis");
 
-                    b.Property<OperationChannel>("Channel")
-                        .HasColumnType("um_channel")
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("channel");
 
                     b.Property<string>("CommandName")
@@ -171,8 +173,9 @@ namespace Vairas.UserManagement.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("expected_revision");
 
-                    b.Property<OperationOutcome>("Outcome")
-                        .HasColumnType("um_operation_outcome")
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("outcome");
 
                     b.Property<string>("OutcomeCode")
@@ -216,7 +219,8 @@ namespace Vairas.UserManagement.Persistence.Migrations
                     b.HasKey("OperationId")
                         .HasName("profile_operation_pkey");
 
-                    b.HasIndex("TargetKind", "TargetId", "RecordedAt");
+                    b.HasIndex("TargetKind", "TargetId", "RecordedAt")
+                        .HasDatabaseName("IX_profile_operation_target_kind_target_id_recorded_at");
 
                     b.ToTable("profile_operation", null, t =>
                         {
@@ -226,7 +230,7 @@ namespace Vairas.UserManagement.Persistence.Migrations
 
                             t.HasCheckConstraint("um_expected_revision", "expected_revision IS NULL OR expected_revision > 0");
 
-                            t.HasCheckConstraint("um_mcp_write_confirmation", "channel <> 'mcp' OR outcome <> 'applied' OR confirmation_id IS NOT NULL");
+                            t.HasCheckConstraint("um_mcp_write_confirmation", "channel <> 'MCP' OR outcome <> 'Applied' OR confirmation_id IS NOT NULL");
 
                             t.HasCheckConstraint("um_operation_basis", "length(request_fingerprint) = 64 AND length(trim(authority_basis)) > 0 AND length(trim(command_name)) > 0 AND length(trim(target_kind)) > 0 AND length(trim(outcome_code)) > 0");
 
@@ -237,6 +241,7 @@ namespace Vairas.UserManagement.Persistence.Migrations
             modelBuilder.Entity("Vairas.UserManagement.Domain.Entities.StudentProfile", b =>
                 {
                     b.Property<Guid>("StudentId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("student_id");
 
@@ -261,6 +266,7 @@ namespace Vairas.UserManagement.Persistence.Migrations
             modelBuilder.Entity("Vairas.UserManagement.Domain.Entities.TeacherProfile", b =>
                 {
                     b.Property<Guid>("TeacherId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("teacher_id");
 
@@ -285,6 +291,7 @@ namespace Vairas.UserManagement.Persistence.Migrations
             modelBuilder.Entity("Vairas.UserManagement.Domain.Entities.UserProfile", b =>
                 {
                     b.Property<Guid>("UserId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("user_id");
 
@@ -325,10 +332,11 @@ namespace Vairas.UserManagement.Persistence.Migrations
                         .HasDefaultValue(1L)
                         .HasColumnName("revision");
 
-                    b.Property<UserStatus>("Status")
+                    b.Property<string>("Status")
+                        .IsRequired()
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("um_user_status")
-                        .HasDefaultValue(UserStatus.Active)
+                        .HasColumnType("text")
+                        .HasDefaultValue("Active")
                         .HasColumnName("status");
 
                     b.Property<DateTimeOffset>("UpdatedAt")

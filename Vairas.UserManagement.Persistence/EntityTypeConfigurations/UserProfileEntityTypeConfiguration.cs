@@ -21,6 +21,6 @@ public sealed class UserProfileEntityTypeConfiguration : IEntityTypeConfiguratio
         builder.Property(x => x.EmailAddress).HasMaxLength(UserProfileMetadata.EmailAddressMaxLength);
         builder.Property(x => x.PhoneNumber).HasMaxLength(UserProfileMetadata.PhoneNumberMaxLength);
         builder.Property(x => x.Revision).IsConcurrencyToken().HasDefaultValue(1L);
-        builder.Property(x => x.Status).HasDefaultValue(UserStatus.Active);
+        builder.Property(x => x.Status).HasConversion<string>().HasDefaultValue(UserStatus.Active);
     }
 }

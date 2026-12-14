@@ -1,13 +1,13 @@
 global using System.Buffers.Binary;
 global using System.Security.Cryptography;
 global using System.Text;
-global using System.Text.RegularExpressions;
 global using Microsoft.EntityFrameworkCore;
 global using Microsoft.EntityFrameworkCore.Design;
 global using Microsoft.EntityFrameworkCore.Metadata;
 global using Microsoft.EntityFrameworkCore.Metadata.Builders;
 global using Microsoft.EntityFrameworkCore.Storage;
 global using Microsoft.Extensions.DependencyInjection;
+global using Npgsql.NameTranslation;
 global using Vairas.UserManagement.Business.Dtos;
 global using Vairas.UserManagement.Business.Interfaces;
 global using Vairas.UserManagement.Business.Models;

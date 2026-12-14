@@ -9,17 +9,14 @@ public sealed class VairasDbContext(DbContextOptions<VairasDbContext> options) :
     public DbSet<ProfileOperation> Operations => Set<ProfileOperation>();
     public DbSet<OutboxMessage> Outbox => Set<OutboxMessage>();
 
-    /// <summary>Tables keep the names given in the entity configurations; columns are the snake_case form of the properties.</summary>
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) =>
-        optionsBuilder
-            .UseNpgsql(npgsql =>
-            {
-                npgsql.MapEnum<UserStatus>("um_user_status");
-                npgsql.MapEnum<OperationOutcome>("um_operation_outcome");
-                npgsql.MapEnum<OperationChannel>("um_channel");
-            })
-            .UseSnakeCaseNamingConvention();
-
-    protected override void OnModelCreating(ModelBuilder modelBuilder) =>
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(VairasDbContext).Assembly);
+
+        // Columns are the snake_case form of the property names; tables are named in the entity configurations.
+        foreach (var property in modelBuilder.Model.GetEntityTypes().SelectMany(entity => entity.GetProperties()))
+        {
+            property.SetColumnName(NpgsqlSnakeCaseNameTranslator.ConvertToSnakeCase(property.Name));
+        }
+    }
 }
