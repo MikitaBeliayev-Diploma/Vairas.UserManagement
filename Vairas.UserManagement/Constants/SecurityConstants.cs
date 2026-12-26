@@ -1,0 +1,26 @@
+namespace Vairas.UserManagement.Constants;
+
+/// <summary>Authentication scheme names and the token claims the service reads.</summary>
+public static class SecurityConstants
+{
+    /// <summary>Chooses <see cref="UserScheme"/> or <see cref="WorkloadScheme"/> from the route.</summary>
+    public const string EntryScheme = "Entry";
+    public const string UserScheme = "User";
+    public const string WorkloadScheme = "Workload";
+
+    public const string BearerScheme = "Bearer";
+    public const string BearerPrefix = "Bearer ";
+
+    public const string SubjectClaim = "sub";
+    public const string SessionIdClaim = "sid";
+    public const string ScopeClaim = "scope";
+
+    /// <summary>Owner services that may resolve the profile of the user an assistant acts for.</summary>
+    public static readonly IReadOnlySet<string> AssistantActorClients = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "school-management",
+        "scheduling",
+        "learning-tracking",
+        "vehicle-management",
+    };
+}

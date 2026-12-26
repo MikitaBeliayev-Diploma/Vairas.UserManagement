@@ -1,0 +1,10 @@
+namespace Vairas.UserManagement.Controllers.AssistantActor.Responses;
+
+/// <summary>Minimal current active profile; no contacts or cross-school permissions.</summary>
+public sealed record AssistantActorResponse(
+    Guid UserId,
+    string Status,
+    Guid? StudentId,
+    Guid? TeacherId,
+    Guid? AdministratorId
+);

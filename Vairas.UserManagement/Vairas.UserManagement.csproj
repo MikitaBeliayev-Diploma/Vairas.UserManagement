@@ -13,6 +13,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" /><PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16"/>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" PrivateAssets="all" />
     <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.20.1" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.4" />
     <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
     <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
     <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
@@ -26,7 +27,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Vairas.UserManagement.Business\Vairas.UserManagement.Business.csproj" />
-    <ProjectReference Include="..\Vairas.UserManagement.Persistance\Vairas.UserManagement.Persistance.csproj" />
+    <ProjectReference Include="..\Vairas.UserManagement.Persistence\Vairas.UserManagement.Persistence.csproj" />
   </ItemGroup>
 
 </Project>

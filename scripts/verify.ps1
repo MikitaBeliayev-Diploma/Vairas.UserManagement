@@ -6,9 +6,14 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Restore or NuGet security audit failed.' }
     dotnet build Vairas.UserManagement.slnx --no-restore -c $Configuration --nologo
     if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
-    $results = Join-Path 'Vairas.UserManagement.Tests/TestResults' ([Guid]::NewGuid().ToString('N'))
-    dotnet test Vairas.UserManagement.Tests --no-build --no-restore -c $Configuration --filter 'TestCategory=Unit' --settings coverage.runsettings --collect:'XPlat Code Coverage' --results-directory $results --logger 'trx;LogFileName=unit.trx'
-    if ($LASTEXITCODE -ne 0) { throw 'Unit tests failed.' }
+    # Unit tests need no Docker: Domain and Business have their own projects, the API project has a few of its own.
+    $results = Join-Path 'Vairas.UserManagement.Business.Tests/TestResults' ([Guid]::NewGuid().ToString('N'))
+    dotnet test Vairas.UserManagement.Domain.Tests --no-build --no-restore -c $Configuration --logger 'trx;LogFileName=unit.trx'
+    if ($LASTEXITCODE -ne 0) { throw 'Domain unit tests failed.' }
+    dotnet test Vairas.UserManagement.Business.Tests --no-build --no-restore -c $Configuration --settings coverage.runsettings --collect:'XPlat Code Coverage' --results-directory $results --logger 'trx;LogFileName=unit.trx'
+    if ($LASTEXITCODE -ne 0) { throw 'Business unit tests failed.' }
+    dotnet test Vairas.UserManagement.Tests --no-build --no-restore -c $Configuration --filter 'TestCategory=Unit' --logger 'trx;LogFileName=unit.trx'
+    if ($LASTEXITCODE -ne 0) { throw 'API unit tests failed.' }
     # TRX also copies attachments under <machine>/In; read the collector output, once.
     $reports = @(Get-ChildItem -LiteralPath $results -Directory | ForEach-Object {
         Get-ChildItem -LiteralPath $_.FullName -File -Filter coverage.cobertura.xml

@@ -8,11 +8,17 @@ Management owns memberships and invitation authority.
 
 | Project | Responsibility |
 |---|---|
-| `Vairas.UserManagement` | HTTP API: controllers, `Configuration/Configure*`, security, dependency clients, outbox worker |
-| `Vairas.UserManagement.Business` | Application services, validation, dependency contracts |
-| `Vairas.UserManagement.Domain` | Profiles, operation outcomes, outbox records |
-| `Vairas.UserManagement.Persistance` | PostgreSQL mappings, transactions, advisory locks, migrations |
-| `Vairas.UserManagement.Tests` | NUnit tests with PostgreSQL Testcontainers and loopback HTTP doubles |
+| `Vairas.UserManagement` | HTTP API: `Controllers/<Feature>/` with its `Requests/` and `Responses/`, `Mappings/`, `Constants/`, `Configuration/*Configuration`, `Utils/`, `Middleware/`, security, dependency clients, outbox worker |
+| `Vairas.UserManagement.Business` | `Services/` (`UserProfileService`, `ProfileAuthorizationService`), `Commands/`, `Dtos/`, validation, interfaces of repositories and dependencies |
+| `Vairas.UserManagement.Domain` | Profiles with their behaviour, operation outcomes, outbox records, `Exceptions/`, `Metadata/` (limits and database names shared by validation and mapping), error codes |
+| `Vairas.UserManagement.Persistence` | `Repositories/`, `UnitOfWork` (transactions, advisory locks), `EntityTypeConfigurations/` (EF Core mappings), migrations |
+| `Vairas.UserManagement.Domain.Tests` | Unit tests of the entities |
+| `Vairas.UserManagement.Business.Tests` | Unit tests of the services, validation and mappings; repositories and outgoing clients are Moq mocks, no connections |
+| `Vairas.UserManagement.Tests` | Tests of the API project: integration tests over HTTP against PostgreSQL in a Testcontainers container (`Api/`, `Database/`), plus unit tests of its own classes |
+
+Each layer registers its own services in `DependencyInjection.cs` (`AddBusiness`, `AddPersistence`, `AddApi`). Data
+crosses layers as `Request` → command → entity and back as entity → `Dto` → `Response`. The rules are described in
+`../../Documentation/Backend/CONVENTIONS.md`; this service is their reference implementation.
 
 ## Dependencies
 
@@ -21,7 +27,7 @@ optionally a Service Bus broker for the `UserDeactivated` outbox. Local origin `
 
 ## Essential configuration
 
-Options are bound and validated at startup (`Configuration/ConfigureOptions.cs`). Use `__` in environment variables.
+Options are bound and validated at startup (`Configuration/OptionsConfiguration.cs`). Use `__` in environment variables.
 
 | Section | Notes |
 |---|---|
@@ -43,8 +49,11 @@ migrations are applied with `dotnet ef database update` by the migration role, n
 ## Tests
 
 ```powershell
-dotnet test Vairas.UserManagement.slnx          # Docker required for PostgreSQL tests
-./scripts/verify.ps1 -SkipIntegration           # unit tests with the coverage gate
+dotnet test Vairas.UserManagement.slnx                 # everything; Docker required for the integration tests
+dotnet test Vairas.UserManagement.Domain.Tests         # unit tests, no Docker
+dotnet test Vairas.UserManagement.Business.Tests       # unit tests, no Docker
+./scripts/verify.ps1 -SkipIntegration                  # all unit tests with the Business coverage gate (70%)
+./scripts/verify.ps1                                   # the same plus the integration tests
 ```
 
 API export: `api/`. Extended notes, validation reports and evidence: `../../Documentation/Communication/Api/user-management.openapi.yaml` (published contract) and `../../Documentation/Database/user-management/` (database).

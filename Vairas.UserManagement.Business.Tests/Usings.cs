@@ -1,0 +1,15 @@
+global using System.Text.Json;
+global using FluentValidation;
+global using Microsoft.Extensions.Time.Testing;
+global using Moq;
+global using NUnit.Framework;
+global using Vairas.UserManagement.Business.Commands;
+global using Vairas.UserManagement.Business.Dtos;
+global using Vairas.UserManagement.Business.Interfaces;
+global using Vairas.UserManagement.Business.Mappings;
+global using Vairas.UserManagement.Business.Models;
+global using Vairas.UserManagement.Business.Options;
+global using Vairas.UserManagement.Business.Requests;
+global using Vairas.UserManagement.Business.Services;
+global using Vairas.UserManagement.Domain.Entities;
+global using Vairas.UserManagement.Domain.Exceptions;

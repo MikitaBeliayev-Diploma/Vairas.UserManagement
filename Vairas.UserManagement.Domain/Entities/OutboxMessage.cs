@@ -2,8 +2,8 @@ namespace Vairas.UserManagement.Domain.Entities;
 
 public sealed class OutboxMessage
 {
-    public Guid EventId { get; init; }
-    public Guid AggregateId { get; init; }
+    public required Guid EventId { get; init; }
+    public required Guid AggregateId { get; init; }
     public long AggregateVersion { get; init; }
     public required string EventType { get; init; }
     public required string Body { get; init; }
